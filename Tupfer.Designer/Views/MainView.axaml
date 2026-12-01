@@ -356,89 +356,102 @@
           <ToggleButton x:Name="ShowProperties" Content="Auswahl" />
         </StackPanel>
         <Grid x:Name="PagesGrid" ColumnDefinitions="265,12,*,12,290">
+          <!-- Seiten und Elemente der gewählten Seite als eigene Reiter -->
           <Border x:Name="PagesPanel" Grid.Column="0" Classes="card" Padding="0">
-            <ScrollViewer>
-              <StackPanel Margin="14,12">
-                <TextBlock Classes="section" Text="Seiten" />
-                <ListBox ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPage}" MaxHeight="200">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:PageViewModel">
-                      <TextBlock Text="{Binding Name}" />
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-                <WrapPanel Classes="buttons">
-                  <Button Command="{Binding AddPageCommand}">
-                    <StackPanel><PathIcon Data="{StaticResource IconAdd}" /><TextBlock Text="Neue Seite" /></StackPanel>
-                  </Button>
-                  <Button Classes="danger" Command="{Binding RemovePageCommand}">
-                    <StackPanel><PathIcon Data="{StaticResource IconDelete}" /><TextBlock Text="Löschen" /></StackPanel>
-                  </Button>
-                </WrapPanel>
+            <TabControl Classes="side" Padding="0">
+              <TabItem Header="Seiten">
+                <ScrollViewer>
+                  <StackPanel Margin="14,12">
+                    <ListBox ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPage}" MaxHeight="200">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PageViewModel">
+                          <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <WrapPanel Classes="buttons">
+                      <Button Command="{Binding AddPageCommand}">
+                        <StackPanel><PathIcon Data="{StaticResource IconAdd}" /><TextBlock Text="Neue Seite" /></StackPanel>
+                      </Button>
+                      <Button Classes="danger" Command="{Binding RemovePageCommand}">
+                        <StackPanel><PathIcon Data="{StaticResource IconDelete}" /><TextBlock Text="Löschen" /></StackPanel>
+                      </Button>
+                    </WrapPanel>
 
-                <StackPanel DataContext="{Binding Project.SelectedPage}" x:DataType="vm:PageViewModel"
-                            IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
-                  <TextBlock Classes="label" Text="Name" />
-                  <TextBox Text="{Binding Name}" />
-                  <TextBlock Classes="label" Text="Breite × Höhe (mm)" />
-                  <Grid ColumnDefinitions="*,Auto,*">
-                    <TextBox Text="{Binding WidthMm}" />
-                    <TextBlock Grid.Column="1" Text=" × " VerticalAlignment="Center" />
-                    <TextBox Grid.Column="2" Text="{Binding HeightMm}" />
-                  </Grid>
-                  <StackPanel IsVisible="{Binding HasAnyLayers}">
-                    <TextBlock Classes="label" Text="Elemente der Seite (oberstes zuerst)" />
-                    <TextBlock Classes="hint" TextWrapping="Wrap"
-                               Text="Antippen wählt aus, Strg-/Umschalt-Klick mehrere. Zum Umsortieren ziehen, per Finger am Griff. OID-Flächen liegen immer über Bildern und Texten." />
-                    <StackPanel IsVisible="{Binding HasAreaLayers}">
-                      <TextBlock Classes="sublabel" Text="OID-Flächen" />
-                      <ItemsControl x:Name="AreaLayerList" ItemsSource="{Binding AreaLayers}">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="vm:AreaViewModel">
-                            <Grid ColumnDefinitions="Auto,*">
-                              <Border Classes="draghandle">
-                                <PathIcon Data="{StaticResource IconDragHandle}" Width="16" Height="16" Foreground="{DynamicResource TextSecondary}" />
-                              </Border>
-                              <Button Grid.Column="1" Classes="layer" Classes.selected="{Binding IsSelected}"
-                                      Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).SelectAreaCommand}"
-                                      CommandParameter="{Binding}" ToolTip.Tip="OID-Fläche">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                  <PathIcon Data="{StaticResource IconArea}" Width="14" Height="14" Foreground="{DynamicResource TextSecondary}" />
-                                  <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                              </Button>
-                            </Grid>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
+                    <StackPanel DataContext="{Binding Project.SelectedPage}" x:DataType="vm:PageViewModel"
+                                IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <TextBlock Classes="label" Text="Name" />
+                      <TextBox Text="{Binding Name}" />
+                      <TextBlock Classes="label" Text="Breite × Höhe (mm)" />
+                      <Grid ColumnDefinitions="*,Auto,*">
+                        <TextBox Text="{Binding WidthMm}" />
+                        <TextBlock Grid.Column="1" Text=" × " VerticalAlignment="Center" />
+                        <TextBox Grid.Column="2" Text="{Binding HeightMm}" />
+                      </Grid>
                     </StackPanel>
-                    <StackPanel IsVisible="{Binding HasLayers}">
-                      <TextBlock Classes="sublabel" Text="Bilder, Texte und Farbflächen" />
-                      <ItemsControl x:Name="LayerList" ItemsSource="{Binding Layers}">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="vm:ElementViewModel">
-                            <Grid ColumnDefinitions="Auto,*">
-                              <Border Classes="draghandle">
-                                <PathIcon Data="{StaticResource IconDragHandle}" Width="16" Height="16" Foreground="{DynamicResource TextSecondary}" />
-                              </Border>
-                              <Button Grid.Column="1" Classes="layer" Classes.selected="{Binding IsSelected}"
-                                      Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).SelectElementCommand}"
-                                      CommandParameter="{Binding}">
-                                <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" />
-                              </Button>
-                            </Grid>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
+
+                    <TextBlock Classes="label" Text="Bedienung" />
+                    <TextBlock Classes="hint"
+                               Text="• Auf freier Stelle ziehen: neue OID-Fläche mit dem gewählten Werkzeug (Rechteck oder Kreis, Umschalt = Quadrat/Kreis; Werkzeug ausschalten: keine neuen Flächen; Farbknopf neben den Werkzeugen: Farbfläche statt OID-Fläche)&#10;• Polygon-Werkzeug: Ecken anklicken, Doppelklick/Eingabe schließt ab, Esc bricht ab&#10;• Bilder aus dem Explorer auf die Seite ziehen: einfügen&#10;• Objekt ziehen: verschieben&#10;• Strg- oder Umschalt-Klick: mehrere Objekte wählen (Strg+A: alle), dann gemeinsam verschieben, ausrichten und verteilen&#10;• Ohne Werkzeug auf freier Stelle ziehen: Auswahlrahmen, wählt alles ganz darin (Umschalt-Ziehen: auch über Bildern; Umschalt/Strg: zur Auswahl hinzu)&#10;• Anfasser: Größe ändern (Bilder an den Ecken proportional, Umschalt = frei)&#10;• Runder Griff: drehen (Umschalt = 15°-Schritte)&#10;• „Zuschneiden“: Anfasser schneiden das Bild zu (Form des Zuschnitts: Rechteck, Kreis/Ellipse oder Polygon, bei Polygonen die Ecken ziehen)&#10;• „Nur OID-Flächen“: Bilder und Texte sperren, um darauf Flächen zu zeichnen&#10;• Pfeiltasten: verschieben (Umschalt = 5 mm)&#10;• Entf: löschen&#10;• Strg+Bild↑/↓: Bild oder Text eine Ebene nach vorne/hinten (mit Umschalt: ganz)&#10;• Strg+Z / Strg+Y: rückgängig / wiederholen&#10;• Strg+Mausrad: zoomen (Zoomfeld: Prozent eintippen, 20 … 1000 %)&#10;• Mittlere Maustaste ziehen: Ansicht verschieben&#10;• Pfeilkreuz („Ansicht verschieben“) an: Ziehen verschiebt, zwei Finger zoomen&#10;• Doppelpfeil: Seite in die Breite einpassen&#10;• „Testen“ (F8): Flächen antippen wie mit dem Stift" />
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+              <TabItem Header="Elemente">
+                <ScrollViewer>
+                  <StackPanel Margin="14,12" DataContext="{Binding Project.SelectedPage}" x:DataType="vm:PageViewModel">
+                    <TextBlock Classes="section" Text="{Binding Name, StringFormat='Elemente von „{0}“', FallbackValue='Elemente'}" />
+                    <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding !HasAnyLayers, FallbackValue=True}"
+                               Text="Diese Seite hat noch keine Elemente. Auf der Seite eine OID-Fläche ziehen oder ein Bild, einen Text oder eine Farbfläche einfügen." />
+                    <StackPanel IsVisible="{Binding HasAnyLayers, FallbackValue=False}">
+                      <TextBlock Classes="label" Text="Oberstes zuerst" />
+                      <TextBlock Classes="hint" TextWrapping="Wrap"
+                                 Text="Antippen wählt aus, Strg-/Umschalt-Klick mehrere. Zum Umsortieren ziehen, per Finger am Griff. OID-Flächen liegen immer über Bildern und Texten." />
+                      <StackPanel IsVisible="{Binding HasAreaLayers}">
+                        <TextBlock Classes="sublabel" Text="OID-Flächen" />
+                        <ItemsControl x:Name="AreaLayerList" ItemsSource="{Binding AreaLayers}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AreaViewModel">
+                              <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="draghandle">
+                                  <PathIcon Data="{StaticResource IconDragHandle}" Width="16" Height="16" Foreground="{DynamicResource TextSecondary}" />
+                                </Border>
+                                <Button Grid.Column="1" Classes="layer" Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).SelectAreaCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="OID-Fläche">
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconArea}" Width="14" Height="14" Foreground="{DynamicResource TextSecondary}" />
+                                    <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" />
+                                  </StackPanel>
+                                </Button>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding HasLayers}">
+                        <TextBlock Classes="sublabel" Text="Bilder, Texte und Farbflächen" />
+                        <ItemsControl x:Name="LayerList" ItemsSource="{Binding Layers}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ElementViewModel">
+                              <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="draghandle">
+                                  <PathIcon Data="{StaticResource IconDragHandle}" Width="16" Height="16" Foreground="{DynamicResource TextSecondary}" />
+                                </Border>
+                                <Button Grid.Column="1" Classes="layer" Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).SelectElementCommand}"
+                                        CommandParameter="{Binding}">
+                                  <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" />
+                                </Button>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
                     </StackPanel>
                   </StackPanel>
-                </StackPanel>
-
-                <TextBlock Classes="label" Text="Bedienung" />
-                <TextBlock Classes="hint"
-                           Text="• Auf freier Stelle ziehen: neue OID-Fläche mit dem gewählten Werkzeug (Rechteck oder Kreis, Umschalt = Quadrat/Kreis; Werkzeug ausschalten: keine neuen Flächen; Farbknopf neben den Werkzeugen: Farbfläche statt OID-Fläche)&#10;• Polygon-Werkzeug: Ecken anklicken, Doppelklick/Eingabe schließt ab, Esc bricht ab&#10;• Bilder aus dem Explorer auf die Seite ziehen: einfügen&#10;• Objekt ziehen: verschieben&#10;• Strg- oder Umschalt-Klick: mehrere Objekte wählen (Strg+A: alle), dann gemeinsam verschieben, ausrichten und verteilen&#10;• Ohne Werkzeug auf freier Stelle ziehen: Auswahlrahmen, wählt alles ganz darin (Umschalt-Ziehen: auch über Bildern; Umschalt/Strg: zur Auswahl hinzu)&#10;• Anfasser: Größe ändern (Bilder an den Ecken proportional, Umschalt = frei)&#10;• Runder Griff: drehen (Umschalt = 15°-Schritte)&#10;• „Zuschneiden“: Anfasser schneiden das Bild zu (Form des Zuschnitts: Rechteck, Kreis/Ellipse oder Polygon, bei Polygonen die Ecken ziehen)&#10;• „Nur OID-Flächen“: Bilder und Texte sperren, um darauf Flächen zu zeichnen&#10;• Pfeiltasten: verschieben (Umschalt = 5 mm)&#10;• Entf: löschen&#10;• Strg+Bild↑/↓: Bild oder Text eine Ebene nach vorne/hinten (mit Umschalt: ganz)&#10;• Strg+Z / Strg+Y: rückgängig / wiederholen&#10;• Strg+Mausrad: zoomen (Zoomfeld: Prozent eintippen, 20 … 1000 %)&#10;• Mittlere Maustaste ziehen: Ansicht verschieben&#10;• Pfeilkreuz („Ansicht verschieben“) an: Ziehen verschiebt, zwei Finger zoomen&#10;• Doppelpfeil: Seite in die Breite einpassen&#10;• „Testen“ (F8): Flächen antippen wie mit dem Stift" />
-              </StackPanel>
-            </ScrollViewer>
+                </ScrollViewer>
+              </TabItem>
+            </TabControl>
           </Border>
 
           <Border x:Name="CanvasPanel" Grid.Column="2" Classes="card" Padding="0" ClipToBounds="True">

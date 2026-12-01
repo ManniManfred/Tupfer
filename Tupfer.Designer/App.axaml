@@ -255,6 +255,18 @@
       <Setter Property="MinHeight" Value="40" />
       <Setter Property="Padding" Value="14,0" />
     </Style>
+    <!-- Kleinere Reiter in einer Seitenleiste (z. B. Seiten / Elemente) -->
+    <Style Selector="TabControl.side > TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="14,0" />
+    </Style>
+    <Style Selector="TabControl.side">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TabControl.side /template/ ItemsPresenter#PART_ItemsPresenter">
+      <Setter Property="Margin" Value="4,4,4,0" />
+    </Style>
 
     <Style Selector="ListBox">
       <Setter Property="Background" Value="Transparent" />
