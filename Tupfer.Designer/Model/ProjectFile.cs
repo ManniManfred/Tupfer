@@ -93,6 +93,17 @@ public enum ElementKind
     Shape,
 }
 
+/// <summary>Auf welchen Seiten ein Element einer Masterfolie erscheint.</summary>
+public enum PageFilter
+{
+    All,
+    Odd,
+    Even,
+    First,
+    NotFirst,
+    Last,
+}
+
 public enum TextAlign
 {
     Left,
@@ -114,6 +125,10 @@ public class ElementEntry
 
     /// <summary>Drehung im Uhrzeigersinn in Grad.</summary>
     public double Rotation { get; set; }
+
+    /// <summary>Nur auf einer Masterfolie: auf welchen Seiten das Element erscheint (z. B. nur ungerade).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public PageFilter Pages { get; set; }
 
     // Bild
     public string ImagePath { get; set; } = "";

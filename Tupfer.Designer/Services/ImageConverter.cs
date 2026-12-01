@@ -60,7 +60,7 @@ public static class ImageConverter
     /// </summary>
     public static RgbImage? RenderPage(PageViewModel page, int dpi = 300)
     {
-        var elements = (page.Master?.Elements ?? Enumerable.Empty<ElementViewModel>()).Concat(page.Elements).ToList();
+        var elements = page.MasterElements.Concat(page.Elements).ToList();
         if (elements.Count == 0)
             return null;
         double scale = dpi / 25.4;

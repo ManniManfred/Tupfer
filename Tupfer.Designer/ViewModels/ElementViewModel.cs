@@ -10,11 +10,51 @@ namespace Tupfer.Designer.ViewModels;
 
 public record AlignOption(TextAlign Value, string Name);
 
+public record PageFilterOption(PageFilter Value, string Name, string Short);
+
 public record ColorPreset(string Value, IBrush Brush);
 
 /// <summary>Ein Bild, Text oder eine Farbfläche auf einer Seite. Maße in mm, gedreht wird um die Mitte des Rahmens.</summary>
 public partial class ElementViewModel : ObservableObject, IPolygonShape
 {
+    public static IReadOnlyList<PageFilterOption> PageFilterOptions { get; } =
+    [
+        new(PageFilter.All, "Auf allen Seiten", ""),
+        new(PageFilter.Odd, "Nur auf ungeraden Seiten (1, 3, 5 …)", "ungerade"),
+        new(PageFilter.Even, "Nur auf geraden Seiten (2, 4, 6 …)", "gerade"),
+        new(PageFilter.First, "Nur auf der ersten Seite", "erste Seite"),
+        new(PageFilter.NotFirst, "Nicht auf der ersten Seite", "ab Seite 2"),
+        new(PageFilter.Last, "Nur auf der letzten Seite", "letzte Seite"),
+    ];
+
+    /// <summary>Auf welchen Seiten das Element erscheint (nur auf Masterfolien wirksam).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Caption), nameof(PageFilterOption))]
+    PageFilter _pageFilter;
+
+    public PageFilterOption PageFilterOption
+    {
+        get => PageFilterOptions.First(o => o.Value == PageFilter);
+        set
+        {
+            if (value != null)
+                PageFilter = value.Value;
+        }
+    }
+
+    /// <summary>Erscheint das Element (einer Masterfolie) auf Seite <paramref name="page"/> von <paramref name="count"/>?</summary>
+    public static bool ShowsOn(PageFilter filter, int page, int count) => filter switch
+    {
+        PageFilter.Odd => page % 2 == 1,
+        PageFilter.Even => page % 2 == 0,
+        PageFilter.First => page == 1,
+        PageFilter.NotFirst => page != 1,
+        PageFilter.Last => page == count,
+        _ => true,
+    };
+
+    public bool ShowsOn(int page, int count) => ShowsOn(PageFilter, page, count);
+
     public static IReadOnlyList<AlignOption> AlignOptions { get; } = new[]
     {
         new AlignOption(TextAlign.Left, "Links"),
@@ -295,7 +335,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
         ElementKind.Image => $"Bild: {Path.GetFileName(ImagePath)}",
         ElementKind.Shape => $"Farbfläche: {ShapeOption.Name}",
         _ => $"Text: {Text.Split('\n')[0].Trim()}",
-    };
+    } + (PageFilter == PageFilter.All ? "" : $" ({PageFilterOption.Short})");
 
     public AlignOption AlignOption
     {
@@ -416,7 +456,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
     /// <param name="baseDir">Pfade relativ hierzu speichern, null = absolut lassen.</param>
     public ElementEntry ToEntry(string? baseDir) => new()
     {
-        Kind = Kind, X = X, Y = Y, Width = Width, Height = Height, Rotation = Rotation,
+        Kind = Kind, X = X, Y = Y, Width = Width, Height = Height, Rotation = Rotation, Pages = PageFilter,
         ImagePath = baseDir == null || string.IsNullOrEmpty(ImagePath) ? ImagePath : Path.GetRelativePath(baseDir, ImagePath),
         CropX = CropX, CropY = CropY, CropWidth = CropWidth, CropHeight = CropHeight, ImmichAsset = ImmichAsset,
         Text = Text, FontSize = FontSize, FontFamily = FontFamily, Color = Color, Bold = Bold, Italic = Italic, Align = Align,
@@ -425,7 +465,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
 
     public static ElementViewModel FromEntry(ProjectViewModel project, ElementEntry e, string? baseDir) => new(project, e.Kind)
     {
-        X = e.X, Y = e.Y, Width = e.Width, Height = e.Height, Rotation = e.Rotation,
+        X = e.X, Y = e.Y, Width = e.Width, Height = e.Height, Rotation = e.Rotation, PageFilter = e.Pages,
         ImagePath = baseDir == null || string.IsNullOrEmpty(e.ImagePath) ? e.ImagePath : Path.GetFullPath(e.ImagePath, baseDir),
         CropX = e.CropX, CropY = e.CropY, CropWidth = e.CropWidth, CropHeight = e.CropHeight, ImmichAsset = e.ImmichAsset,
         Text = e.Text, FontSize = e.FontSize, FontFamily = e.FontFamily, Color = e.Color, Bold = e.Bold, Italic = e.Italic, Align = e.Align,

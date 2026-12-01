@@ -132,5 +132,35 @@ public class MasterTests
         Assert.Equal(literal.Rgb, withMaster.Rgb);
         Assert.Equal(0, withMaster.Rgb[0]);
     }
+
+    [Theory]
+    [InlineData(PageFilter.All, "1,2,3,4")]
+    [InlineData(PageFilter.Odd, "1,3")]
+    [InlineData(PageFilter.Even, "2,4")]
+    [InlineData(PageFilter.First, "1")]
+    [InlineData(PageFilter.NotFirst, "2,3,4")]
+    [InlineData(PageFilter.Last, "4")]
+    public void SichtbarkeitsfilterDerMasterfolie(PageFilter filter, string expected)
+    {
+        var (project, master) = NewProject(4);
+        master.Elements.Add(new ElementViewModel(project, ElementKind.Text) { Text = "{Seite}", PageFilter = filter });
+        var shown = project.Pages.Where(p => p.MasterElements.Any()).Select(p => p.Number);
+        Assert.Equal(expected, string.Join(",", shown));
+    }
+
+    [Fact]
+    public void SichtbarkeitsfilterWirdGespeichert()
+    {
+        var (project, master) = NewProject(1);
+        master.Elements.Add(new ElementViewModel(project, ElementKind.Text) { Text = "x", PageFilter = PageFilter.Even });
+        master.Elements.Add(new ElementViewModel(project, ElementKind.Text) { Text = "y" });
+        var file = project.ToFile(Path.GetTempPath());
+        var json = ProjectStore.ToJson(file);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(json, "\"Pages\": \""));
+        var loaded = ProjectViewModel.FromFile(file, Path.GetTempPath(), _ => { });
+        Assert.Equal(PageFilter.Even, loaded.Masters[0].Elements[0].PageFilter);
+        Assert.Equal(PageFilter.All, loaded.Masters[0].Elements[1].PageFilter);
+        Assert.EndsWith("(gerade)", loaded.Masters[0].Elements[0].Caption);
+    }
 }
 

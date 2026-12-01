@@ -51,6 +51,10 @@ public partial class PageViewModel : ObservableObject
         }
     }
 
+    /// <summary>Elemente der Masterfolie, die auf dieser Seite erscheinen (Sichtbarkeitsfilter wie „nur ungerade“).</summary>
+    public IEnumerable<ElementViewModel> MasterElements =>
+        Master?.Elements.Where(e => e.ShowsOn(Number, Project.Pages.Count)) ?? Enumerable.Empty<ElementViewModel>();
+
     /// <summary>OID-Flächen, die auf dem Papier liegen: die der Masterfolie unter denen der Seite.</summary>
     public IEnumerable<AreaViewModel> PrintedAreas => (Master?.Areas ?? Enumerable.Empty<AreaViewModel>()).Concat(Areas);
 

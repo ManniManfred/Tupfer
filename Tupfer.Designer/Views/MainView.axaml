@@ -782,6 +782,20 @@
                       <PathIcon Data="{StaticResource IconRotateRight}" />
                     </Button>
                   </Grid>
+                  <!-- Nur auf Masterfolien: auf welchen Seiten das Element erscheint -->
+                  <StackPanel IsVisible="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).Project.SelectedPage.IsMaster, FallbackValue=False}">
+                    <TextBlock Classes="label" Text="Sichtbar auf" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:ElementViewModel.PageFilterOptions}"
+                              SelectedItem="{Binding PageFilterOption}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PageFilterOption">
+                          <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="hint" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Z. B. die Seitennummer zweimal anlegen: links „nur gerade Seiten“, rechts „nur ungerade Seiten“." />
+                  </StackPanel>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding Project.SelectedPage.SelectedElement, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
                   <TextBlock Classes="label" Text="Reihenfolge" />

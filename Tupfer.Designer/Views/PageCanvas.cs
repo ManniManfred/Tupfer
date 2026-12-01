@@ -373,9 +373,8 @@ public class PageCanvas : Control
         using (ctx.PushClip(pageRect))
         {
             // Inhalt der Masterfolie liegt unter der Seite und lässt sich hier nicht auswählen
-            if (page.Master is { } master)
-                foreach (var element in master.Elements)
-                    ImageConverter.DrawElement(ctx, element, Scale, page.ResolveText);
+            foreach (var element in page.MasterElements)
+                ImageConverter.DrawElement(ctx, element, Scale, page.ResolveText);
             foreach (var element in page.Elements)
             {
                 ImageConverter.DrawElement(ctx, element, Scale, page.ResolveText);
