@@ -27,6 +27,9 @@ public partial class PageViewModel : ObservableObject
     public ProjectViewModel Project { get; }
 
     [ObservableProperty] string _name = "";
+
+    /// <summary>Seitennummer ab 1 (Position im Projekt, nur zur Anzeige; nicht gespeichert).</summary>
+    [ObservableProperty] int _number;
     [ObservableProperty] double _widthMm = 210;
     [ObservableProperty] double _heightMm = 297;
 

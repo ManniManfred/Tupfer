@@ -365,7 +365,11 @@
                     <ListBox ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPage}" MaxHeight="200">
                       <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PageViewModel">
-                          <TextBlock Text="{Binding Name}" />
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Number}" FontSize="11" Opacity="0.6"
+                                       VerticalAlignment="Center" Margin="8,0,0,0" ToolTip.Tip="Seitennummer" />
+                          </Grid>
                         </DataTemplate>
                       </ListBox.ItemTemplate>
                     </ListBox>

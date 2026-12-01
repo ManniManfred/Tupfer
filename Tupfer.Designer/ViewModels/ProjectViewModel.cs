@@ -19,6 +19,12 @@ public partial class ProjectViewModel : ObservableObject
     {
         _log = log;
         History = new PageHistory(this);
+        // Seitennummern für die Übersicht nachziehen, wenn Seiten dazukommen, wegfallen oder verschoben werden
+        Pages.CollectionChanged += (_, _) =>
+        {
+            for (var i = 0; i < Pages.Count; i++)
+                Pages[i].Number = i + 1;
+        };
         // Texte kennen ihr Projekt, damit Umbenennen die Skripte nachzieht
         Speak.CollectionChanged += (_, e) =>
         {
