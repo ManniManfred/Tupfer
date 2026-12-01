@@ -313,6 +313,7 @@ public partial class MainView : UserControl
         FileTitle.IsVisible = _isTitleBar && !compact;
         CompactVersion.IsVisible = compact;
         HeaderFileButtons.IsVisible = !compact;
+        LanguageButton.IsVisible = !compact;
         CompactBar.IsVisible = compact;
         UpdateLogRow(compact ? 80 : 140);
 

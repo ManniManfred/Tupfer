@@ -346,8 +346,8 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <!-- Sprache der Oberfläche, wie Datei → Sprache -->
-          <Button Classes="tool" ToolTip.Tip="{l:Tr 'Sprache der Oberfläche'}" Margin="6,0,0,0">
+          <!-- Sprache der Oberfläche, wie Datei → Sprache (im kompakten Layout nur im Menü) -->
+          <Button x:Name="LanguageButton" Classes="tool" ToolTip.Tip="{l:Tr 'Sprache der Oberfläche'}" Margin="6,0,0,0">
             <PathIcon Data="{StaticResource IconLanguage}" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
