@@ -216,7 +216,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string Title => $"{AppName} – {FileName}";
 
     /// <summary>Name der Projektdatei für die Titelleiste.</summary>
-    public string FileName => FilePath == null ? "Neues Projekt" : Path.GetFileName(FilePath);
+    public string FileName => FilePath == null ? Loc.T("Neues Projekt") : Path.GetFileName(FilePath);
 
     /// <summary>
     /// Name des Projekts ohne Endung für Exporte (GME, PDF …), null bei ungespeicherten Projekten. In Nextcloud der
@@ -266,6 +266,43 @@ public partial class MainWindowViewModel : ObservableObject
     public bool ThemeLight { get => Theme == AppTheme.Light; set { if (value) Theme = AppTheme.Light; } }
     public bool ThemeDark { get => Theme == AppTheme.Dark; set { if (value) Theme = AppTheme.Dark; } }
 
+    /// <summary>Sprache der Oberfläche („“ = wie System, sonst Code aus <see cref="Loc.Languages"/>); wird gespeichert und wirkt sofort.</summary>
+    public string Language
+    {
+        get => _language;
+        set
+        {
+            value = Loc.IsSupported(value) ? value : "";
+            if (_language == value)
+                return;
+            _language = value;
+            Loc.Apply(value);
+            var settings = Settings.Load();
+            settings.Language = value;
+            settings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(LanguageSystem));
+            OnPropertyChanged(nameof(LanguageDe));
+            OnPropertyChanged(nameof(LanguageEn));
+            OnPropertyChanged(nameof(LanguageFr));
+            OnPropertyChanged(nameof(LanguageNl));
+            OnPropertyChanged(nameof(LanguageEs));
+            OnPropertyChanged(nameof(LanguagePt));
+            OnPropertyChanged(nameof(FileName));
+            OnPropertyChanged(nameof(Title));
+        }
+    }
+    string _language = Settings.Load().Language is var saved && Loc.IsSupported(saved) ? saved : "";
+
+    // Für die Auswahl im Menü (Optionsfelder)
+    public bool LanguageSystem { get => Language == ""; set { if (value) Language = ""; } }
+    public bool LanguageDe { get => Language == "de"; set { if (value) Language = "de"; } }
+    public bool LanguageEn { get => Language == "en"; set { if (value) Language = "en"; } }
+    public bool LanguageFr { get => Language == "fr"; set { if (value) Language = "fr"; } }
+    public bool LanguageNl { get => Language == "nl"; set { if (value) Language = "nl"; } }
+    public bool LanguageEs { get => Language == "es"; set { if (value) Language = "es"; } }
+    public bool LanguagePt { get => Language == "pt"; set { if (value) Language = "pt"; } }
+
     [RelayCommand] void HideLog() => ShowLog = false;
 
     /// <summary>Meldung, die gelesen werden soll (Fehler, Hinweis, Ergebnis): blendet das Protokoll ein.</summary>
@@ -284,7 +321,7 @@ public partial class MainWindowViewModel : ObservableObject
         p.Speak.Add(new SpeakViewModel { Name = "willkommen", Text = "Hallo! Tippe auf ein Bild." });
         p.Speak.Add(new SpeakViewModel { Name = "hallo", Text = "Das ist ein Beispiel." });
         p.AddScript("beispiel", "P(hallo)");
-        p.Pages.Add(new PageViewModel(p) { Name = "Seite 1" });
+        p.Pages.Add(new PageViewModel(p) { Name = Loc.PageName(1) });
         p.AssignCodes();
         p.SelectedPage = p.Pages[0];
         p.SelectedScript = p.Scripts[0];
@@ -1035,7 +1072,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     void AddPage()
     {
-        var page = new PageViewModel(Project) { Name = $"Seite {Project.Pages.Count + 1}" };
+        var page = new PageViewModel(Project) { Name = Loc.PageName(Project.Pages.Count + 1) };
         Project.Pages.Add(page);
         Project.SelectedPage = page;
     }

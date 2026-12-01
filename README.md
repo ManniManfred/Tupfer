@@ -313,6 +313,11 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
   Die Wahl wirkt sofort und wird mit den übrigen Einstellungen gespeichert (am Desktop in
   `einstellungen.json` im Benutzerprofil, im Browser im Speicher der Seite). Nur die Oberfläche wird
   dunkel – die Seiten bleiben weiß wie auf dem Papier, damit man sieht, was gedruckt wird.
+- **Sprache der Oberfläche:** Deutsch, Englisch, Französisch, Niederländisch, Spanisch und Portugiesisch –
+  über das Symbol 文A in der Kopfzeile oder unter *Datei → Sprache*. „Wie System“ (Standard) nimmt die Sprache
+  des Betriebssystems bzw. des Browsers, sonst Deutsch. Der Wechsel wirkt sofort und wird mit den übrigen
+  Einstellungen gespeichert. Übersetzt sind Menüs, Knöpfe, Beschriftungen und Tooltips; Meldungen im
+  Protokoll und Dialoge aus dem Code sind noch deutsch (siehe „Übersetzungen“).
 
 OID-Muster und GME-Dateien sind direkte Portierungen von tttool: Die Muster sind pixelgenau
 gleich, die GME-Dateien bei gleichen Audiodateien byteweise identisch mit `tttool assemble`.
@@ -515,6 +520,25 @@ GME speichern …* (baut die GME-Datei gleich mit). Unter Windows druckt *Erstel
 Direkt drucken …* sie ohne PDF-Programm in Originalgröße; das ist sicherer, weil manche PDF-Programme (z. B. der
 Acrobat Reader) die feinen Punkte beim Drucken so verändern, dass der Stift sie nicht erkennt. Auch *Seiten
 drucken* (Strg+P) druckt unter Windows direkt.
+
+## Übersetzungen
+
+Wie bei gettext ist der deutsche Text selbst der Schlüssel: In den `.axaml`-Dateien steht er weiter im Klartext,
+nur in der Markup-Extension `Tr` (`Header="{l:Tr '_Speichern'}"`, Namensraum
+`xmlns:l="using:Tupfer.Designer.Views"`). Fehlt eine Übersetzung, erscheint der deutsche Text.
+
+- Die Übersetzungen liegen in `Tupfer.Designer/Lang/<sprache>.json` als flache Liste
+  `"deutscher Text": "Übersetzung"` (Format „JSON key/value“, das z. B. Weblate und Crowdin lesen) und werden
+  eingebettet, am Desktop wie im Browser.
+- **Neue Sprache:** eine JSON-Datei mit allen Einträgen anlegen (am einfachsten `en.json` kopieren und die
+  Werte übersetzen) und die Sprache in `Loc.Languages` (`Services/Loc.cs`) eintragen – Menü und Kopfzeile
+  zeigen sie dann mit ihrem eigenen Namen.
+- **Neuer oder geänderter Text in der Oberfläche:** `{l:Tr '…'}` verwenden. Der Test `LocTests` meldet,
+  welche Texte in einer Sprache fehlen oder nicht mehr gebraucht werden; Zeilenumbrüche, `…` und Platzhalter
+  wie `{0}` oder `%s` müssen in der Übersetzung erhalten bleiben. Der Unterstrich vor einem Buchstaben
+  (Zugriffstaste, z. B. `_Datei`) gehört in jeder Sprache an einen passenden Buchstaben.
+- Texte aus dem C#-Code (Protokoll, Rückfragen, Statuszeilen) sind noch nicht übersetzt; dafür ist
+  `Loc.T("deutscher Text")` gedacht.
 
 ## Quellen
 

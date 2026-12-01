@@ -28,6 +28,7 @@
     <AvaloniaResource Include="../Tupfer.Designer/Assets/Tupfer.png" Link="Assets/Tupfer.png" />
     <AvaloniaResource Include="../Tupfer.Designer/Assets/Tupfer.ico" Link="Assets/Tupfer.ico" />
     <EmbeddedResource Include="../Tupfer.Designer/Oid/KnownCodes.txt" LogicalName="KnownCodes.txt" />
+    <EmbeddedResource Include="../Tupfer.Designer/Lang/*.json" LogicalName="Lang.%(Filename).json" />
   </ItemGroup>
 
   <!-- Modelle der Personenerkennung, werden erst beim Gebrauch geladen -->

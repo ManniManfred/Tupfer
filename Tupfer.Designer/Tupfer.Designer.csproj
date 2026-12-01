@@ -14,6 +14,8 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\Tupfer.ico;Assets\Tupfer.png" />
     <EmbeddedResource Include="Oid\KnownCodes.txt" LogicalName="KnownCodes.txt" />
+    <!-- Übersetzungen der Oberfläche (deutscher Text → Übersetzung), siehe Services/Loc.cs -->
+    <EmbeddedResource Include="Lang\*.json" LogicalName="Lang.%(Filename).json" />
     <!-- Personenerkennung (RF-DETR-Seg von Roboflow, Apache 2.0, und YuNet von OpenCV Zoo, MIT;
          Umwandlung: tools/personen-modell) -->
     <EmbeddedResource Include="Assets\personen.onnx" LogicalName="personen.onnx" />
