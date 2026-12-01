@@ -195,8 +195,8 @@ public partial class MainView : UserControl
     }
 
     /// <summary>
-    /// Rückgängig/Wiederholen der Seiten (Strg+Z, Strg+Y, Strg+Umschalt+Z; macOS auch mit Cmd), nur im Tab
-    /// „Seiten“. Textfelder behandeln die Tasten selbst (dann ist das Ereignis schon erledigt).
+    /// Rückgängig/Wiederholen (Strg+Z, Strg+Y, Strg+Umschalt+Z) und Kopieren/Ausschneiden/Einfügen (Strg+C/X/V) der
+    /// Seiten, macOS auch mit Cmd, nur im Tab „Seiten“. Textfelder behandeln die Tasten selbst (dann ist das Ereignis schon erledigt).
     /// </summary>
     void OnUndoKey(object? sender, KeyEventArgs e)
     {
@@ -210,6 +210,13 @@ public partial class MainView : UserControl
             vm.UndoCommand.Execute(null);
         else if (e.Key == Key.Y && !shift || e.Key == Key.Z && shift)
             vm.RedoCommand.Execute(null);
+        // Kopieren, Ausschneiden, Einfügen von Flächen und Elementen (in Textfeldern erledigt das Feld selbst)
+        else if (e.Key == Key.C && !shift)
+            vm.CopyCommand.Execute(null);
+        else if (e.Key == Key.X && !shift)
+            vm.CutCommand.Execute(null);
+        else if (e.Key == Key.V && !shift && vm.PasteCommand.CanExecute(null))
+            vm.PasteCommand.Execute(null);
         else
             return;
         e.Handled = true;

@@ -1204,6 +1204,95 @@ public partial class MainWindowViewModel : ObservableObject
             Project.History.Change(page.DeleteSelection);
     }
 
+    // ---------- Zwischenablage (im Programm, über Seiten, Masterfolien und Projekte hinweg) ----------
+
+    /// <summary>Kopierte Flächen und Elemente (Bildpfade absolut); null = leer.</summary>
+    (List<AreaEntry> Areas, List<ElementEntry> Elements)? _clipboard;
+
+    /// <summary>Seite, von der kopiert wurde, und wie oft dort schon eingefügt wurde (für den Versatz).</summary>
+    PageViewModel? _clipboardPage;
+    int _pasteCount;
+
+    bool CanPaste => _clipboard != null;
+
+    /// <summary>Kopiert die gewählten Flächen, Bilder, Texte und Farbflächen (Strg+C).</summary>
+    [RelayCommand]
+    void Copy()
+    {
+        var items = ArrangeItems();
+        if (Project.SelectedPage is not { } page || items.Count == 0)
+            return;
+        // In Zeichenreihenfolge, damit das Einfügen die Stapelung erhält
+        _clipboard = (
+            page.Areas.Where(items.Contains).Select(a => a.ToEntry()).ToList(),
+            page.Elements.Where(items.Contains).Select(e => e.ToEntry(null)).ToList());
+        _clipboardPage = page;
+        _pasteCount = 0;
+        PasteCommand.NotifyCanExecuteChanged();
+        Log($"{items.Count} Objekt(e) kopiert.");
+    }
+
+    /// <summary>Kopiert und löscht die Auswahl (Strg+X).</summary>
+    [RelayCommand]
+    void Cut()
+    {
+        var items = ArrangeItems();
+        if (items.Count == 0 || Project.SelectedPage is not { } page)
+            return;
+        Copy();
+        Project.History.Change(() =>
+        {
+            page.Select([]);
+            foreach (var item in items)
+                if (item is AreaViewModel a)
+                    page.Areas.Remove(a);
+                else if (item is ElementViewModel e)
+                    page.Elements.Remove(e);
+        });
+        // Ausgeschnittenes erscheint beim Einfügen an der alten Stelle
+        _pasteCount = -1;
+    }
+
+    /// <summary>
+    /// Fügt die kopierten Objekte in die gewählte Seite ein und wählt sie aus: auf derselben Seite um 5 mm versetzt,
+    /// auf einer anderen Seite an derselben Stelle (Strg+V).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanPaste))]
+    void Paste()
+    {
+        if (_clipboard is not { } clip || Project.SelectedPage is not { } page)
+            return;
+        if (page != _clipboardPage)
+        {
+            _clipboardPage = page;
+            _pasteCount = -1;
+        }
+        double offset = 5 * ++_pasteCount;
+        var pasted = new List<object>();
+        Project.History.Change(() =>
+        {
+            foreach (var entry in clip.Areas)
+            {
+                var area = AreaViewModel.FromEntry(Project, entry);
+                area.X += offset;
+                area.Y += offset;
+                page.Areas.Add(area);
+                pasted.Add(area);
+            }
+            foreach (var entry in clip.Elements)
+            {
+                var element = ElementViewModel.FromEntry(Project, entry, null);
+                element.X += offset;
+                element.Y += offset;
+                page.Elements.Add(element);
+                pasted.Add(element);
+            }
+            page.Select(pasted);
+        });
+        if (clip.Elements.Count > 0)
+            AreasOnly = false;
+    }
+
     /// <summary>Wählt alle Flächen und – außer im Modus „Nur OID-Flächen“ – alle Bilder und Texte.</summary>
     [RelayCommand]
     void SelectAll() => Project.SelectedPage?.SelectAll(!AreasOnly);

@@ -183,6 +183,12 @@
                       IsEnabled="{Binding Project.History.CanRedo}">
               <MenuItem.Icon><PathIcon Data="{StaticResource IconRedo}" Width="14" Height="14" /></MenuItem.Icon>
             </MenuItem>
+            <Separator />
+            <MenuItem Header="_Ausschneiden" InputGesture="Ctrl+X" Command="{Binding CutCommand}"
+                      IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}" />
+            <MenuItem Header="_Kopieren" InputGesture="Ctrl+C" Command="{Binding CopyCommand}"
+                      IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}" />
+            <MenuItem Header="_Einfügen" InputGesture="Ctrl+V" Command="{Binding PasteCommand}" />
             <MenuItem Header="Auswahl _löschen" InputGesture="Delete" Command="{Binding DeleteSelectionCommand}"
                       IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
               <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Width="14" Height="14" /></MenuItem.Icon>
