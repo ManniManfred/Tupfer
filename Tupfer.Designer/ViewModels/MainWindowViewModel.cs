@@ -1053,12 +1053,17 @@ public partial class MainWindowViewModel : ObservableObject
         Project.SelectedPage = page;
     }
 
+    /// <summary>Löscht die gewählte Seite bzw. bei Mehrfachauswahl alle gewählten (nach Rückfrage).</summary>
     [RelayCommand]
-    void RemovePage()
+    async Task RemovePage()
     {
         if (Project.SelectedPage is not { IsMaster: false } page) return;
-        int idx = Project.Pages.IndexOf(page);
-        Project.Pages.Remove(page);
+        var pages = Project.IsMultiPageSelection ? Project.SelectedPages.ToList() : [page];
+        if (pages.Count > 1 && Dialogs != null && !await Dialogs.ConfirmAsync($"{pages.Count} Seiten löschen?"))
+            return;
+        int idx = Project.Pages.IndexOf(pages[0]);
+        foreach (var p in pages)
+            Project.Pages.Remove(p);
         Project.SelectedPage = Project.Pages.Count > 0 ? Project.Pages[Math.Min(idx, Project.Pages.Count - 1)] : null;
     }
 

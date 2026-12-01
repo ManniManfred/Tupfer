@@ -362,7 +362,9 @@
               <TabItem Header="Seiten">
                 <ScrollViewer>
                   <StackPanel Margin="14,12">
-                    <ListBox ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPageItem}" MaxHeight="200">
+                    <ListBox x:Name="PageList" ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPageItem}"
+                             SelectionMode="Multiple" MaxHeight="420"
+                             ToolTip.Tip="Strg-/Umschalt-Klick wählt mehrere Seiten, um Masterfolie oder Größe für alle zu ändern">
                       <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PageViewModel">
                           <Grid ColumnDefinitions="*,Auto">
@@ -404,8 +406,31 @@
                       </Button>
                     </WrapPanel>
 
+                    <!-- Mehrere Seiten gewählt: Masterfolie und Größe für alle -->
+                    <StackPanel IsVisible="{Binding IsMultiPageSelection}" DataContext="{Binding Project}" x:DataType="vm:ProjectViewModel">
+                      <TextBlock Classes="label" Text="{Binding MultiPageCaption}" />
+                      <TextBlock Classes="hint" TextWrapping="Wrap"
+                                 Text="Änderungen gelten für alle gewählten Seiten; leere Felder: Die Seiten unterscheiden sich." />
+                      <TextBlock Classes="label" Text="Breite × Höhe (mm)" />
+                      <Grid ColumnDefinitions="*,Auto,*">
+                        <TextBox Text="{Binding BulkWidthMm}" PlaceholderText="verschieden" />
+                        <TextBlock Grid.Column="1" Text=" × " VerticalAlignment="Center" />
+                        <TextBox Grid.Column="2" Text="{Binding BulkHeightMm}" PlaceholderText="verschieden" />
+                      </Grid>
+                      <TextBlock Classes="label" Text="Masterfolie" />
+                      <ComboBox ItemsSource="{Binding MasterChoices}" SelectedItem="{Binding BulkMasterChoice}"
+                                PlaceholderText="verschieden" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PageViewModel">
+                            <TextBlock Text="{Binding Name}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+
                     <StackPanel DataContext="{Binding Project.SelectedPage}" x:DataType="vm:PageViewModel"
-                                IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                IsVisible="{Binding !$parent[UserControl].((vm:MainWindowViewModel)DataContext).Project.IsMultiPageSelection}">
+                      <StackPanel IsVisible="{Binding $parent.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
                       <TextBlock Classes="label" Text="Name" />
                       <TextBox Text="{Binding Name}" />
                       <TextBlock Classes="label" Text="Breite × Höhe (mm)" />
@@ -427,6 +452,7 @@
                       </StackPanel>
                       <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding IsMaster}"
                                  Text="Das ist eine Masterfolie: Ihr Inhalt liegt unter jeder Seite, die sie verwendet, und wird dort mitgedruckt. In Texten werden Platzhalter ersetzt: {Seite}, {Seiten}, {Seitenname}, {Projekt}, {Kommentar}, {Datum}, {Jahr}." />
+                      </StackPanel>
                     </StackPanel>
 
                     <TextBlock Classes="label" Text="Bedienung" />

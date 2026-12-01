@@ -65,6 +65,13 @@ public partial class MainView : UserControl
             list.AddHandler(PointerCaptureLostEvent, (_, _) => EndLayerDrag());
         }
 
+        // Mehrfachauswahl der Seitenliste an das Projekt geben
+        PageList.SelectionChanged += (_, _) =>
+        {
+            if (DataContext is MainWindowViewModel vm)
+                vm.Project.SetSelectedPages(PageList.SelectedItems?.OfType<PageViewModel>() ?? []);
+        };
+
         FitButton.Click += (_, _) => FitPage();
         // Zoomfeld: Eingabetaste übernimmt, Esc verwirft; beim Betreten alles markieren
         ZoomBox.KeyDown += (_, e) =>

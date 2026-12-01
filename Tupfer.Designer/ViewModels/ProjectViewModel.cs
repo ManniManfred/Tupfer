@@ -37,6 +37,8 @@ public partial class ProjectViewModel : ObservableObject
         {
             for (var i = 0; i < Pages.Count; i++)
                 Pages[i].Number = i + 1;
+            if (SelectedPages.Any(p => !Pages.Contains(p)))
+                SetSelectedPages(SelectedPages);
         };
         // Texte kennen ihr Projekt, damit Umbenennen die Skripte nachzieht
         Speak.CollectionChanged += (_, e) =>
@@ -134,6 +136,75 @@ public partial class ProjectViewModel : ObservableObject
 
     /// <summary>Name der Projektdatei ohne Endung (für den Platzhalter {Projekt}); leer bei neuen Projekten.</summary>
     [ObservableProperty] string _documentName = "";
+
+    /// <summary>In der Seitenliste gewählte Seiten (Strg-/Umschalt-Klick); bei mehreren gelten Masterfolie und Größe für alle.</summary>
+    public IReadOnlyList<PageViewModel> SelectedPages { get; private set; } = [];
+
+    public bool IsMultiPageSelection => SelectedPages.Count > 1;
+
+    public string MultiPageCaption => $"{SelectedPages.Count} Seiten gewählt";
+
+    /// <summary>Übernimmt die Auswahl der Seitenliste (nur normale Seiten, in der Reihenfolge des Projekts).</summary>
+    public void SetSelectedPages(IEnumerable<PageViewModel> pages)
+    {
+        var set = pages.ToHashSet();
+        SelectedPages = Pages.Where(set.Contains).ToList();
+        OnPropertyChanged(nameof(SelectedPages));
+        OnPropertyChanged(nameof(IsMultiPageSelection));
+        OnPropertyChanged(nameof(MultiPageCaption));
+        RefreshBulk();
+    }
+
+    void RefreshBulk()
+    {
+        OnPropertyChanged(nameof(BulkMasterChoice));
+        OnPropertyChanged(nameof(BulkWidthMm));
+        OnPropertyChanged(nameof(BulkHeightMm));
+    }
+
+    /// <summary>Gemeinsame Masterfolie der gewählten Seiten (<see cref="NoMaster"/> = keine); null, wenn sie verschieden sind.</summary>
+    public PageViewModel? BulkMasterChoice
+    {
+        get => SelectedPages.Select(p => p.Master ?? NoMaster).Distinct().Count() == 1 ? SelectedPages[0].Master ?? NoMaster : null;
+        set
+        {
+            if (value == null)
+                return;
+            foreach (var page in SelectedPages)
+                page.Master = value == NoMaster ? null : value;
+            RefreshBulk();
+        }
+    }
+
+    /// <summary>Gemeinsame Breite der gewählten Seiten; leer, wenn sie verschieden sind. Eine Eingabe gilt für alle.</summary>
+    public string BulkWidthMm
+    {
+        get => Common(p => p.WidthMm);
+        set => SetAll(value, (p, v) => p.WidthMm = v);
+    }
+
+    public string BulkHeightMm
+    {
+        get => Common(p => p.HeightMm);
+        set => SetAll(value, (p, v) => p.HeightMm = v);
+    }
+
+    string Common(Func<PageViewModel, double> get) =>
+        SelectedPages.Count > 0 && SelectedPages.Select(get).Distinct().Count() == 1
+            ? get(SelectedPages[0]).ToString(System.Globalization.CultureInfo.CurrentCulture)
+            : "";
+
+    void SetAll(string text, Action<PageViewModel, double> set)
+    {
+        if (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var v)
+            && !double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v))
+            return;
+        if (v <= 0)
+            return;
+        foreach (var page in SelectedPages)
+            set(page, v);
+        RefreshBulk();
+    }
 
     /// <summary>Gewählte Seite, wenn sie eine normale Seite ist (für die Seitenliste; null wird ignoriert).</summary>
     public PageViewModel? SelectedPageItem
