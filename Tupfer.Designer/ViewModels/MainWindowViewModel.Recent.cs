@@ -52,7 +52,10 @@ public partial class MainWindowViewModel
         ShowStartScreen = false;
         // Die bearbeitete Aufnahme gehört zum alten Projekt
         RecordingEditor = null;
+        value.DocumentName = ProjectBaseName ?? "";
     }
+
+    partial void OnFilePathChanged(string? value) => Project.DocumentName = ProjectBaseName ?? "";
 
     void AddRecent(string path)
     {

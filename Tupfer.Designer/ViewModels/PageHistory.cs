@@ -138,7 +138,7 @@ public partial class PageHistory : ObservableObject
             var step = from[^1];
             from.RemoveAt(from.Count - 1);
             // Schritte gelöschter Seiten überspringen
-            if (!_project.Pages.Contains(step.Page))
+            if (!_project.AllPages.Contains(step.Page))
                 continue;
             _project.SelectedPage = step.Page;
             to.Add(Capture(step.Page));

@@ -354,12 +354,12 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
         return p.X >= -toleranceMm && p.Y >= -toleranceMm && p.X <= Width + toleranceMm && p.Y <= Height + toleranceMm;
     }
 
-    /// <summary>Erzeugt den Text zum Zeichnen; <paramref name="scale"/> = Pixel pro mm.</summary>
-    public FormattedText CreateText(double scale)
+    /// <summary>Erzeugt den Text zum Zeichnen; <paramref name="scale"/> = Pixel pro mm, <paramref name="text"/> ersetzt <see cref="Text"/> (Platzhalter).</summary>
+    public FormattedText CreateText(double scale, string? text = null)
     {
         var family = string.IsNullOrWhiteSpace(FontFamily) ? Avalonia.Media.FontFamily.Default : new FontFamily(FontFamily);
         var typeface = new Typeface(family, Italic ? FontStyle.Italic : FontStyle.Normal, Bold ? FontWeight.Bold : FontWeight.Normal);
-        return new FormattedText(Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface,
+        return new FormattedText(text ?? Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface,
             Math.Max(0.1, FontSize * 25.4 / 72 * scale), ColorBrush)
         {
             MaxTextWidth = Math.Max(1, Width * scale),

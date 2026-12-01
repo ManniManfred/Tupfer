@@ -186,7 +186,7 @@ public static class ProjectStore
                 Add(f);
         }
 
-        foreach (var page in file.Pages)
+        foreach (var page in file.Pages.Concat(file.Masters ?? []))
         {
             if (page.BackgroundImage != null)
                 page.BackgroundImage = Rewrite(page.BackgroundImage);

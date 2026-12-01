@@ -11,8 +11,11 @@ namespace Tupfer.Designer.Services;
 
 public static class ImageConverter
 {
-    /// <summary>Zeichnet ein Bild- oder Textelement; <paramref name="scale"/> = Pixel pro mm.</summary>
-    public static void DrawElement(DrawingContext ctx, ElementViewModel e, double scale)
+    /// <summary>
+    /// Zeichnet ein Bild- oder Textelement; <paramref name="scale"/> = Pixel pro mm. <paramref name="resolve"/> ersetzt
+    /// Platzhalter in Texten (siehe <see cref="PageViewModel.ResolveText"/>).
+    /// </summary>
+    public static void DrawElement(DrawingContext ctx, ElementViewModel e, double scale, Func<string, string>? resolve = null)
     {
         var rect = new Rect(e.X * scale, e.Y * scale, e.Width * scale, e.Height * scale);
         using (ctx.PushTransform(RotationAround(rect.Center, e.Rotation)))
@@ -27,7 +30,7 @@ public static class ImageConverter
             }
             else if (e.IsText)
             {
-                ctx.DrawText(e.CreateText(scale), rect.TopLeft);
+                ctx.DrawText(e.CreateText(scale, resolve?.Invoke(e.Text)), rect.TopLeft);
             }
             else if (e.IsShape)
             {
@@ -52,10 +55,13 @@ public static class ImageConverter
         * Matrix.CreateRotation(degrees * Math.PI / 180)
         * Matrix.CreateTranslation(center.X, center.Y);
 
-    /// <summary>Rendert Bilder und Texte einer Seite auf weißem Grund. null, wenn die Seite keine hat.</summary>
+    /// <summary>
+    /// Rendert Bilder und Texte einer Seite (über denen ihrer Masterfolie) auf weißem Grund. null, wenn es keine gibt.
+    /// </summary>
     public static RgbImage? RenderPage(PageViewModel page, int dpi = 300)
     {
-        if (page.Elements.Count == 0)
+        var elements = (page.Master?.Elements ?? Enumerable.Empty<ElementViewModel>()).Concat(page.Elements).ToList();
+        if (elements.Count == 0)
             return null;
         double scale = dpi / 25.4;
         int w = Math.Max(1, (int)Math.Round(page.WidthMm * scale));
@@ -67,8 +73,8 @@ public static class ImageConverter
             var rect = new Rect(0, 0, w, h);
             ctx.FillRectangle(Brushes.White, rect);
             using (ctx.PushClip(rect))
-                foreach (var e in page.Elements)
-                    DrawElement(ctx, e, scale);
+                foreach (var e in elements)
+                    DrawElement(ctx, e, scale, page.ResolveText);
         }
         return ToRgb(target);
     }

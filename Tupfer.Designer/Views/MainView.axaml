@@ -362,7 +362,7 @@
               <TabItem Header="Seiten">
                 <ScrollViewer>
                   <StackPanel Margin="14,12">
-                    <ListBox ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPage}" MaxHeight="200">
+                    <ListBox ItemsSource="{Binding Project.Pages}" SelectedItem="{Binding Project.SelectedPageItem}" MaxHeight="200">
                       <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PageViewModel">
                           <Grid ColumnDefinitions="*,Auto">
@@ -377,7 +377,29 @@
                       <Button Command="{Binding AddPageCommand}">
                         <StackPanel><PathIcon Data="{StaticResource IconAdd}" /><TextBlock Text="Neue Seite" /></StackPanel>
                       </Button>
-                      <Button Classes="danger" Command="{Binding RemovePageCommand}">
+                      <Button Classes="danger" Command="{Binding RemovePageCommand}"
+                              IsEnabled="{Binding Project.SelectedPageItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel><PathIcon Data="{StaticResource IconDelete}" /><TextBlock Text="Löschen" /></StackPanel>
+                      </Button>
+                    </WrapPanel>
+
+                    <!-- Masterfolien: Inhalt für viele Seiten, z. B. Seitenzahl, Kopfzeile oder ein Stopp-Knopf -->
+                    <TextBlock Classes="label" Text="Masterfolien" />
+                    <ListBox ItemsSource="{Binding Project.Masters}" SelectedItem="{Binding Project.SelectedMasterItem}" MaxHeight="140"
+                             IsVisible="{Binding Project.HasMasters}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PageViewModel">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <WrapPanel Classes="buttons">
+                      <Button Command="{Binding AddMasterCommand}"
+                              ToolTip.Tip="Neue Masterfolie: Ihre Bilder, Texte, Farbflächen und OID-Flächen erscheinen auf allen Seiten, die sie verwenden">
+                        <StackPanel><PathIcon Data="{StaticResource IconAdd}" /><TextBlock Text="Neue Masterfolie" /></StackPanel>
+                      </Button>
+                      <Button Classes="danger" Command="{Binding RemoveMasterCommand}"
+                              IsVisible="{Binding Project.SelectedMasterItem, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <StackPanel><PathIcon Data="{StaticResource IconDelete}" /><TextBlock Text="Löschen" /></StackPanel>
                       </Button>
                     </WrapPanel>
@@ -392,6 +414,19 @@
                         <TextBlock Grid.Column="1" Text=" × " VerticalAlignment="Center" />
                         <TextBox Grid.Column="2" Text="{Binding HeightMm}" />
                       </Grid>
+                      <StackPanel IsVisible="{Binding !IsMaster}">
+                        <TextBlock Classes="label" Text="Masterfolie" />
+                        <ComboBox ItemsSource="{Binding Project.MasterChoices}" SelectedItem="{Binding MasterChoice}"
+                                  HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PageViewModel">
+                              <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </StackPanel>
+                      <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding IsMaster}"
+                                 Text="Das ist eine Masterfolie: Ihr Inhalt liegt unter jeder Seite, die sie verwendet, und wird dort mitgedruckt. In Texten werden Platzhalter ersetzt: {Seite}, {Seiten}, {Seitenname}, {Projekt}, {Kommentar}, {Datum}, {Jahr}." />
                     </StackPanel>
 
                     <TextBlock Classes="label" Text="Bedienung" />
@@ -631,6 +666,8 @@
                   </StackPanel>
                   <StackPanel IsVisible="{Binding IsText}">
                     <TextBox Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" Margin="0,4,0,0" />
+                    <TextBlock Classes="hint" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Platzhalter: {Seite}, {Seiten}, {Seitenname}, {Projekt}, {Kommentar}, {Datum}, {Jahr} – z. B. „Seite {Seite} von {Seiten}“, am besten auf einer Masterfolie." />
                     <TextBlock Classes="label" Text="Schriftart" />
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:ElementViewModel.FontNames}"
                               SelectedItem="{Binding FontChoice}" />

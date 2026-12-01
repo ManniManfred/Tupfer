@@ -38,6 +38,10 @@ public class ProjectFile
     public List<ScriptEntry> Scripts { get; set; } = new();
     public List<SpeakEntry> Speak { get; set; } = new();
     public List<PageEntry> Pages { get; set; } = new();
+
+    /// <summary>Masterfolien: Inhalt, der auf allen Seiten erscheint, die sie verwenden (<see cref="PageEntry.Master"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<PageEntry>? Masters { get; set; }
 }
 
 public class ScriptEntry
@@ -66,6 +70,10 @@ public class PageEntry
     public string Name { get; set; } = "";
     public double WidthMm { get; set; } = 210;
     public double HeightMm { get; set; } = 297;
+
+    /// <summary>Name der Masterfolie, deren Inhalt unter der Seite liegt; null = keine.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Master { get; set; }
 
     /// <summary>Nur noch zum Laden alter Projekte: wird beim Öffnen in ein Bildelement umgewandelt.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

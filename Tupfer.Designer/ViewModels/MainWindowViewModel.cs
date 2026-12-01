@@ -515,7 +515,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         string Moved(string path) =>
             entries.TryGetValue(Path.GetFullPath(path, BaseDir), out var entry) ? Path.GetFullPath(entry, dir) : path;
-        foreach (var e in Project.Pages.SelectMany(p => p.Elements).Where(e => e.IsImage && !string.IsNullOrEmpty(e.ImagePath)))
+        foreach (var e in Project.AllPages.SelectMany(p => p.Elements).Where(e => e.IsImage && !string.IsNullOrEmpty(e.ImagePath)))
             e.ImagePath = Moved(e.ImagePath);
         foreach (var s in Project.Speak.Where(s => s.HasRecording))
             s.Recording = Moved(s.Recording!);
@@ -663,7 +663,7 @@ public partial class MainWindowViewModel : ObservableObject
         var problems = new List<string>();
         foreach (var page in Project.Pages)
         {
-            var areas = page.Areas.ToList();
+            var areas = page.PrintedAreas.ToList();
             foreach (var a in areas.Where(a => a.Oid == null))
                 problems.Add($"{page.Name}: Fläche „{a.Caption}“ hat keinen gültigen Code.");
             var outlines = areas.Select(a => a.Outline()).ToList();
@@ -912,7 +912,7 @@ public partial class MainWindowViewModel : ObservableObject
                 HeightMm = page.HeightMm,
                 Background = PrintElements ? ImageConverter.RenderPage(page) : null,
             };
-            foreach (var a in page.Areas.Where(a => a.Oid != null && a.Width > 0 && a.Height > 0))
+            foreach (var a in page.PrintedAreas.Where(a => a.Oid != null && a.Width > 0 && a.Height > 0))
                 spec.Areas.Add(new OidArea(a.X, a.Y, a.Width, a.Height, a.Oid!.Value, Outline: a.IsRectangle ? null : a.Outline()));
             specs.Add(spec);
         }
@@ -1037,7 +1037,18 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     void AddPage()
     {
-        var page = new PageViewModel(Project) { Name = $"Seite {Project.Pages.Count + 1}" };
+        // Neue Seiten übernehmen Größe und Masterfolie der gewählten Seite (sonst die erste Masterfolie)
+        var current = Project.SelectedPage is { IsMaster: false } p ? p : Project.Pages.LastOrDefault();
+        var page = new PageViewModel(Project)
+        {
+            Name = $"Seite {Project.Pages.Count + 1}",
+            Master = current != null ? current.Master : Project.Masters.FirstOrDefault(),
+        };
+        if (current != null)
+        {
+            page.WidthMm = current.WidthMm;
+            page.HeightMm = current.HeightMm;
+        }
         Project.Pages.Add(page);
         Project.SelectedPage = page;
     }
@@ -1045,10 +1056,52 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     void RemovePage()
     {
-        if (Project.SelectedPage is not { } page) return;
+        if (Project.SelectedPage is not { IsMaster: false } page) return;
         int idx = Project.Pages.IndexOf(page);
         Project.Pages.Remove(page);
         Project.SelectedPage = Project.Pages.Count > 0 ? Project.Pages[Math.Min(idx, Project.Pages.Count - 1)] : null;
+    }
+
+    /// <summary>
+    /// Neue Masterfolie in der Größe der gewählten Seite. Die erste Masterfolie bekommen alle Seiten, die noch keine haben.
+    /// </summary>
+    [RelayCommand]
+    void AddMaster()
+    {
+        var size = Project.SelectedPage ?? Project.Pages.FirstOrDefault();
+        var name = "Master";
+        for (int i = 2; Project.Masters.Any(m => m.Name == name); i++)
+            name = $"Master {i}";
+        var master = new PageViewModel(Project) { Name = name, IsMaster = true };
+        if (size != null)
+        {
+            master.WidthMm = size.WidthMm;
+            master.HeightMm = size.HeightMm;
+        }
+        bool first = Project.Masters.Count == 0;
+        Project.Masters.Add(master);
+        if (first)
+        {
+            foreach (var page in Project.Pages.Where(p => p.Master == null))
+                page.Master = master;
+            Log($"Masterfolie „{name}“ angelegt und allen Seiten zugewiesen.");
+        }
+        Project.SelectedPage = master;
+    }
+
+    [RelayCommand]
+    async Task RemoveMaster()
+    {
+        if (Project.SelectedPage is not { IsMaster: true } master) return;
+        int users = Project.Pages.Count(p => p.Master == master);
+        if (users > 0 && Dialogs != null
+            && !await Dialogs.ConfirmAsync($"Die Masterfolie „{master.Name}“ wird von {users} Seite(n) verwendet. Trotzdem löschen?"))
+            return;
+        int idx = Project.Masters.IndexOf(master);
+        Project.Masters.Remove(master);
+        Project.SelectedPage = Project.Masters.Count > 0
+            ? Project.Masters[Math.Min(idx, Project.Masters.Count - 1)]
+            : Project.Pages.FirstOrDefault();
     }
 
     [RelayCommand] void Undo() => Project.History.Undo();

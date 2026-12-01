@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Tupfer.Designer.Model;
+using Tupfer.Designer.Services;
 
 namespace Tupfer.Designer.ViewModels;
 
@@ -30,6 +31,33 @@ public partial class PageViewModel : ObservableObject
 
     /// <summary>Seitennummer ab 1 (Position im Projekt, nur zur Anzeige; nicht gespeichert).</summary>
     [ObservableProperty] int _number;
+
+    /// <summary>Eine Masterfolie (steht in <see cref="ProjectViewModel.Masters"/>, nicht unter den Seiten).</summary>
+    public bool IsMaster { get; init; }
+
+    /// <summary>Masterfolie, deren Bilder, Texte, Farbflächen und OID-Flächen unter dieser Seite liegen; null = keine.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MasterChoice))]
+    PageViewModel? _master;
+
+    /// <summary>Für die Auswahlliste: <see cref="ProjectViewModel.NoMaster"/> statt null.</summary>
+    public PageViewModel? MasterChoice
+    {
+        get => Master ?? Project.NoMaster;
+        set
+        {
+            if (value != null)
+                Master = value == Project.NoMaster ? null : value;
+        }
+    }
+
+    /// <summary>OID-Flächen, die auf dem Papier liegen: die der Masterfolie unter denen der Seite.</summary>
+    public IEnumerable<AreaViewModel> PrintedAreas => (Master?.Areas ?? Enumerable.Empty<AreaViewModel>()).Concat(Areas);
+
+    /// <summary>Ersetzt die Platzhalter wie {Seite} (auf einer Masterfolie bleiben sie zum Bearbeiten stehen).</summary>
+    public string ResolveText(string text) => IsMaster
+        ? text
+        : Placeholders.Apply(text, new PlaceholderValues(Number, Project.Pages.Count, Name, Project.DocumentName, Project.Comment, DateTime.Today));
     [ObservableProperty] double _widthMm = 210;
     [ObservableProperty] double _heightMm = 297;
 
@@ -219,13 +247,14 @@ public partial class PageViewModel : ObservableObject
         Name = Name,
         WidthMm = WidthMm,
         HeightMm = HeightMm,
+        Master = Master?.Name,
         Elements = Elements.Select(e => e.ToEntry(baseDir)).ToList(),
         Areas = Areas.Select(a => a.ToEntry()).ToList(),
     };
 
-    public static PageViewModel FromEntry(ProjectViewModel project, PageEntry e, string baseDir)
+    public static PageViewModel FromEntry(ProjectViewModel project, PageEntry e, string baseDir, bool master = false)
     {
-        var page = new PageViewModel(project);
+        var page = new PageViewModel(project) { IsMaster = master };
         page.Restore(e, baseDir);
         // Hintergrundbild alter Projekte: als seitenfüllendes Bild ganz unten
         if (!string.IsNullOrEmpty(e.BackgroundImage))
@@ -244,6 +273,7 @@ public partial class PageViewModel : ObservableObject
         Name = e.Name;
         WidthMm = e.WidthMm;
         HeightMm = e.HeightMm;
+        Master = e.Master == null || IsMaster ? null : Project.Masters.FirstOrDefault(m => m.Name == e.Master);
         // Einzeln entfernen statt Clear(), damit die Abmeldung der Ereignisse greift
         while (Areas.Count > 0)
             Areas.RemoveAt(Areas.Count - 1);

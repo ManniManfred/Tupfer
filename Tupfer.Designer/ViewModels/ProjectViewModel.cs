@@ -19,6 +19,19 @@ public partial class ProjectViewModel : ObservableObject
     {
         _log = log;
         History = new PageHistory(this);
+        NoMaster = new PageViewModel(this) { Name = "Keine", IsMaster = true };
+        MasterChoices.Add(NoMaster);
+        // Auswahlliste der Masterfolien nachziehen; gelöschte Masterfolien von den Seiten nehmen
+        Masters.CollectionChanged += (_, _) =>
+        {
+            while (MasterChoices.Count > 1)
+                MasterChoices.RemoveAt(MasterChoices.Count - 1);
+            foreach (var m in Masters)
+                MasterChoices.Add(m);
+            foreach (var page in Pages.Where(p => p.Master != null && !Masters.Contains(p.Master)))
+                page.Master = null;
+            OnPropertyChanged(nameof(HasMasters));
+        };
         // Seitennummern für die Übersicht nachziehen, wenn Seiten dazukommen, wegfallen oder verschoben werden
         Pages.CollectionChanged += (_, _) =>
         {
@@ -105,6 +118,45 @@ public partial class ProjectViewModel : ObservableObject
     public ObservableCollection<SpeakViewModel> Speak { get; } = new();
     public ObservableCollection<PageViewModel> Pages { get; } = new();
 
+    /// <summary>Masterfolien: werden wie Seiten bearbeitet, aber nicht selbst gedruckt.</summary>
+    public ObservableCollection<PageViewModel> Masters { get; } = new();
+
+    /// <summary>Für die Auswahl der Masterfolie einer Seite: „Keine“ und alle Masterfolien.</summary>
+    public ObservableCollection<PageViewModel> MasterChoices { get; } = new();
+
+    public bool HasMasters => Masters.Count > 0;
+
+    /// <summary>Eintrag „Keine“ in <see cref="MasterChoices"/>.</summary>
+    public PageViewModel NoMaster { get; }
+
+    /// <summary>Seiten und Masterfolien (z. B. für alle OID-Flächen des Projekts).</summary>
+    public IEnumerable<PageViewModel> AllPages => Pages.Concat(Masters);
+
+    /// <summary>Name der Projektdatei ohne Endung (für den Platzhalter {Projekt}); leer bei neuen Projekten.</summary>
+    [ObservableProperty] string _documentName = "";
+
+    /// <summary>Gewählte Seite, wenn sie eine normale Seite ist (für die Seitenliste; null wird ignoriert).</summary>
+    public PageViewModel? SelectedPageItem
+    {
+        get => SelectedPage is { IsMaster: false } p ? p : null;
+        set
+        {
+            if (value != null)
+                SelectedPage = value;
+        }
+    }
+
+    /// <summary>Gewählte Masterfolie (für die Liste der Masterfolien; null wird ignoriert).</summary>
+    public PageViewModel? SelectedMasterItem
+    {
+        get => SelectedPage is { IsMaster: true } p ? p : null;
+        set
+        {
+            if (value != null)
+                SelectedPage = value;
+        }
+    }
+
     /// <summary>Skriptnamen für die Auswahl im Flächen-Editor.</summary>
     public ObservableCollection<string> ScriptNames { get; } = new();
 
@@ -113,7 +165,12 @@ public partial class ProjectViewModel : ObservableObject
     /// <summary>Rückgängig/Wiederholen für das Bearbeiten der Seiten.</summary>
     public PageHistory History { get; }
 
-    partial void OnSelectedPageChanged(PageViewModel? value) => History.Attach(value);
+    partial void OnSelectedPageChanged(PageViewModel? value)
+    {
+        History.Attach(value);
+        OnPropertyChanged(nameof(SelectedPageItem));
+        OnPropertyChanged(nameof(SelectedMasterItem));
+    }
 
     readonly Dictionary<string, IImage?> _images = new(StringComparer.OrdinalIgnoreCase);
 
@@ -156,7 +213,7 @@ public partial class ProjectViewModel : ObservableObject
 
     public void RefreshAreas()
     {
-        foreach (var area in Pages.SelectMany(p => p.Areas))
+        foreach (var area in AllPages.SelectMany(p => p.Areas))
             area.RefreshOid();
     }
 
@@ -167,7 +224,7 @@ public partial class ProjectViewModel : ObservableObject
         int idx = ScriptNames.IndexOf(oldName ?? "");
         if (idx >= 0)
             ScriptNames[idx] = newName;
-        foreach (var area in Pages.SelectMany(p => p.Areas).Where(a => a.Target == AreaTarget.Script && a.Script == oldName))
+        foreach (var area in AllPages.SelectMany(p => p.Areas).Where(a => a.Target == AreaTarget.Script && a.Script == oldName))
             area.Script = newName;
         if (int.TryParse(newName, out _))
             AssignCodes();
@@ -199,7 +256,7 @@ public partial class ProjectViewModel : ObservableObject
     public (List<ScriptViewModel> Scripts, List<SpeakViewModel> Speak) FindUnused(
         IEnumerable<ScriptViewModel>? scripts = null, IEnumerable<SpeakViewModel>? speak = null)
     {
-        var areaScripts = Pages.SelectMany(p => p.Areas).Where(a => a.IsScript).Select(a => a.Script ?? "").ToHashSet();
+        var areaScripts = AllPages.SelectMany(p => p.Areas).Where(a => a.IsScript).Select(a => a.Script ?? "").ToHashSet();
         string fixedText = string.Join("\n", Init, Welcome, ExtraYaml);
         static bool Mentions(string text, string name) =>
             name.Length > 0 && Regex.IsMatch(text, $@"(?<![\w$.]){Regex.Escape(name)}(?![\w])");
@@ -377,6 +434,7 @@ public partial class ProjectViewModel : ObservableObject
             Recording = s.HasRecording ? Path.GetRelativePath(baseDir, s.Recording!).Replace('\\', '/') : null,
         }).ToList(),
         Pages = Pages.Select(p => p.ToEntry(baseDir)).ToList(),
+        Masters = Masters.Count == 0 ? null : Masters.Select(p => p.ToEntry(baseDir)).ToList(),
     };
 
     public static ProjectViewModel FromFile(ProjectFile f, string baseDir, Action<string> log)
@@ -414,6 +472,9 @@ public partial class ProjectViewModel : ObservableObject
                 Voice = s.Voice ?? "",
                 Recording = string.IsNullOrEmpty(s.Recording) ? null : Path.GetFullPath(s.Recording, baseDir),
             });
+        // Masterfolien zuerst: Die Seiten verweisen per Name darauf
+        foreach (var m in f.Masters ?? [])
+            vm.Masters.Add(PageViewModel.FromEntry(vm, m, baseDir, master: true));
         foreach (var p in f.Pages)
             vm.Pages.Add(PageViewModel.FromEntry(vm, p, baseDir));
         if (vm.Pages.Count == 0)

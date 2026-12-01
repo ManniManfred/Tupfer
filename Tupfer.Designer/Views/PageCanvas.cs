@@ -270,12 +270,29 @@ public class PageCanvas : Control
         _subscribed = page;
         if (page != null)
             page.Changed += OnPageChanged;
+        SubscribeMaster(page?.Master);
         InvalidateMeasure();
         InvalidateVisual();
     }
 
+    /// <summary>Masterfolie der angezeigten Seite: Ihre Änderungen (z. B. in einem zweiten Fenster) neu zeichnen.</summary>
+    PageViewModel? _subscribedMaster;
+
+    void SubscribeMaster(PageViewModel? master)
+    {
+        if (_subscribedMaster != null)
+            _subscribedMaster.Changed -= OnMasterChanged;
+        _subscribedMaster = master;
+        if (master != null)
+            master.Changed += OnMasterChanged;
+    }
+
+    void OnMasterChanged(object sender, string? property) => InvalidateVisual();
+
     void OnPageChanged(object sender, string? property)
     {
+        if (sender == _subscribed && property == nameof(PageViewModel.Master))
+            SubscribeMaster(_subscribed.Master);
         // Größe der Seite oder Lage der Objekte (Überstand) geändert
         InvalidateMeasure();
         // Neu gewähltes Bild oder neuen Text ins Bild holen (z. B. nach dem Einfügen)
@@ -349,15 +366,19 @@ public class PageCanvas : Control
         // Bilder und Texte außerhalb der Seite blass (sie werden nicht gedruckt)
         using (ctx.PushOpacity(0.4))
             foreach (var element in page.Elements)
-                ImageConverter.DrawElement(ctx, element, Scale);
+                ImageConverter.DrawElement(ctx, element, Scale, page.ResolveText);
 
         var pageRect = new Rect(0, 0, page.WidthMm * Scale, page.HeightMm * Scale);
         ctx.DrawRectangle(Brushes.White, null, new RoundedRect(pageRect), PageShadow);
         using (ctx.PushClip(pageRect))
         {
+            // Inhalt der Masterfolie liegt unter der Seite und lässt sich hier nicht auswählen
+            if (page.Master is { } master)
+                foreach (var element in master.Elements)
+                    ImageConverter.DrawElement(ctx, element, Scale, page.ResolveText);
             foreach (var element in page.Elements)
             {
-                ImageConverter.DrawElement(ctx, element, Scale);
+                ImageConverter.DrawElement(ctx, element, Scale, page.ResolveText);
                 if (element.IsText && string.IsNullOrWhiteSpace(element.Text))
                     using (ctx.PushTransform(ImageConverter.RotationAround(ToPx(element.Center), element.Rotation)))
                         ctx.DrawRectangle(EmptyTextPen, LocalRectPx(element));
@@ -377,6 +398,12 @@ public class PageCanvas : Control
             }
         }
 
+        // OID-Flächen der Masterfolie blasser und ohne Anfasser
+        if (page.Master is { } m)
+            using (ctx.PushOpacity(TestMode ? 1 : 0.5))
+                foreach (var area in m.Areas)
+                    if (!TestMode || TestShowAreas || area == _tapped)
+                        DrawArea(ctx, area, false, false);
         foreach (var area in page.Areas)
             if (!TestMode || TestShowAreas || area == _tapped)
                 DrawArea(ctx, area, !TestMode && page.Selection.Contains(area), area == page.SelectedArea && !TestMode);
@@ -822,8 +849,8 @@ public class PageCanvas : Control
     void TestTap(PageViewModel page, Point mm)
     {
         _drawing = null;
-        // Wie beim Stift zählt die oberste Fläche an der Stelle
-        if (page.Areas.LastOrDefault(a => a.Contains(mm.X, mm.Y)) is not { } area)
+        // Wie beim Stift zählt die oberste Fläche an der Stelle (die der Masterfolie liegen unten)
+        if (page.PrintedAreas.LastOrDefault(a => a.Contains(mm.X, mm.Y)) is not { } area)
             return;
         _tapped = area;
         InvalidateVisual();
@@ -939,7 +966,7 @@ public class PageCanvas : Control
 
         if (TestMode)
         {
-            Cursor = page.Areas.Any(a => a.Contains(pos.X, pos.Y)) ? HandCursor : null;
+            Cursor = page.PrintedAreas.Any(a => a.Contains(pos.X, pos.Y)) ? HandCursor : null;
             return;
         }
 

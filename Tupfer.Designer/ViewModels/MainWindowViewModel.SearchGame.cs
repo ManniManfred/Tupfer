@@ -74,7 +74,7 @@ public partial class MainWindowViewModel
             return;
         const double size = Symbols.SizeMm, margin = 10, gap = 5;
         var missing = new[] { Symbols.Search, Symbols.Ask }
-            .Where(s => !Project.Pages.SelectMany(p => p.Areas).Any(a => a.IsScript && a.Script == s.Script))
+            .Where(s => !Project.AllPages.SelectMany(p => p.Areas).Any(a => a.IsScript && a.Script == s.Script))
             .ToList();
         var placed = new List<object>();
         for (int i = 0; i < missing.Count; i++)

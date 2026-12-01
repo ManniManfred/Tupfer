@@ -54,7 +54,7 @@ public static partial class SearchGame
     {
         var result = new List<(AreaViewModel, ScriptViewModel, bool)>();
         var seen = new HashSet<ScriptViewModel>();
-        foreach (var area in project.Pages.SelectMany(p => p.Areas).Where(a => a.IsScript))
+        foreach (var area in project.AllPages.SelectMany(p => p.Areas).Where(a => a.IsScript))
         {
             if (project.Scripts.FirstOrDefault(s => s.Name == area.Script) is not { } script
                 || GameScripts.Contains(script.Name) || !seen.Add(script))
