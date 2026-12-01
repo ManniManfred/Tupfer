@@ -47,14 +47,15 @@ public interface IFileDialogs
     /// <summary>
     /// Druckt die PDF-Datei direkt (Desktop: Standarddrucker bzw. unter Linux/macOS nach Auswahl des Druckers,
     /// Browser: Druckdialog) und löscht sie danach, sobald sie nicht mehr gebraucht wird. Liefert einen Hinweis,
-    /// wie es weitergeht, oder „“, wenn die Druckerauswahl abgebrochen wurde.
+    /// wie es weitergeht, oder „“, wenn die Druckerauswahl abgebrochen wurde. Bei mehr als einer Seite
+    /// (<paramref name="pageCount"/>) lässt die Druckerauswahl die zu druckenden Seiten angeben.
     /// </summary>
-    Task<string> PrintAsync(string pdfPath);
+    Task<string> PrintAsync(string pdfPath, int pageCount = 0);
 
     /// <summary>
     /// Druckt die Seiten direkt (Windows, siehe <see cref="DirectPrinting"/>) nach Auswahl des Druckers. Liefert eine
     /// Meldung, „“ bei Abbruch oder null, wenn das hier nicht geht (dann über das PDF drucken). Mit
-    /// <paramref name="booklet"/> beidseitig an der kurzen Kante gewendet (Broschüre).
+    /// <paramref name="booklet"/> beidseitig an der kurzen Kante gewendet (Broschüre), sonst lassen sich die zu druckenden Seiten angeben.
     /// </summary>
     Task<string?> PrintDirectAsync(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, bool booklet = false) => Task.FromResult<string?>(null);
 
@@ -835,7 +836,7 @@ public partial class MainWindowViewModel : ObservableObject
         var path = Path.Combine(dir, $"{name}-{DateTime.Now:yyyyMMdd-HHmmss}.pdf");
 
         PdfWriter.Write(path, pages, Project.Dpi, Project.PixelSize, Project.CmykWithoutBlack);
-        var hint = await Dialogs!.PrintAsync(path);
+        var hint = await Dialogs!.PrintAsync(path, pages.Count);
         if (hint == "") return;
         Notice($"{hint} Ohne Skalierung drucken („Tatsächliche Größe“ / 100 %), sonst erkennt der Stift die Codes nicht.");
     });

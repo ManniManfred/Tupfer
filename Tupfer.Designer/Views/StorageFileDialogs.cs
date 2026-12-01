@@ -138,18 +138,25 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             return null;
         var info = $"Gedruckt wird in Originalgröße mit {dpi} dpi (sofern der Drucker das kann), ohne PDF-Programm."
                    + (booklet ? " Als Broschüre: je zwei Seiten nebeneinander, beidseitig an der kurzen Kante gewendet." : "");
-        if (await ChoosePrinterAsync(owner, printers, printer.DefaultPrinter(), info) is not { } chosen)
+        // Seitenauswahl nur für einzelne Seiten; Broschürenbögen gehören zusammen
+        if (await ChoosePrinterAsync(owner, printers, printer.DefaultPrinter(), info, booklet ? 0 : pages.Count) is not { } chosen)
             return "";
-        return await Task.Run(() => printer.Print(pages, dpi, pixelSize, chosen, booklet));
+        if (chosen.Pages is { } selected)
+            pages = selected.Select(i => pages[i]).ToList();
+        return await Task.Run(() => printer.Print(pages, dpi, pixelSize, chosen.Printer, booklet));
     }
 
-    /// <summary>Fragt nach dem Drucker (<paramref name="preferred"/> vorausgewählt); null bei Abbruch.</summary>
-    static async Task<string?> ChoosePrinterAsync(Window owner, IReadOnlyList<string> printers, string? preferred, string info)
+    /// <summary>
+    /// Fragt nach dem Drucker (<paramref name="preferred"/> vorausgewählt) und bei mehr als einer Seite
+    /// (<paramref name="pageCount"/>) nach den zu druckenden Seiten. Pages = null heißt alle Seiten; null bei Abbruch.
+    /// </summary>
+    static async Task<(string Printer, List<int>? Pages)?> ChoosePrinterAsync(Window owner, IReadOnlyList<string> printers,
+        string? preferred, string info, int pageCount = 0)
     {
         await WhenVisible(owner);
 
         // Drucker wählen; der Standarddrucker ist vorausgewählt
-        string? chosen = null;
+        (string, List<int>?)? chosen = null;
         var dialog = new Window
         {
             Title = "Drucken",
@@ -162,9 +169,34 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         list.SelectedItem = preferred != null && printers.Contains(preferred) ? preferred : printers[0];
         var print = new Button { Content = "Drucken", IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         var cancel = new Button { Content = "Abbrechen", IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        print.Click += (_, _) => { chosen = list.SelectedItem as string; dialog.Close(); };
+        var range = new TextBox
+        {
+            PlaceholderText = $"Alle Seiten (1 bis {pageCount}), z. B. 1-3, 5",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        var rangeError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed, IsVisible = false };
+        print.Click += (_, _) =>
+        {
+            if (list.SelectedItem is not string printer)
+                return;
+            List<int>? pages = null;
+            if (pageCount > 1 && !string.IsNullOrWhiteSpace(range.Text))
+            {
+                pages = PageRange.Parse(range.Text, pageCount, out var error);
+                if (pages == null)
+                {
+                    rangeError.Text = error;
+                    rangeError.IsVisible = true;
+                    range.Focus();
+                    return;
+                }
+            }
+            chosen = (printer, pages);
+            dialog.Close();
+        };
+        range.TextChanged += (_, _) => rangeError.IsVisible = false;
         cancel.Click += (_, _) => dialog.Close();
-        dialog.Content = new StackPanel
+        var panel = new StackPanel
         {
             Margin = new Thickness(20),
             Spacing = 12,
@@ -173,15 +205,22 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             {
                 new TextBlock { Text = "Drucker" },
                 list,
-                new TextBlock
-                {
-                    Text = info,
-                    TextWrapping = TextWrapping.Wrap,
-                    Opacity = 0.7,
-                },
-                new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Children = { print, cancel } },
             },
         };
+        if (pageCount > 1)
+        {
+            panel.Children.Add(new TextBlock { Text = "Seiten" });
+            panel.Children.Add(range);
+            panel.Children.Add(rangeError);
+        }
+        panel.Children.Add(new TextBlock
+        {
+            Text = info,
+            TextWrapping = TextWrapping.Wrap,
+            Opacity = 0.7,
+        });
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Children = { print, cancel } });
+        dialog.Content = panel;
         await dialog.ShowDialog(owner);
         return chosen;
     }
@@ -240,7 +279,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         }
     }
 
-    public async Task<string> PrintAsync(string pdfPath)
+    public async Task<string> PrintAsync(string pdfPath, int pageCount = 0)
     {
         // Ältere Druckdateien aufräumen (die aktuelle braucht das PDF-Programm evtl. noch eine Weile)
         foreach (var old in Directory.EnumerateFiles(Path.GetDirectoryName(pdfPath)!, "*.pdf"))
@@ -265,9 +304,13 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             if (printers.Length > 0 && topLevel is Window owner)
             {
                 var info = "Gedruckt wird über CUPS ohne PDF-Programm, in Originalgröße („print-scaling=none“).";
-                if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info) is not { } chosen)
+                if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, pageCount) is not { } choice)
                     return "";
-                var (exitCode, error) = await RunAsync("lp", "-d", chosen, "-o", "print-scaling=none", pdfPath);
+                var chosen = choice.Printer;
+                string[] args = choice.Pages is { } selected
+                    ? ["-d", chosen, "-o", "print-scaling=none", "-P", PageRange.Format(selected), pdfPath]
+                    : ["-d", chosen, "-o", "print-scaling=none", pdfPath];
+                var (exitCode, error) = await RunAsync("lp", args);
                 if (exitCode == 0)
                 {
                     // Angehaltener Drucker (z. B. Warteschlange von cups-browsed ohne Ziel): Auftrag wartet nur

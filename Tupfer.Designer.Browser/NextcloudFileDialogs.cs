@@ -327,7 +327,7 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
 
     public void OpenUrl(string url) => BrowserInterop.OpenUrl(url);
 
-    public Task<string> PrintAsync(string pdfPath) => browser.PrintAsync(pdfPath);
+    public Task<string> PrintAsync(string pdfPath, int pageCount = 0) => browser.PrintAsync(pdfPath, pageCount);
 
     public Task<string?> SaveToPenAsync(string fileName, Func<Task<string?>> create) => browser.SaveToPenAsync(fileName, create);
 }

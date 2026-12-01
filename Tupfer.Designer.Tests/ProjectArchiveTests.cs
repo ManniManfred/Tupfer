@@ -33,7 +33,7 @@ public class ProjectArchiveTests : IDisposable
     {
         public Task<string?> OpenAsync(string title, string filterName, params string[] patterns) => Task.FromResult<string?>(null);
         public Task<string?> SaveAsync(string title, string suggestedName, string filterName, string extension) => Task.FromResult<string?>(target);
-        public Task<string> PrintAsync(string pdfPath) => Task.FromResult("");
+        public Task<string> PrintAsync(string pdfPath, int pageCount = 0) => Task.FromResult("");
         public Task<string?> SaveToPenAsync(string fileName, Func<Task<string?>> create) => Task.FromResult<string?>(null);
     }
 

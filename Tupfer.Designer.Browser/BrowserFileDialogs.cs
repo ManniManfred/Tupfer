@@ -127,7 +127,7 @@ class BrowserFileDialogs(TopLevel topLevel) : IFileDialogs
         return await BrowserInterop.WritePickedFileAsync();
     }
 
-    public Task<string> PrintAsync(string pdfPath)
+    public Task<string> PrintAsync(string pdfPath, int pageCount = 0)
     {
         var data = File.ReadAllBytes(pdfPath);
         File.Delete(pdfPath);
