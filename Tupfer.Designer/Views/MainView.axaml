@@ -793,7 +793,14 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBlock Classes="hint" TextWrapping="Wrap" Margin="0,4,0,0"
+                    <StackPanel IsVisible="{Binding HasPageExpression}">
+                      <TextBox Text="{Binding PageExpression}" Margin="0,6,0,0" PlaceholderText="z. B. seite % 2 == 0 und seite &gt; 1" />
+                      <TextBlock Classes="hint" TextWrapping="Wrap" Foreground="IndianRed" Text="{Binding PageExpressionError}"
+                                 IsVisible="{Binding PageExpressionError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <TextBlock Classes="hint" TextWrapping="Wrap" Margin="0,4,0,0"
+                                 Text="Variablen: seite (Nummer), seiten (Anzahl). Rechnen: + - * / % (Rest), Klammern. Vergleiche: == != &lt; &lt;= &gt; &gt;=. Verknüpfen: und, oder, nicht. Beispiele: „seite % 4 == 1“, „seite &gt;= 3 und seite &lt;= seiten - 2“, „nicht (seite == 1 oder seite == seiten)“." />
+                    </StackPanel>
+                    <TextBlock Classes="hint" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding !HasPageExpression}"
                                Text="Z. B. die Seitennummer zweimal anlegen: links „nur gerade Seiten“, rechts „nur ungerade Seiten“." />
                   </StackPanel>
                 </StackPanel>

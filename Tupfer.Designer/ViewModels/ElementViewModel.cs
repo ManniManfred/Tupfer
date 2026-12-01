@@ -25,12 +25,25 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
         new(PageFilter.First, "Nur auf der ersten Seite", "erste Seite"),
         new(PageFilter.NotFirst, "Nicht auf der ersten Seite", "ab Seite 2"),
         new(PageFilter.Last, "Nur auf der letzten Seite", "letzte Seite"),
+        new(PageFilter.Expression, "Eigene Bedingung …", "Bedingung"),
     ];
 
     /// <summary>Auf welchen Seiten das Element erscheint (nur auf Masterfolien wirksam).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Caption), nameof(PageFilterOption))]
+    [NotifyPropertyChangedFor(nameof(Caption), nameof(PageFilterOption), nameof(HasPageExpression), nameof(PageExpressionError))]
     PageFilter _pageFilter;
+
+    /// <summary>Bedingung bei <see cref="PageFilter.Expression"/>, z. B. „seite % 2 == 0 und seite &gt; 1“.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Caption), nameof(PageExpressionError))]
+    string _pageExpression = "";
+
+    public bool HasPageExpression => PageFilter == PageFilter.Expression;
+
+    /// <summary>Fehler in der Bedingung (dann erscheint das Element auf allen Seiten); leer, wenn sie stimmt.</summary>
+    public string PageExpressionError => !HasPageExpression || Services.PageExpression.Parse(PageExpression, out var error) != null
+        ? ""
+        : error + " Bis das stimmt, erscheint das Element auf allen Seiten.";
 
     public PageFilterOption PageFilterOption
     {
@@ -43,8 +56,9 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
     }
 
     /// <summary>Erscheint das Element (einer Masterfolie) auf Seite <paramref name="page"/> von <paramref name="count"/>?</summary>
-    public static bool ShowsOn(PageFilter filter, int page, int count) => filter switch
+    public static bool ShowsOn(PageFilter filter, int page, int count, string? expression = null) => filter switch
     {
+        PageFilter.Expression => Services.PageExpression.Evaluate(expression, page, count),
         PageFilter.Odd => page % 2 == 1,
         PageFilter.Even => page % 2 == 0,
         PageFilter.First => page == 1,
@@ -53,7 +67,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
         _ => true,
     };
 
-    public bool ShowsOn(int page, int count) => ShowsOn(PageFilter, page, count);
+    public bool ShowsOn(int page, int count) => ShowsOn(PageFilter, page, count, PageExpression);
 
     public static IReadOnlyList<AlignOption> AlignOptions { get; } = new[]
     {
@@ -335,7 +349,12 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
         ElementKind.Image => $"Bild: {Path.GetFileName(ImagePath)}",
         ElementKind.Shape => $"Farbfläche: {ShapeOption.Name}",
         _ => $"Text: {Text.Split('\n')[0].Trim()}",
-    } + (PageFilter == PageFilter.All ? "" : $" ({PageFilterOption.Short})");
+    } + PageFilter switch
+    {
+        PageFilter.All => "",
+        PageFilter.Expression => string.IsNullOrWhiteSpace(PageExpression) ? " (Bedingung)" : $" ({PageExpression.Trim()})",
+        _ => $" ({PageFilterOption.Short})",
+    };
 
     public AlignOption AlignOption
     {
@@ -457,6 +476,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
     public ElementEntry ToEntry(string? baseDir) => new()
     {
         Kind = Kind, X = X, Y = Y, Width = Width, Height = Height, Rotation = Rotation, Pages = PageFilter,
+        PageExpression = PageFilter == PageFilter.Expression ? PageExpression : null,
         ImagePath = baseDir == null || string.IsNullOrEmpty(ImagePath) ? ImagePath : Path.GetRelativePath(baseDir, ImagePath),
         CropX = CropX, CropY = CropY, CropWidth = CropWidth, CropHeight = CropHeight, ImmichAsset = ImmichAsset,
         Text = Text, FontSize = FontSize, FontFamily = FontFamily, Color = Color, Bold = Bold, Italic = Italic, Align = Align,
@@ -466,6 +486,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
     public static ElementViewModel FromEntry(ProjectViewModel project, ElementEntry e, string? baseDir) => new(project, e.Kind)
     {
         X = e.X, Y = e.Y, Width = e.Width, Height = e.Height, Rotation = e.Rotation, PageFilter = e.Pages,
+        PageExpression = e.PageExpression ?? "",
         ImagePath = baseDir == null || string.IsNullOrEmpty(e.ImagePath) ? e.ImagePath : Path.GetFullPath(e.ImagePath, baseDir),
         CropX = e.CropX, CropY = e.CropY, CropWidth = e.CropWidth, CropHeight = e.CropHeight, ImmichAsset = e.ImmichAsset,
         Text = e.Text, FontSize = e.FontSize, FontFamily = e.FontFamily, Color = e.Color, Bold = e.Bold, Italic = e.Italic, Align = e.Align,

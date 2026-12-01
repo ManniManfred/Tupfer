@@ -102,6 +102,9 @@ public enum PageFilter
     First,
     NotFirst,
     Last,
+
+    /// <summary>Eigene Bedingung in <see cref="ElementEntry.PageExpression"/> (siehe Services.PageExpression).</summary>
+    Expression,
 }
 
 public enum TextAlign
@@ -129,6 +132,10 @@ public class ElementEntry
     /// <summary>Nur auf einer Masterfolie: auf welchen Seiten das Element erscheint (z. B. nur ungerade).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public PageFilter Pages { get; set; }
+
+    /// <summary>Bedingung bei <see cref="PageFilter.Expression"/>, z. B. „seite % 2 == 0 und seite &gt; 1“.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PageExpression { get; set; }
 
     // Bild
     public string ImagePath { get; set; } = "";
