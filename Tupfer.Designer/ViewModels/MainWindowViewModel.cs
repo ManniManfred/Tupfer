@@ -48,9 +48,10 @@ public interface IFileDialogs
     /// Druckt die PDF-Datei direkt (Desktop: Standarddrucker bzw. unter Linux/macOS nach Auswahl des Druckers,
     /// Browser: Druckdialog) und löscht sie danach, sobald sie nicht mehr gebraucht wird. Liefert einen Hinweis,
     /// wie es weitergeht, oder „“, wenn die Druckerauswahl abgebrochen wurde. Bei mehr als einer Seite
-    /// (<paramref name="pageCount"/>) lässt die Druckerauswahl die zu druckenden Seiten angeben.
+    /// (<paramref name="pageCount"/>) lässt die Druckerauswahl die zu druckenden Seiten angeben; dort wird auch
+    /// ein- oder beidseitiger Druck gewählt (bei <paramref name="booklet"/> ist die kurze Kante vorausgewählt).
     /// </summary>
-    Task<string> PrintAsync(string pdfPath, int pageCount = 0);
+    Task<string> PrintAsync(string pdfPath, int pageCount = 0, bool booklet = false);
 
     /// <summary>
     /// Druckt die Seiten direkt (Windows, siehe <see cref="DirectPrinting"/>) nach Auswahl des Druckers. Liefert eine
@@ -875,7 +876,7 @@ public partial class MainWindowViewModel : ObservableObject
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, $"{name}-broschuere-{DateTime.Now:yyyyMMdd-HHmmss}.pdf");
         PdfWriter.Write(path, sheets, Project.Dpi, Project.PixelSize, Project.CmykWithoutBlack);
-        var hint = await Dialogs!.PrintAsync(path);
+        var hint = await Dialogs!.PrintAsync(path, booklet: true);
         if (hint == "") return;
         Notice($"{hint} {BookletHint}");
     });

@@ -14,10 +14,39 @@ public interface IDirectPrinter
     string? DefaultPrinter();
 
     /// <summary>
-    /// Druckt die Seiten in Originalgröße; liefert eine Meldung, wie gedruckt wurde. Mit <paramref name="booklet"/>
-    /// beidseitig, an der kurzen Kante gewendet (Broschüre, siehe <see cref="Booklet"/>).
+    /// Druckt die Seiten in Originalgröße; liefert eine Meldung, wie gedruckt wurde. <paramref name="duplex"/> sagt,
+    /// ob ein- oder beidseitig; <paramref name="booklet"/> = Bögen einer Broschüre (siehe <see cref="Booklet"/>).
     /// </summary>
-    string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, bool booklet = false);
+    string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, DuplexMode duplex = DuplexMode.Simplex,
+        bool booklet = false);
+}
+
+/// <summary>Ein- oder beidseitiger Druck und an welcher Kante das Blatt gewendet wird.</summary>
+public enum DuplexMode
+{
+    Simplex,
+    LongEdge,
+    ShortEdge,
+}
+
+public static class DuplexModes
+{
+    public static readonly IReadOnlyList<DuplexMode> All = [DuplexMode.Simplex, DuplexMode.LongEdge, DuplexMode.ShortEdge];
+
+    public static string Label(DuplexMode mode) => mode switch
+    {
+        DuplexMode.LongEdge => "Beidseitig, an der langen Kante wenden",
+        DuplexMode.ShortEdge => "Beidseitig, an der kurzen Kante wenden",
+        _ => "Einseitig",
+    };
+
+    /// <summary>Wert für CUPS (<c>lp -o sides=…</c>).</summary>
+    public static string CupsSides(DuplexMode mode) => mode switch
+    {
+        DuplexMode.LongEdge => "two-sided-long-edge",
+        DuplexMode.ShortEdge => "two-sided-short-edge",
+        _ => "one-sided",
+    };
 }
 
 public static class DirectPrinting

@@ -20,7 +20,7 @@ public class FileDialogTests
         public Task<string?> SaveAsync(string title, string suggestedName, string filterName, string extension) =>
             Task.FromResult<string?>(null);
 
-        public Task<string> PrintAsync(string pdfPath, int pageCount = 0) => Task.FromResult("");
+        public Task<string> PrintAsync(string pdfPath, int pageCount = 0, bool booklet = false) => Task.FromResult("");
 
         public Task<string?> SaveToPenAsync(string fileName, Func<Task<string?>> create) => Task.FromResult<string?>(null);
     }

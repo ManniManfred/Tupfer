@@ -24,7 +24,8 @@ public class WindowsPrinter : IDirectPrinter
         return settings.IsValid ? settings.PrinterName : null;
     }
 
-    public string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, bool booklet = false)
+    public string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, DuplexMode duplexMode = DuplexMode.Simplex,
+        bool booklet = false)
     {
         using var doc = new PrintDocument { PrintController = new StandardPrintController(), DocumentName = "Tupfer Designer" };
         doc.PrinterSettings.PrinterName = printer;
@@ -32,10 +33,12 @@ public class WindowsPrinter : IDirectPrinter
             throw new InvalidOperationException($"Der Drucker „{printer}“ wurde nicht gefunden.");
         var resolution = ChooseResolution(doc.PrinterSettings, dpi);
         doc.OriginAtMargins = false;
-        // Broschüre: beidseitig, an der kurzen Kante gewendet
-        bool duplex = booklet && doc.PrinterSettings.CanDuplex;
+        // Beidseitig: Horizontal = an der kurzen Kante gewendet, Vertical = an der langen
+        bool duplex = duplexMode != DuplexMode.Simplex && doc.PrinterSettings.CanDuplex;
         if (duplex)
-            doc.PrinterSettings.Duplex = Duplex.Horizontal;
+            doc.PrinterSettings.Duplex = duplexMode == DuplexMode.ShortEdge ? Duplex.Horizontal : Duplex.Vertical;
+        else if (doc.PrinterSettings.CanDuplex)
+            doc.PrinterSettings.Duplex = Duplex.Simplex;
 
         int index = 0;
         var used = new HashSet<(int RequestedDpi, int Dpi, int PixelSize)>();
@@ -61,11 +64,15 @@ public class WindowsPrinter : IDirectPrinter
         };
         doc.Print();
         var message = Describe(printer, pages.Count, used);
-        if (booklet)
-            message += duplex
-                ? " Beidseitig gedruckt (an der kurzen Kante gewendet): Bögen in der Mitte falzen und ineinanderlegen."
-                : " Der Drucker meldet keinen beidseitigen Druck; jede Bogenseite liegt auf einem eigenen Blatt. " +
-                  "Für beidseitigen Druck von Hand „Broschüre als PDF …“ verwenden.";
+        var edge = duplexMode == DuplexMode.ShortEdge ? "kurzen" : "langen";
+        if (duplex)
+            message += $" Beidseitig gedruckt (an der {edge} Kante gewendet)."
+                       + (booklet ? " Bögen in der Mitte falzen und ineinanderlegen." : "");
+        else if (duplexMode != DuplexMode.Simplex)
+            message += booklet
+                ? " Der Drucker meldet keinen beidseitigen Druck; jede Bogenseite liegt auf einem eigenen Blatt. " +
+                  "Für beidseitigen Druck von Hand „Broschüre als PDF …“ verwenden."
+                : " Der Drucker meldet keinen beidseitigen Druck; es wurde einseitig gedruckt.";
         return message;
     }
 

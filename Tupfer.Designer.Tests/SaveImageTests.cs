@@ -37,7 +37,7 @@ public class SaveImageTests : IDisposable
             return Task.CompletedTask;
         }
 
-        public Task<string> PrintAsync(string pdfPath, int pageCount = 0) => Task.FromResult("");
+        public Task<string> PrintAsync(string pdfPath, int pageCount = 0, bool booklet = false) => Task.FromResult("");
         public Task<string?> SaveToPenAsync(string fileName, Func<Task<string?>> create) => Task.FromResult<string?>(null);
     }
 

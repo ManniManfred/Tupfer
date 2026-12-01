@@ -137,26 +137,30 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         if (printers.Count == 0)
             return null;
         var info = $"Gedruckt wird in Originalgröße mit {dpi} dpi (sofern der Drucker das kann), ohne PDF-Programm."
-                   + (booklet ? " Als Broschüre: je zwei Seiten nebeneinander, beidseitig an der kurzen Kante gewendet." : "");
+                   + (booklet ? " Als Broschüre: je zwei Seiten nebeneinander, für beidseitigen Druck an der kurzen Kante gewendet." : "");
         // Seitenauswahl nur für einzelne Seiten; Broschürenbögen gehören zusammen
-        if (await ChoosePrinterAsync(owner, printers, printer.DefaultPrinter(), info, booklet ? 0 : pages.Count) is not { } chosen)
+        if (await ChoosePrinterAsync(owner, printers, printer.DefaultPrinter(), info, booklet ? 0 : pages.Count, booklet) is not { } chosen)
             return "";
         if (chosen.Pages is { } selected)
             pages = selected.Select(i => pages[i]).ToList();
-        return await Task.Run(() => printer.Print(pages, dpi, pixelSize, chosen.Printer, booklet));
+        return await Task.Run(() => printer.Print(pages, dpi, pixelSize, chosen.Printer, chosen.Duplex, booklet));
     }
 
+    /// <summary>Zuletzt gewählter ein- oder beidseitiger Druck (Broschüren ausgenommen), solange das Programm läuft.</summary>
+    static DuplexMode _lastDuplex = DuplexMode.Simplex;
+
     /// <summary>
-    /// Fragt nach dem Drucker (<paramref name="preferred"/> vorausgewählt) und bei mehr als einer Seite
-    /// (<paramref name="pageCount"/>) nach den zu druckenden Seiten. Pages = null heißt alle Seiten; null bei Abbruch.
+    /// Fragt nach dem Drucker (<paramref name="preferred"/> vorausgewählt), ob ein- oder beidseitig gedruckt wird
+    /// (Broschüre: kurze Kante vorausgewählt) und bei mehr als einer Seite (<paramref name="pageCount"/>) nach den
+    /// zu druckenden Seiten. Pages = null heißt alle Seiten; null bei Abbruch.
     /// </summary>
-    static async Task<(string Printer, List<int>? Pages)?> ChoosePrinterAsync(Window owner, IReadOnlyList<string> printers,
-        string? preferred, string info, int pageCount = 0)
+    static async Task<(string Printer, List<int>? Pages, DuplexMode Duplex)?> ChoosePrinterAsync(Window owner,
+        IReadOnlyList<string> printers, string? preferred, string info, int pageCount = 0, bool booklet = false)
     {
         await WhenVisible(owner);
 
         // Drucker wählen; der Standarddrucker ist vorausgewählt
-        (string, List<int>?)? chosen = null;
+        (string, List<int>?, DuplexMode)? chosen = null;
         var dialog = new Window
         {
             Title = "Drucken",
@@ -172,6 +176,13 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         var range = new TextBox
         {
             PlaceholderText = $"Alle Seiten (1 bis {pageCount}), z. B. 1-3, 5",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        var sides = new ComboBox
+        {
+            ItemsSource = DuplexModes.All.Select(DuplexModes.Label).ToList(),
+            SelectedIndex = DuplexModes.All.ToList().IndexOf(booklet ? DuplexMode.ShortEdge : _lastDuplex),
+            MinWidth = 320,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         var rangeError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed, IsVisible = false };
@@ -191,7 +202,10 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                     return;
                 }
             }
-            chosen = (printer, pages);
+            var duplex = DuplexModes.All[Math.Max(0, sides.SelectedIndex)];
+            if (!booklet)
+                _lastDuplex = duplex;
+            chosen = (printer, pages, duplex);
             dialog.Close();
         };
         range.TextChanged += (_, _) => rangeError.IsVisible = false;
@@ -205,6 +219,8 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             {
                 new TextBlock { Text = "Drucker" },
                 list,
+                new TextBlock { Text = "Seiten des Blatts" },
+                sides,
             },
         };
         if (pageCount > 1)
@@ -279,7 +295,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         }
     }
 
-    public async Task<string> PrintAsync(string pdfPath, int pageCount = 0)
+    public async Task<string> PrintAsync(string pdfPath, int pageCount = 0, bool booklet = false)
     {
         // Ältere Druckdateien aufräumen (die aktuelle braucht das PDF-Programm evtl. noch eine Weile)
         foreach (var old in Directory.EnumerateFiles(Path.GetDirectoryName(pdfPath)!, "*.pdf"))
@@ -304,13 +320,14 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             if (printers.Length > 0 && topLevel is Window owner)
             {
                 var info = "Gedruckt wird über CUPS ohne PDF-Programm, in Originalgröße („print-scaling=none“).";
-                if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, pageCount) is not { } choice)
+                if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, booklet ? 0 : pageCount, booklet) is not { } choice)
                     return "";
                 var chosen = choice.Printer;
-                string[] args = choice.Pages is { } selected
-                    ? ["-d", chosen, "-o", "print-scaling=none", "-P", PageRange.Format(selected), pdfPath]
-                    : ["-d", chosen, "-o", "print-scaling=none", pdfPath];
-                var (exitCode, error) = await RunAsync("lp", args);
+                var args = new List<string> { "-d", chosen, "-o", "print-scaling=none", "-o", "sides=" + DuplexModes.CupsSides(choice.Duplex) };
+                if (choice.Pages is { } selected)
+                    args.AddRange(["-P", PageRange.Format(selected)]);
+                args.Add(pdfPath);
+                var (exitCode, error) = await RunAsync("lp", [.. args]);
                 if (exitCode == 0)
                 {
                     // Angehaltener Drucker (z. B. Warteschlange von cups-browsed ohne Ziel): Auftrag wartet nur
