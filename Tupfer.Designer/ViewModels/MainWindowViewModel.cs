@@ -266,6 +266,41 @@ public partial class MainWindowViewModel : ObservableObject
     public bool ThemeLight { get => Theme == AppTheme.Light; set { if (value) Theme = AppTheme.Light; } }
     public bool ThemeDark { get => Theme == AppTheme.Dark; set { if (value) Theme = AppTheme.Dark; } }
 
+    /// <summary>Sprache der Oberfläche („“ = wie System, sonst Code aus <see cref="Loc.Languages"/>); wird gespeichert und wirkt sofort.</summary>
+    public string Language
+    {
+        get => _language;
+        set
+        {
+            value = Loc.IsSupported(value) ? value : "";
+            if (_language == value)
+                return;
+            _language = value;
+            Loc.Apply(value);
+            var settings = Settings.Load();
+            settings.Language = value;
+            settings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(LanguageSystem));
+            OnPropertyChanged(nameof(LanguageDe));
+            OnPropertyChanged(nameof(LanguageEn));
+            OnPropertyChanged(nameof(LanguageFr));
+            OnPropertyChanged(nameof(LanguageNl));
+            OnPropertyChanged(nameof(LanguageEs));
+            OnPropertyChanged(nameof(LanguagePt));
+        }
+    }
+    string _language = Settings.Load().Language is var saved && Loc.IsSupported(saved) ? saved : "";
+
+    // Für die Auswahl im Menü (Optionsfelder)
+    public bool LanguageSystem { get => Language == ""; set { if (value) Language = ""; } }
+    public bool LanguageDe { get => Language == "de"; set { if (value) Language = "de"; } }
+    public bool LanguageEn { get => Language == "en"; set { if (value) Language = "en"; } }
+    public bool LanguageFr { get => Language == "fr"; set { if (value) Language = "fr"; } }
+    public bool LanguageNl { get => Language == "nl"; set { if (value) Language = "nl"; } }
+    public bool LanguageEs { get => Language == "es"; set { if (value) Language = "es"; } }
+    public bool LanguagePt { get => Language == "pt"; set { if (value) Language = "pt"; } }
+
     [RelayCommand] void HideLog() => ShowLog = false;
 
     /// <summary>Meldung, die gelesen werden soll (Fehler, Hinweis, Ergebnis): blendet das Protokoll ein.</summary>

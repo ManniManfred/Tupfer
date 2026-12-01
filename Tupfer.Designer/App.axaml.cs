@@ -43,8 +43,10 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // Gespeicherte Darstellung; Standard folgt dem System
-        ApplyTheme(Settings.Load().Theme);
+        // Gespeicherte Darstellung und Sprache; Standard folgt jeweils dem System
+        var settings = Settings.Load();
+        ApplyTheme(settings.Theme);
+        Loc.Apply(settings.Language);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // Desktop: immer mit einer Projektdatei arbeiten, mit Liste der zuletzt geöffneten
