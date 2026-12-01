@@ -216,7 +216,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string Title => $"{AppName} – {FileName}";
 
     /// <summary>Name der Projektdatei für die Titelleiste.</summary>
-    public string FileName => FilePath == null ? "Neues Projekt" : Path.GetFileName(FilePath);
+    public string FileName => FilePath == null ? Loc.T("Neues Projekt") : Path.GetFileName(FilePath);
 
     /// <summary>
     /// Name des Projekts ohne Endung für Exporte (GME, PDF …), null bei ungespeicherten Projekten. In Nextcloud der
@@ -288,6 +288,8 @@ public partial class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(LanguageNl));
             OnPropertyChanged(nameof(LanguageEs));
             OnPropertyChanged(nameof(LanguagePt));
+            OnPropertyChanged(nameof(FileName));
+            OnPropertyChanged(nameof(Title));
         }
     }
     string _language = Settings.Load().Language is var saved && Loc.IsSupported(saved) ? saved : "";
@@ -319,7 +321,7 @@ public partial class MainWindowViewModel : ObservableObject
         p.Speak.Add(new SpeakViewModel { Name = "willkommen", Text = "Hallo! Tippe auf ein Bild." });
         p.Speak.Add(new SpeakViewModel { Name = "hallo", Text = "Das ist ein Beispiel." });
         p.AddScript("beispiel", "P(hallo)");
-        p.Pages.Add(new PageViewModel(p) { Name = "Seite 1" });
+        p.Pages.Add(new PageViewModel(p) { Name = Loc.PageName(1) });
         p.AssignCodes();
         p.SelectedPage = p.Pages[0];
         p.SelectedScript = p.Scripts[0];
@@ -1070,7 +1072,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     void AddPage()
     {
-        var page = new PageViewModel(Project) { Name = $"Seite {Project.Pages.Count + 1}" };
+        var page = new PageViewModel(Project) { Name = Loc.PageName(Project.Pages.Count + 1) };
         Project.Pages.Add(page);
         Project.SelectedPage = page;
     }

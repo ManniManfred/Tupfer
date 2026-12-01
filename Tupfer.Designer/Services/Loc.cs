@@ -56,6 +56,9 @@ public static class Loc
     /// <summary>Übersetzung eines deutschen Textes in die aktuelle Sprache (sonst der Text selbst).</summary>
     public static string T(string german) => _table.TryGetValue(german, out var text) && text.Length > 0 ? text : german;
 
+    /// <summary>Name einer neuen Seite, z. B. „Seite 2“ bzw. „Page 2“ (wird im Projekt gespeichert).</summary>
+    public static string PageName(int number) => $"{T("Seite")} {number}";
+
     /// <summary>Text zum Binden: ändert sich mit der Sprache (für die Markup-Extension <c>Tr</c>).</summary>
     public static LocText Text(string german)
     {

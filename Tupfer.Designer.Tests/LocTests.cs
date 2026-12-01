@@ -20,18 +20,27 @@ public class LocTests : IDisposable
     public void Dispose() => Loc.Apply(Loc.SourceLanguage);
 
     static readonly Regex TrPattern = new(@"\{l:Tr '((?:[^'\\]|\\.)*)'\}");
+    static readonly Regex CodePattern = new(@"\bT\(""((?:[^""\\]|\\.)*)""\)");
 
-    /// <summary>Alle Schlüssel aus den .axaml-Dateien (deutscher Text, wie ihn die Markup-Extension erhält).</summary>
-    static HashSet<string> XamlKeys()
+    /// <summary>
+    /// Alle Schlüssel der Oberfläche: aus den .axaml-Dateien (deutscher Text, wie ihn die Markup-Extension erhält)
+    /// und aus <c>Loc.T("…")</c> bzw. <c>T("…")</c> im C#-Code.
+    /// </summary>
+    static HashSet<string> UiKeys()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Tupfer.sln")))
             dir = dir.Parent;
         Assert.NotNull(dir);
+        var source = Path.Combine(dir.FullName, "Tupfer.Designer");
         var keys = new HashSet<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(dir.FullName, "Tupfer.Designer", "Views"), "*.axaml"))
+        foreach (var file in Directory.GetFiles(Path.Combine(source, "Views"), "*.axaml"))
             foreach (Match m in TrPattern.Matches(File.ReadAllText(file)))
                 keys.Add(WebUtility.HtmlDecode(Regex.Replace(m.Groups[1].Value, @"\\(.)", "$1")));
+        foreach (var file in Directory.GetFiles(source, "*.cs", SearchOption.AllDirectories)
+                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")))
+            foreach (Match m in CodePattern.Matches(File.ReadAllText(file)))
+                keys.Add(Regex.Unescape(m.Groups[1].Value));
         return keys;
     }
 
@@ -42,7 +51,7 @@ public class LocTests : IDisposable
     [MemberData(nameof(Translations))]
     public void UebersetzungVollstaendigUndAktuell(string code)
     {
-        var keys = XamlKeys();
+        var keys = UiKeys();
         var table = Loc.Load(code);
         Assert.NotEmpty(keys);
         Assert.DoesNotContain(keys, k => !table.ContainsKey(k) || table[k].Length == 0); // fehlende Übersetzungen
@@ -71,6 +80,17 @@ public class LocTests : IDisposable
         Assert.Equal("de", Loc.Current);
         Assert.Equal("_Speichern", Loc.T("_Speichern"));
         Assert.Equal("Gibt es nicht", Loc.T("Gibt es nicht"));
+    }
+
+    [Fact]
+    public void NeueSeiteHeisstInDerAktuellenSprache()
+    {
+        Assert.Equal("Seite 2", Loc.PageName(2));
+        Loc.Apply("fr");
+        Assert.Equal("Page 1", Loc.PageName(1));
+        Assert.Equal("Nouveau projet", Loc.T("Neues Projekt"));
+        Loc.Apply("nl");
+        Assert.Equal("Pagina 3", Loc.PageName(3));
     }
 
     [Fact]

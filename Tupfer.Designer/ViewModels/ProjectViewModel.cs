@@ -411,7 +411,7 @@ public partial class ProjectViewModel : ObservableObject
         foreach (var p in f.Pages)
             vm.Pages.Add(PageViewModel.FromEntry(vm, p, baseDir));
         if (vm.Pages.Count == 0)
-            vm.Pages.Add(new PageViewModel(vm) { Name = "Seite 1" });
+            vm.Pages.Add(new PageViewModel(vm) { Name = Loc.PageName(1) });
 
         vm.AssignCodes();
         vm.SelectedPage = vm.Pages.FirstOrDefault();
