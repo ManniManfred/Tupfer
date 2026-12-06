@@ -118,6 +118,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public static bool HasDownloads => OpenDownloads != null;
 
+    /// <summary>
+    /// Schließt den Designer in der einbettenden Anwendung (Büro); null, wenn er nicht eingebettet ist.
+    /// Die Rückfrage bei ungespeicherten Änderungen stellt die einbettende Anwendung.
+    /// </summary>
+    public static Action? CloseHost { get; set; }
+
+    public static bool HasCloseHost => CloseHost != null;
+
     /// <summary>false in Browsern ohne Speichern-Dialog (z. B. auf dem Handy): Dort gibt es „Auf den Stift speichern“ nicht.</summary>
     public static bool CanSaveToPen { get; set; } = true;
 
@@ -385,6 +393,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     void ShowDownloads() => OpenDownloads?.Invoke();
+
+    [RelayCommand]
+    void CloseInHost() => CloseHost?.Invoke();
 
     [RelayCommand]
     Task OpenExample(ExampleProject example) => Guard("Öffnen", async () =>

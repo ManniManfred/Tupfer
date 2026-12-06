@@ -130,6 +130,16 @@ export function notify(text, id) {
     window.parent.postMessage({ quelle: 'tupfer', art: 'gespeichert', text, dokument: id }, '*');
 }
 
+/** Meldung an Büro: Der Designer hat einen eigenen Schließen-Knopf, Büro braucht keine Leiste darüber. */
+export function ready() {
+    window.parent.postMessage({ quelle: 'tupfer', art: 'bereit', schliessen: true }, '*');
+}
+
+/** Bittet Büro, den Designer zu schließen; Büro fragt vorher per 'geaendert?' nach ungespeicherten Änderungen. */
+export function requestClose() {
+    window.parent.postMessage({ quelle: 'tupfer', art: 'schliessen' }, '*');
+}
+
 /**
  * Büro fragt vor dem Schließen nach ungespeicherten Änderungen: { quelle: 'buero', art: 'geaendert?' },
  * Antwort { quelle: 'tupfer', art: 'status', geaendert }.

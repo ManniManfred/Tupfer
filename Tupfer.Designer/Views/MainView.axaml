@@ -358,6 +358,11 @@
           <Button Classes="accent" Command="{Binding BuildGmeCommand}" ToolTip.Tip="GME-Datei bauen (F5)" Margin="6,0,0,0">
             <PathIcon Data="{StaticResource IconPlay}" />
           </Button>
+          <!-- Aus Büro geöffnet: ersetzt dessen eigene Leiste über dem Designer -->
+          <Button Classes="tool" Command="{Binding CloseInHostCommand}" ToolTip.Tip="Schließen und zurück zu Büro"
+                  IsVisible="{x:Static vm:MainWindowViewModel.HasCloseHost}" Margin="6,0,0,0">
+            <PathIcon Data="{StaticResource IconClose}" />
+          </Button>
         </StackPanel>
       </Grid>
     </Border>

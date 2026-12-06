@@ -100,6 +100,9 @@ static class Program
             BueroFileDialogs.Init();
             App.CreateDialogs = topLevel => new BueroFileDialogs(new BrowserFileDialogs(topLevel));
             BueroInterop.OnModifiedQuery(() => App.BrowserViewModel?.IsModified ?? false);
+            // Büro blendet seine Leiste über dem Designer aus, Schließen gibt es dann in der Kopfzeile
+            MainWindowViewModel.CloseHost = BueroInterop.RequestClose;
+            BueroInterop.Ready();
             var document = BueroInterop.StartDocument();
             if (document > 0)
                 App.StartExample = new ExampleProject("buero", "Dokument aus Büro",

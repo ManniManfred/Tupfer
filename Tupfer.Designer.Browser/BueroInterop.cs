@@ -51,6 +51,14 @@ static partial class BueroInterop
     [JSImport("onModifiedQuery", "buero")]
     public static partial void OnModifiedQuery([JSMarshalAs<JSType.Function<JSType.Boolean>>] Func<bool> isModified);
 
+    /// <summary>Meldet Büro, dass der Designer selbst einen Schließen-Knopf hat (Büro blendet seine Leiste aus).</summary>
+    [JSImport("ready", "buero")]
+    public static partial void Ready();
+
+    /// <summary>Bittet Büro, den Designer zu schließen (Büro fragt bei ungespeicherten Änderungen nach).</summary>
+    [JSImport("requestClose", "buero")]
+    public static partial void RequestClose();
+
     [JSImport("saveState", "buero")]
     public static partial void SaveState(string json);
 
