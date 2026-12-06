@@ -25,7 +25,6 @@ Bis Version 1.10 hieß das Projekt „TipToy Designer“.
 | `examples/meine-leute/` | Vorlage „Meine Leute“: Familienseite für die Kleinsten mit eigenen Fotos und Stimmen (auch in der Web-App) |
 | `examples/wo-ist/` | Suchspiel „Wo ist …?“ mit acht Tieren für Vorschulkinder (auch in der Web-App) |
 | `examples/weihnachten/` | Beispiel: Die Weihnachtsgeschichte als Comic-Broschüre (4 Seiten A5, Seiten als SVG-Grafiken; auch in der Web-App) |
-| `examples/erfindervilla/` | Escape-Rätselbuch „Flucht aus der Erfindervilla“: fünf Räume mit Zahlenschloss, Tipps und Sterne-Wertung (6 Seiten A4, SVG; auch in der Web-App) |
 | `examples/druckertest/` | Drucker-Testseite (PDF + GME), um die passenden Druckeinstellungen zu finden |
 | `deploy/setup/` | Setups für Windows (Inno Setup), Linux (.deb, AppImage) und macOS (.dmg) |
 | `nextcloud/` | App für Nextcloud: die Web-App mit Dateien aus Nextcloud (siehe „Tupfer Designer in Nextcloud“) |
@@ -94,24 +93,6 @@ Texte in Sprechblasen und Kästen sind normale Texte und lassen sich im Designer
 zuerst den Titel antippen (Produkt-Code `903`). Drucken mit *Broschüre drucken*: beidseitig, an der
 kurzen Kante wenden, ohne Skalierung. Die Bilder sind ohne Schwarzanteil eingestellt, damit der Stift
 die Codes auch auf dem dunklen Nachthimmel liest.
-
-## Beispiel: Flucht aus der Erfindervilla (Escape-Rätselbuch)
-
-Ein Rätselbuch im Stil der Escape-Spiele für Kinder ab etwa 8 Jahren: Man ist in der Villa der
-Erfinderin Professorin Kniffel eingesperrt und muss sich Raum für Raum befreien. Sechs Seiten A4 –
-Titel mit Spielregeln und fünf Räume. Vorschau: `examples/erfindervilla/vorschau.png`.
-
-- **Rätsel:** Bibliothek (Bücherregal und Zettel), Uhrenzimmer (drei Glocken zum Hinhören und
-  Zählen), Labor (Rechenrätsel mit Gläsern), Sternwarte (Spiegelschrift und Sternenhimmel), Ausgang
-  (die drei unterwegs gefundenen Kristalle). Jede Lösung ist ein Code aus drei Ziffern.
-- **Bedienleiste auf jeder Raumseite:** Zahlenschloss mit den Ziffern 0–9 (nach der dritten Ziffer
-  wird geprüft), *Geschichte* (erzählt den aktuellen Raum), *Tipp* (Glühbirne: Tipp 1, Tipp 2, Lösung),
-  *Rucksack* (gefundene Kristalle) und *Löschen*.
-- **Ablauf:** Gegenstände in Räumen, deren Tür noch zu ist, verraten nichts. Am Ende gibt es je nach
-  Tipps (`$tipps`) und Fehlversuchen (`$fehler`) einen bis drei Sterne. Der aktuelle Raum steht in `$raum`.
-
-Auf dem Stift zuerst *Start* auf der Titelseite antippen (Produkt-Code `904`). Die Lösungen stehen im
-Tab *Sprachausgabe* (`r1_loesung` …) – wer selbst spielen will, schaut dort besser nicht nach.
 
 ## Herunterladen
 
@@ -350,7 +331,7 @@ dotnet run --project Tupfer.Designer.Browser
 dotnet publish Tupfer.Designer.Browser -c Release -o publish   # Ergebnis: publish/wwwroot
 ```
 
-Unter *Datei → Beispiele* lassen sich die Beispiele aus `examples/` (Tic-Tac-Toe, Meine Leute, Wo ist …?, Weihnachtsgeschichte, Erfindervilla) direkt öffnen. Per
+Unter *Datei → Beispiele* lassen sich die Beispiele aus `examples/` (Tic-Tac-Toe, Meine Leute, Wo ist …?) direkt öffnen. Per
 Adresse geht es auch gleich beim Start: `…/index.html?beispiel=tic-tac-toi`. Weitere Beispiele werden in
 `Tupfer.Designer.Browser/Examples.cs` und der `.csproj` eingetragen.
 
