@@ -18,6 +18,8 @@ static class Examples
             [.. new[] { "katze", "hund", "kuh", "ente", "pferd", "schwein", "schaf", "huhn", "lupe", "ohr" }.Select(p => $"wo-ist/{p}.png")]),
         ("weihnachten", "Die Weihnachtsgeschichte (Comic-Broschüre)", "weihnachten/weihnachten.tupfer.json",
             [.. Enumerable.Range(1, 4).Select(n => $"weihnachten/seite{n}.svg")]),
+        ("erfindervilla", "Flucht aus der Erfindervilla (Escape-Rätselbuch)", "erfindervilla/erfindervilla.tupfer.json",
+            [.. Enumerable.Range(1, 6).Select(n => $"erfindervilla/seite{n}.svg")]),
     ];
 
     public static IReadOnlyList<ExampleProject> Create(Uri baseUri)

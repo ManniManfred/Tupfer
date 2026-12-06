@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect width="210" height="297" fill="#f4e9d0"/>
+<rect x="4" y="4" width="202" height="289" rx="4" fill="none" stroke="#6b4428" stroke-width="1.2"/>
+<rect x="5.5" y="5.5" width="199" height="286" rx="3" fill="none" stroke="#6b4428" stroke-width=".3"/>
+<circle cx="20" cy="19" r="9" fill="#6b4428" stroke="#d9b56c" stroke-width=".8"/>
+<text x="20.00" y="22.60" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#f4e9d0" font-weight="bold" text-anchor="middle" >4</text>
+<line x1="32" y1="29" x2="198" y2="29" stroke="#6b4428" stroke-width=".5"/>
+<rect x="8" y="234" width="194" height="56" rx="4" fill="#6b4428" stroke="#4f311c" stroke-width="1"/>
+<circle cx="20" cy="256" r="10" fill="#f4e9d0" stroke="#d9b56c" stroke-width="1"/>
+<path d="M14,252.5 q3,-1.5 6,0 v8 q-3,-1.5 -6,0 z" fill="#fff6dc" stroke="#4a2c17" stroke-width=".5"/><path d="M26,252.5 q-3,-1.5 -6,0 v8 q3,-1.5 6,0 z" fill="#fff6dc" stroke="#4a2c17" stroke-width=".5"/><line x1="15.2" y1="254.4" x2="18.8" y2="254.6" stroke="#4a2c17" stroke-width=".3"/><line x1="21.2" y1="254.6" x2="24.8" y2="254.4" stroke="#4a2c17" stroke-width=".3"/><line x1="15.2" y1="256.2" x2="18.8" y2="256.4" stroke="#4a2c17" stroke-width=".3"/><line x1="21.2" y1="256.4" x2="24.8" y2="256.2" stroke="#4a2c17" stroke-width=".3"/><line x1="15.2" y1="258.0" x2="18.8" y2="258.2" stroke="#4a2c17" stroke-width=".3"/><line x1="21.2" y1="258.2" x2="24.8" y2="258.0" stroke="#4a2c17" stroke-width=".3"/>
+<text x="20.00" y="274.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="3.4" fill="#f4e9d0" font-weight="bold" text-anchor="middle" >Geschichte</text>
+<circle cx="44" cy="256" r="10" fill="#f4e9d0" stroke="#d9b56c" stroke-width="1"/>
+<circle cx="44" cy="254.5" r="4.6" fill="#ffe27a" stroke="#4a2c17" stroke-width=".5"/><rect x="41.8" y="258.6" width="4.4" height="3.4" rx=".6" fill="#b9b9b9" stroke="#4a2c17" stroke-width=".4"/><path d="M42.4,257 l1,-3 l.6,1.5 l.6,-1.5 l1,3" fill="none" stroke="#c07a00" stroke-width=".4"/>
+<text x="44.00" y="274.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="3.4" fill="#f4e9d0" font-weight="bold" text-anchor="middle" >Tipp</text>
+<circle cx="68" cy="256" r="10" fill="#f4e9d0" stroke="#d9b56c" stroke-width="1"/>
+<path d="M65.5,251.5 q2.5,-3 5,0" fill="none" stroke="#4a2c17" stroke-width=".7"/><rect x="63" y="251.5" width="10" height="11" rx="3" fill="#a8743f" stroke="#4a2c17" stroke-width=".5"/><rect x="64.5" y="256.5" width="7" height="4" rx="1" fill="#8d5e30" stroke="#4a2c17" stroke-width=".4"/><path d="M63,254.5 h10" stroke="#4a2c17" stroke-width=".4"/>
+<text x="68.00" y="274.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="3.4" fill="#f4e9d0" font-weight="bold" text-anchor="middle" >Rucksack</text>
+<circle cx="92" cy="256" r="10" fill="#f4e9d0" stroke="#d9b56c" stroke-width="1"/>
+<path d="M87,256 l3,-4 h7.5 v8 h-7.5 z" fill="#fff6dc" stroke="#4a2c17" stroke-width=".5"/><path d="M92,254 l3,3 M95,254 l-3,3" stroke="#c0392b" stroke-width=".8"/>
+<text x="92.00" y="274.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="3.4" fill="#f4e9d0" font-weight="bold" text-anchor="middle" >Löschen</text>
+<rect x="106" y="238" width="95" height="48" rx="3" fill="#3d2513" stroke="#d9b56c" stroke-width=".6"/>
+<text x="153.50" y="284.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="2.8" fill="#d9b56c" font-weight="bold" text-anchor="middle" >ZAHLENSCHLOSS · 3 ZIFFERN</text>
+<rect x="110" y="242" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="111" y="243" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="117.50" y="252.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >1</text>
+<rect x="128" y="242" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="129" y="243" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="135.50" y="252.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >2</text>
+<rect x="146" y="242" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="147" y="243" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="153.50" y="252.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >3</text>
+<rect x="164" y="242" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="165" y="243" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="171.50" y="252.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >4</text>
+<rect x="182" y="242" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="183" y="243" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="189.50" y="252.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >5</text>
+<rect x="110" y="261" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="111" y="262" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="117.50" y="271.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >6</text>
+<rect x="128" y="261" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="129" y="262" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="135.50" y="271.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >7</text>
+<rect x="146" y="261" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="147" y="262" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="153.50" y="271.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >8</text>
+<rect x="164" y="261" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="165" y="262" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="171.50" y="271.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >9</text>
+<rect x="182" y="261" width="15" height="15" rx="2.5" fill="#d9b56c" stroke="#8c6a2c" stroke-width=".6"/>
+<rect x="183" y="262" width="13" height="13" rx="2" fill="#f1d68f"/>
+<text x="189.50" y="271.40" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8" fill="#4a2c17" font-weight="bold" text-anchor="middle" >0</text>
+<rect x="12" y="66" width="186" height="162" rx="2" fill="#cdd3e3"/>
+<circle cx="68" cy="128" r="52" fill="#2a3a6e" stroke="#7d8fa8" stroke-width="2"/>
+<polygon points="40.00,94.40 40.95,96.69 43.42,96.89 41.54,98.50 42.12,100.91 40.00,99.62 37.88,100.91 38.46,98.50 36.58,96.89 39.05,96.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<polygon points="62.00,84.40 62.95,86.69 65.42,86.89 63.54,88.50 64.12,90.91 62.00,89.62 59.88,90.91 60.46,88.50 58.58,86.89 61.05,86.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<polygon points="95.00,100.40 95.95,102.69 98.42,102.89 96.54,104.50 97.12,106.91 95.00,105.62 92.88,106.91 93.46,104.50 91.58,102.89 94.05,102.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<polygon points="32.00,128.40 32.95,130.69 35.42,130.89 33.54,132.50 34.12,134.91 32.00,133.62 29.88,134.91 30.46,132.50 28.58,130.89 31.05,130.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<polygon points="78.00,146.40 78.95,148.69 81.42,148.89 79.54,150.50 80.12,152.91 78.00,151.62 75.88,152.91 76.46,150.50 74.58,148.89 77.05,148.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<polygon points="104.00,132.40 104.95,134.69 107.42,134.89 105.54,136.50 106.12,138.91 104.00,137.62 101.88,138.91 102.46,136.50 100.58,134.89 103.05,134.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<polygon points="56.00,164.40 56.95,166.69 59.42,166.89 57.54,168.50 58.12,170.91 56.00,169.62 53.88,170.91 54.46,168.50 52.58,166.89 55.05,166.69" fill="#fff3b0" stroke="none" stroke-width="0"/>
+<path d="M84,81 a5,5 0 1 0 0,10 a3.75,4.75 0 1 1 0,-10 z" fill="#f6f0d8"/>
+<path d="M30,147 a5,5 0 1 0 0,10 a3.75,4.75 0 1 1 0,-10 z" fill="#f6f0d8"/>
+<path d="M98,155 a5,5 0 1 0 0,10 a3.75,4.75 0 1 1 0,-10 z" fill="#f6f0d8"/>
+<path d="M54.00,112.00 L44.71,104.09 L42.51,107.91 z" fill="#9fd0ff" opacity=".85"/><circle cx="54.00" cy="112.00" r="2.2" fill="#e6f4ff"/>
+<path d="M88.00,122.00 L98.52,128.17 L100.03,124.04 z" fill="#9fd0ff" opacity=".85"/><circle cx="88.00" cy="122.00" r="2.2" fill="#e6f4ff"/>
+<path d="M46.00,146.00 L34.51,150.09 L36.71,153.91 z" fill="#9fd0ff" opacity=".85"/><circle cx="46.00" cy="146.00" r="2.2" fill="#e6f4ff"/>
+<path d="M72.00,102.00 L83.49,97.91 L81.29,94.09 z" fill="#9fd0ff" opacity=".85"/><circle cx="72.00" cy="102.00" r="2.2" fill="#e6f4ff"/>
+<path d="M70.00,178.00 L82.20,178.08 L81.44,173.75 z" fill="#9fd0ff" opacity=".85"/><circle cx="70.00" cy="178.00" r="2.2" fill="#e6f4ff"/>
+<ellipse cx="74" cy="132" rx="9" ry="2.6" fill="none" stroke="#e8b06a" stroke-width="1.2" transform="rotate(-18 74 132)"/>
+<circle cx="74" cy="132" r="4.6" fill="#d98d4a"/>
+<ellipse cx="166" cy="110" rx="27" ry="36" fill="#d9b56c" stroke="#4f311c" stroke-width=".8"/>
+<defs><linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f7"/><stop offset="1" stop-color="#b9c7d3"/></linearGradient></defs>
+<ellipse cx="166" cy="110" rx="23" ry="32" fill="url(#glas)"/>
+<g transform="translate(332 0) scale(-1 1)"><text x="166.00" y="96.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="5" fill="#2e353d" font-weight="bold" text-anchor="middle" >ZÄHLE:</text><text x="166.00" y="106.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="5" fill="#2e353d" font-weight="bold" text-anchor="middle" >STERNE</text><text x="166.00" y="116.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="5" fill="#2e353d" font-weight="bold" text-anchor="middle" >MONDE</text><text x="166.00" y="126.00" font-family="Inter, Arial, Helvetica, sans-serif" font-size="5" fill="#2e353d" font-weight="bold" text-anchor="middle" >KOMETEN</text></g>
+<path d="M150,86 l8,-6 M147,94 l14,-10" stroke="#ffffff" stroke-width="1" opacity=".7"/>
+<path d="M150,214 l12,-26 l12,26" fill="none" stroke="#4f311c" stroke-width="2"/>
+<g transform="rotate(-35 162 186)"><rect x="140" y="181" width="46" height="10" rx="2" fill="#a26b3b" stroke="#4f311c" stroke-width=".6"/><rect x="186" y="179.5" width="6" height="13" rx="1" fill="#d9b56c" stroke="#4f311c" stroke-width=".6"/><rect x="135" y="183" width="5" height="6" fill="#3d2513"/></g>
+</svg>
