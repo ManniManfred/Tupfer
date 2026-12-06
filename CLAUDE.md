@@ -18,6 +18,9 @@
   `v1.2.3` baut Setups, Nextcloud-App und Web-Version (GitHub Pages) mit Version `1.2.3`.
   `Directory.Build.props` (`<Version>`) gilt nur für lokale Builds und wird nicht mehr hochgezählt.
   Tags nur setzen, wenn der Benutzer es verlangt (Fehlerbehebung → dritte Stelle, neue Funktion → zweite Stelle).
+  Tags lassen sich aus der Cloud-Sitzung nicht pushen: stattdessen den Workflow „Release“ starten, der das Tag
+  auf master anlegt und Setups und Web-Version baut:
+  `gh api -X POST repos/ManniManfred/Tupfer/actions/workflows/release.yml/dispatches -f ref=master -f 'inputs[version]=1.2.3'`
 
 - Sprache in Code-Kommentaren, UI und Dokumentation: Deutsch.
 - `Tupfer.Designer/` – Avalonia-App (.NET 10): `dotnet build Tupfer.Designer`

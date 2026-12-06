@@ -1,0 +1,63 @@
+# Neues Release auf Knopfdruck: legt das Tag „v<Version>“ auf dem gewählten Stand (master) an und baut damit
+# Setups (setups.yml) und Web-Version (web.yml). Gedacht für Fälle, in denen niemand das Tag selbst pushen kann
+# (z. B. Claude-Code-Sitzungen in der Cloud); ein von Hand gepushtes Tag löst setups.yml und web.yml wie bisher aus.
+# Ohne Token: Ein mit GITHUB_TOKEN angelegtes Tag startet keine anderen Workflows, deshalb werden beide hier
+# direkt aufgerufen. Damit die Web-Version ausgerollt werden kann, muss das Environment „github-pages“ neben
+# Tags „v*“ auch den Branch master erlauben (Settings → Environments → github-pages).
+# Starten: Actions → Release → Run workflow, oder
+#   gh api -X POST repos/<owner>/Tupfer/actions/workflows/release.yml/dispatches -f ref=master -f inputs[version]=1.2.3
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version ohne „v“, z. B. 1.42.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Tag anlegen
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version „$VERSION“ hat nicht die Form 1.2.3"; exit 1
+          fi
+          tag="v$VERSION"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent 2>/dev/null; then
+            echo "::error::Tag $tag gibt es schon"; exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+          echo "Tag $tag auf $GITHUB_SHA angelegt"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  setups:
+    needs: tag
+    uses: ./.github/workflows/setups.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    secrets: inherit
+
+  web:
+    needs: tag
+    uses: ./.github/workflows/web.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    secrets: inherit
