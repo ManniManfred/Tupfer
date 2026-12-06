@@ -118,7 +118,7 @@ public partial class MainView : UserControl
     public void UseAsTitleBar(Window window)
     {
         _isTitleBar = true;
-        FileTitle.IsVisible = _compact != true;
+        FileTitle.IsVisible = true;
         if (OperatingSystem.IsLinux())
         {
             // Selbst gezeichnete Rahmen: Klicks auf eine Titelleisten-Fläche kommen nicht an, ein Doppelklick
@@ -126,7 +126,8 @@ public partial class MainView : UserControl
             HeaderBar.AddHandler(PointerPressedEvent, (_, e) =>
             {
                 if (!e.GetCurrentPoint(HeaderBar).Properties.IsLeftButtonPressed
-                    || e.Source is Visual source && (HeaderMenu.IsVisualAncestorOf(source) || HeaderButtons.IsVisualAncestorOf(source)))
+                    || e.Source is Visual source && (HeaderMenu.IsVisualAncestorOf(source) || HeaderTabs.IsVisualAncestorOf(source)
+                                                  || HeaderButtons.IsVisualAncestorOf(source)))
                     return;
                 if (e.ClickCount == 2)
                     window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -139,6 +140,7 @@ public partial class MainView : UserControl
         {
             WindowDecorationProperties.SetElementRole(HeaderBar, WindowDecorationsElementRole.TitleBar);
             WindowDecorationProperties.SetElementRole(HeaderMenu, WindowDecorationsElementRole.User);
+            WindowDecorationProperties.SetElementRole(HeaderTabs, WindowDecorationsElementRole.User);
             WindowDecorationProperties.SetElementRole(HeaderButtons, WindowDecorationsElementRole.User);
         }
         // Titelleiste so hoch wie die Kopfzeile, damit die Fensterknöpfe darin sitzen
@@ -323,10 +325,12 @@ public partial class MainView : UserControl
         _compact = compact;
         Classes.Set("compact", compact);
 
-        AppTitle.IsVisible = !compact;
-        FileTitle.IsVisible = _isTitleBar && !compact;
-        CompactVersion.IsVisible = compact;
+        // Handy: Logo und Titel weglassen, damit die Reiter in die Kopfzeile passen
+        HeaderLogo.IsVisible = !compact;
+        ToolTip.SetTip(BurgerItem, compact ? MainWindowViewModel.AppName : "Menü");
         HeaderFileButtons.IsVisible = !compact;
+        // Darstellung gibt es auch unter Datei → Darstellung
+        ThemeButton.IsVisible = !compact;
         CompactBar.IsVisible = compact;
         UpdateLogRow(compact ? 80 : 140);
 
