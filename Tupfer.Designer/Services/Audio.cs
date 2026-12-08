@@ -189,7 +189,7 @@ public static class Audio
     }
 
     /// <summary>
-    /// Liest eine Aufnahme (WAV oder Ogg Vorbis) als Samples (mono, -1 … 1) mit <see cref="SampleRate"/>,
+    /// Liest eine Aufnahme (WAV, Ogg Vorbis oder Ogg Opus) als Samples (mono, -1 … 1) mit <see cref="SampleRate"/>,
     /// z. B. zum Schneiden. Andere Formate lassen sich nicht lesen (InvalidDataException).
     /// </summary>
     public static float[] DecodeMono(byte[] data)
@@ -198,6 +198,16 @@ public static class Audio
         {
             case ".wav":
                 return Resample(ReadWav(data, out int rate), rate, SampleRate);
+            case ".ogg" when OpusReader.IsOpus(data):
+                try
+                {
+                    var opus = OpusReader.Decode(data, out int opusChannels);
+                    return Resample(ToMono(opus, opusChannels), OpusReader.SampleRate, SampleRate);
+                }
+                catch (Exception ex) when (ex is not InvalidDataException)
+                {
+                    throw new InvalidDataException($"Die Opus-Datei ist nicht lesbar ({ex.Message}).");
+                }
             case ".ogg":
                 try
                 {
@@ -226,6 +236,29 @@ public static class Audio
                 throw new InvalidDataException("Bearbeiten geht nur mit WAV- und Ogg-Dateien.");
         }
     }
+
+    /// <summary>Mischt verschränkte Kanäle zu mono.</summary>
+    static float[] ToMono(float[] samples, int channels)
+    {
+        if (channels == 1)
+            return samples;
+        var mono = new float[samples.Length / channels];
+        for (int i = 0; i < mono.Length; i++)
+        {
+            float sum = 0;
+            for (int c = 0; c < channels; c++)
+                sum += samples[i * channels + c];
+            mono[i] = Math.Clamp(sum / channels, -1f, 1f);
+        }
+        return mono;
+    }
+
+    /// <summary>
+    /// Wandelt Ogg Opus (z. B. Sprachnachrichten von WhatsApp) in Ogg Vorbis mono um, wie es der Stift erwartet;
+    /// andere Daten bleiben unverändert.
+    /// </summary>
+    public static byte[] OpusToVorbis(byte[] data) =>
+        OpusReader.IsOpus(data) ? SamplesToOgg(DecodeMono(data)) : data;
 
     /// <summary>Größter Betrag der Samples im Bereich (0 … 1).</summary>
     public static float Peak(ReadOnlySpan<float> samples)
@@ -415,9 +448,17 @@ public static class Audio
         return result;
     }
 
-    /// <summary>Wandelt Ogg Vorbis in WAV (mono oder Stereo, 16 Bit), z. B. zum Abspielen unter Windows.</summary>
+    /// <summary>Wandelt Ogg Vorbis oder Opus in WAV (mono oder Stereo, 16 Bit), z. B. zum Abspielen unter Windows.</summary>
     public static byte[] OggToWav(byte[] ogg)
     {
+        if (OpusReader.IsOpus(ogg))
+        {
+            var opus = OpusReader.Decode(ogg, out int channels);
+            var pcm = new short[opus.Length];
+            for (int i = 0; i < pcm.Length; i++)
+                pcm[i] = (short)Math.Round(Math.Clamp(opus[i], -1f, 1f) * 32767);
+            return WithChannels(Wav(pcm, OpusReader.SampleRate), OpusReader.SampleRate, channels);
+        }
         using var reader = new VorbisReader(new MemoryStream(ogg), true);
         var samples = new List<short>();
         var buffer = new float[4096 * reader.Channels];
@@ -425,19 +466,26 @@ public static class Audio
         while ((n = reader.ReadSamples(buffer, 0, buffer.Length)) > 0)
             for (int i = 0; i < n; i++)
                 samples.Add((short)Math.Round(Math.Clamp(buffer[i], -1f, 1f) * 32767));
-        var wav = Wav(samples.ToArray(), reader.SampleRate);
-        if (reader.Channels > 1)
+        return WithChannels(Wav(samples.ToArray(), reader.SampleRate), reader.SampleRate, reader.Channels);
+    }
+
+    /// <summary>Trägt die Kanalzahl in den Kopf einer mit <see cref="Wav(ReadOnlySpan{short}, int)"/> erzeugten Datei ein.</summary>
+    static byte[] WithChannels(byte[] wav, int sampleRate, int channels)
+    {
+        if (channels > 1)
         {
-            BitConverter.TryWriteBytes(wav.AsSpan(22), (short)reader.Channels);
-            BitConverter.TryWriteBytes(wav.AsSpan(28), reader.SampleRate * 2 * reader.Channels);
-            BitConverter.TryWriteBytes(wav.AsSpan(32), (short)(2 * reader.Channels));
+            BitConverter.TryWriteBytes(wav.AsSpan(22), (short)channels);
+            BitConverter.TryWriteBytes(wav.AsSpan(28), sampleRate * 2 * channels);
+            BitConverter.TryWriteBytes(wav.AsSpan(32), (short)(2 * channels));
         }
         return wav;
     }
 
-    /// <summary>Dauer einer Ogg-Vorbis-Datei in Sekunden.</summary>
+    /// <summary>Dauer einer Ogg-Datei (Vorbis oder Opus) in Sekunden.</summary>
     public static double OggSeconds(byte[] ogg)
     {
+        if (OpusReader.IsOpus(ogg))
+            return OpusReader.Decode(ogg, out int channels).Length / (double)channels / OpusReader.SampleRate;
         using var reader = new VorbisReader(new MemoryStream(ogg), true);
         return reader.TotalTime.TotalSeconds;
     }

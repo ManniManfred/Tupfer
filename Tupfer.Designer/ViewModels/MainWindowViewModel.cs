@@ -1785,6 +1785,29 @@ public partial class MainWindowViewModel : ObservableObject
         if (source == null)
             return;
         var extension = Path.GetExtension(source).ToLowerInvariant();
+        if (extension == ".ogg")
+        {
+            // Ogg Opus (z. B. Sprachnachrichten von WhatsApp) kann der Stift nicht abspielen: als Ogg Vorbis übernehmen
+            var data = await File.ReadAllBytesAsync(source);
+            if (OpusReader.IsOpus(data))
+            {
+                try
+                {
+                    var ogg = await Task.Run(() => Audio.OpusToVorbis(data));
+                    var oggPath = RecordingPath(speak, ".ogg");
+                    await File.WriteAllBytesAsync(oggPath, ogg);
+                    if (!IsDesktop && !string.Equals(Path.GetFullPath(source), oggPath, StringComparison.OrdinalIgnoreCase))
+                        File.Delete(source);
+                    speak.Recording = oggPath;
+                    Log($"Aufnahme für „{speak.Name}“ von Opus in Ogg Vorbis umgewandelt: {oggPath}");
+                }
+                catch (InvalidDataException ex)
+                {
+                    Notice($"„{Path.GetFileName(source)}“ lässt sich nicht übernehmen: {ex.Message}");
+                }
+                return;
+            }
+        }
         if (extension == ".wav")
         {
             // WAV-Dateien als Ogg Vorbis übernehmen (kleiner, Format für den Stift); unbekannte WAV-Formate unverändert

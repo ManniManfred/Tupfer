@@ -229,6 +229,20 @@ public static class GmeBuilder
             .ToList();
     }
 
+    /// <summary>Liest eine Audiodatei; Ogg Opus kann der Stift nicht abspielen und wird in Ogg Vorbis umgewandelt.</summary>
+    static byte[] ReadMedia(string file)
+    {
+        var data = File.ReadAllBytes(file);
+        try
+        {
+            return Audio.OpusToVorbis(data);
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new GmeBuildException($"„{file}“ ist nicht lesbar: {ex.Message}");
+        }
+    }
+
     /// <summary>Audiodaten für einen Namen: Aufnahme, Sprachausgabe des Textes oder Datei im Medienverzeichnis.</summary>
     public static byte[] LoadAudio(ProjectFile project, string baseDir, string name, Func<string, string, byte[]> speak)
     {
@@ -237,7 +251,7 @@ public static class GmeBuilder
         {
             var file = Path.GetFullPath(recording, baseDir);
             return File.Exists(file)
-                ? File.ReadAllBytes(file)
+                ? ReadMedia(file)
                 : throw new GmeBuildException($"Die Aufnahme für „{name}“ fehlt: {file}");
         }
         if (text != null)
@@ -249,7 +263,7 @@ public static class GmeBuilder
         var existing = candidates.Where(File.Exists).ToList();
         return existing.Count switch
         {
-            1 => File.ReadAllBytes(existing[0]),
+            1 => ReadMedia(existing[0]),
             0 => throw new GmeBuildException(
                 $"Für „{name}“ gibt es weder einen Text in der Sprachausgabe noch eine Audiodatei. Gesucht wurde:\n  " +
                 string.Join("\n  ", candidates)),

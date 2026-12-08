@@ -184,6 +184,90 @@ public class RecordingTests : IDisposable
         Assert.Equal(0.1f, Audio.Peak(samples));
     }
 
+    /// <summary>
+    /// Erzeugt eine Ogg-Opus-Datei (wie WhatsApp-Sprachnachrichten) mit einem Ton von 1 s Länge; mit
+    /// <paramref name="pause"/> folgt ein Paket aus drei leeren Rahmen (Sprechpause, 60 ms) wie bei WhatsApp.
+    /// </summary>
+    static byte[] OpusFile(int seconds = 1, bool pause = false)
+    {
+        const int preSkip = 312, frame = 960;
+        var encoder = Concentus.OpusCodecFactory.CreateEncoder(48000, 1, Concentus.Enums.OpusApplication.OPUS_APPLICATION_VOIP);
+        var output = new MemoryStream();
+        int sequence = 0;
+        void Page(byte[] packet, long granule, byte type)
+        {
+            var lacing = new List<byte>();
+            int rest = packet.Length;
+            for (; rest >= 255; rest -= 255)
+                lacing.Add(255);
+            lacing.Add((byte)rest);
+            var header = new byte[27];
+            "OggS"u8.CopyTo(header);
+            header[5] = type;
+            BitConverter.TryWriteBytes(header.AsSpan(6), granule);
+            BitConverter.TryWriteBytes(header.AsSpan(14), 1234);
+            BitConverter.TryWriteBytes(header.AsSpan(18), sequence++);
+            header[26] = (byte)lacing.Count;
+            output.Write(header);
+            output.Write(lacing.ToArray());
+            output.Write(packet);
+        }
+        var head = new byte[19];
+        "OpusHead"u8.CopyTo(head);
+        head[8] = 1;
+        head[9] = 1;
+        BitConverter.TryWriteBytes(head.AsSpan(10), (ushort)preSkip);
+        BitConverter.TryWriteBytes(head.AsSpan(12), 16000);
+        Page(head, 0, 2);
+        Page([.. "OpusTags"u8, 0, 0, 0, 0, 0, 0, 0, 0], 0, 0);
+        int total = 48000 * seconds;
+        var pcm = new short[total + preSkip + frame];
+        for (int i = 0; i < total; i++)
+            pcm[preSkip + i] = (short)(8000 * Math.Sin(2 * Math.PI * 440 * i / 48000));
+        var packet = new byte[4000];
+        for (int pos = 0; pos < total + preSkip; pos += frame)
+        {
+            int n = encoder.Encode(pcm.AsSpan(pos, frame), frame, packet, packet.Length);
+            long end = Math.Min(pos + frame, total + preSkip);
+            if (pause && end == total + preSkip)
+            {
+                Page(packet[..n], end, 0);
+                // Gleiche Konfiguration (20 ms), Rahmenzahl-Kennung 3, konstante Bitrate, 3 Rahmen ohne Daten
+                Page([(byte)(packet[0] | 3), 3], end + 3 * frame, 4);
+                break;
+            }
+            Page(packet[..n], end, (byte)(end == total + preSkip ? 4 : 0));
+        }
+        return output.ToArray();
+    }
+
+    [Fact]
+    public void OpusLesen()
+    {
+        var opus = OpusFile();
+        Assert.True(OpusReader.IsOpus(opus));
+        Assert.Equal(1.0, Audio.OggSeconds(opus), 3);
+        var samples = Audio.DecodeMono(opus);
+        Assert.InRange(samples.Length, Audio.SampleRate - 2, Audio.SampleRate + 2);
+        Assert.InRange(Audio.Peak(samples), 0.2f, 0.3f);
+
+        // Der Stift kann Opus nicht abspielen: als Ogg Vorbis
+        var vorbis = Audio.OpusToVorbis(opus);
+        Assert.False(OpusReader.IsOpus(vorbis));
+        Assert.Equal(1.0, Audio.OggSeconds(vorbis), 1);
+        Assert.Same(vorbis, Audio.OpusToVorbis(vorbis));
+
+        var wav = Audio.OggToWav(opus);
+        Assert.Equal(48000, BitConverter.ToInt32(wav, 24));
+        Assert.Equal(1.0, Audio.WavSeconds(wav), 2);
+
+        // Leere Rahmen (Sprechpause) werden überbrückt statt den Decoder scheitern zu lassen
+        var withPause = OpusReader.Decode(OpusFile(pause: true), out int channels);
+        Assert.Equal(1, channels);
+        Assert.Equal(48000 + 3 * 960, withPause.Length);
+        Assert.InRange(Audio.Peak(withPause.AsSpan(48000 + 960)), 0f, 0.05f);
+    }
+
     [Fact]
     public void AufnahmeLesen()
     {
