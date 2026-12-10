@@ -913,6 +913,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         foreach (var p in Validate())
             Notice("Warnung: " + p);
+        if (Project.CmykWithoutBlack)
+            Log("Warnung: „Bilder ohne Schwarzanteil“ ist eingeschaltet. Das funktioniert nicht mit jedem Drucker – " +
+                "werden Codes schlecht erkannt, die Option unter „Projekt → GME-Erstellung und Druck“ ausschalten.");
 
         var specs = new List<PdfPageSpec>();
         foreach (var page in Project.Pages)

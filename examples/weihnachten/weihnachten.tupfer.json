@@ -10,7 +10,7 @@
   "ExtraYaml": "",
   "Dpi": 1200,
   "PixelSize": 2,
-  "CmykWithoutBlack": true,
+  "CmykWithoutBlack": false,
   "Scripts": [
     {
       "Name": "titel",

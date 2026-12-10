@@ -91,8 +91,8 @@ Broschüre auf ein A4-Blatt passen. Vorschau: `examples/weihnachten/vorschau.png
 Die Zeichnungen sind SVG-Grafiken (`seite1.svg` … `seite4.svg`) und bleiben im Druck scharf; die
 Texte in Sprechblasen und Kästen sind normale Texte und lassen sich im Designer ändern. Auf dem Stift
 zuerst den Titel antippen (Produkt-Code `903`). Drucken mit *Broschüre drucken*: beidseitig, an der
-kurzen Kante wenden, ohne Skalierung. Die Bilder sind ohne Schwarzanteil eingestellt, damit der Stift
-die Codes auch auf dem dunklen Nachthimmel liest.
+kurzen Kante wenden, ohne Skalierung. Liest der Stift die Codes auf dem dunklen Nachthimmel schlecht,
+kann im Projekt „Bilder ohne Schwarzanteil“ helfen – das funktioniert aber nicht mit jedem Drucker.
 
 ## Herunterladen
 
