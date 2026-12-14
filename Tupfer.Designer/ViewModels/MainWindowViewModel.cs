@@ -442,6 +442,34 @@ public partial class MainWindowViewModel : ObservableObject
         AddRecent(path);
         Log($"Projekt geladen: {Dialogs?.DisplayPath(path) ?? path}");
         MarkSaved();
+        ConvertOpusRecordings();
+    }
+
+    /// <summary>
+    /// Wandelt Aufnahmen im Format Ogg Opus (z. B. WhatsApp-Sprachnachrichten, die vor der Umwandlung beim Laden
+    /// übernommen wurden) in Ogg Vorbis um: Opus kann der Stift nicht abspielen. Nur Dateien im Projektverzeichnis.
+    /// </summary>
+    void ConvertOpusRecordings()
+    {
+        var baseDir = Path.GetFullPath(BaseDir) + Path.DirectorySeparatorChar;
+        foreach (var speak in Project.Speak.Where(s => s.HasRecording))
+        {
+            try
+            {
+                var file = Path.GetFullPath(speak.Recording!, BaseDir);
+                if (!file.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase) || !File.Exists(file))
+                    continue;
+                var data = File.ReadAllBytes(file);
+                if (!OpusReader.IsOpus(data))
+                    continue;
+                File.WriteAllBytes(file, Audio.OpusToVorbis(data));
+                Log($"Aufnahme für „{speak.Name}“ von Opus in Ogg Vorbis umgewandelt: {file}");
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                Log($"Aufnahme für „{speak.Name}“ ließ sich nicht in Ogg Vorbis umwandeln: {ex.Message}");
+            }
+        }
     }
 
     void LoadYaml(string path)
@@ -1648,7 +1676,8 @@ public partial class MainWindowViewModel : ObservableObject
             if (!File.Exists(source) || string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
                 continue;
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(source, target, true);
+            // Ogg Opus kann der Stift nicht abspielen: als Ogg Vorbis ablegen
+            File.WriteAllBytes(target, Audio.OpusToVorbis(File.ReadAllBytes(source)));
         }
     }
 

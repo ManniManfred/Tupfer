@@ -269,6 +269,26 @@ public class RecordingTests : IDisposable
     }
 
     [Fact]
+    public void OpusAufnahmeWirdBeimOeffnenUmgewandelt()
+    {
+        // Eine Opus-Aufnahme, die schon im Projekt liegt, wird beim Öffnen zu Ogg Vorbis
+        var recording = Path.Combine(_dir, "aufnahmen", "willkommen.ogg");
+        File.WriteAllBytes(recording, OpusFile());
+        var project = new ProjectFile { ProductId = 950 };
+        project.Speak.Add(new SpeakEntry { Name = "willkommen", Recording = "aufnahmen/willkommen.ogg" });
+        var path = Path.Combine(_dir, "buch" + ProjectStore.LegacyExtension);
+        ProjectStore.Save(project, path);
+
+        var vm = new MainWindowViewModel();
+        vm.Load(path);
+        var data = File.ReadAllBytes(recording);
+        Assert.False(OpusReader.IsOpus(data));
+        Assert.Equal(".ogg", Audio.ExtensionOf(data));
+        Assert.Equal(1.0, Audio.OggSeconds(data), 1);
+        Assert.Contains("in Ogg Vorbis umgewandelt", vm.LogText);
+    }
+
+    [Fact]
     public void AufnahmeLesen()
     {
         var tone = Sine(Audio.SampleRate, 44100);
