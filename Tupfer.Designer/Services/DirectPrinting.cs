@@ -16,10 +16,11 @@ public interface IDirectPrinter
     /// <summary>
     /// Druckt die Seiten in Originalgröße; liefert eine Meldung, wie gedruckt wurde. <paramref name="duplex"/> sagt,
     /// ob ein- oder beidseitig; <paramref name="booklet"/> = Bögen einer Broschüre (siehe <see cref="Booklet"/>);
-    /// <paramref name="copies"/> = Anzahl der Exemplare (sortiert, Exemplar für Exemplar).
+    /// <paramref name="copies"/> = Anzahl der Exemplare (sortiert, Exemplar für Exemplar); <paramref name="monochrome"/> =
+    /// schwarzweiß (Bilder in Graustufen, der Drucker nimmt nur Schwarz).
     /// </summary>
     string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, DuplexMode duplex = DuplexMode.Simplex,
-        bool booklet = false, int copies = 1);
+        bool booklet = false, int copies = 1, bool monochrome = false);
 }
 
 /// <summary>Ein- oder beidseitiger Druck und an welcher Kante das Blatt gewendet wird.</summary>
@@ -72,6 +73,28 @@ public static class DirectPrinting
         }
         return result;
     }
+
+    /// <summary>Wandelt ein Bild in Graustufen um (Helligkeit nach ITU-R BT.601, weiterhin 3 Bytes je Pixel).</summary>
+    public static RgbImage ToGray(RgbImage image)
+    {
+        var gray = new byte[image.Rgb.Length];
+        for (var i = 0; i + 2 < image.Rgb.Length; i += 3)
+        {
+            var y = (byte)Math.Clamp((int)Math.Round(0.299 * image.Rgb[i] + 0.587 * image.Rgb[i + 1] + 0.114 * image.Rgb[i + 2]), 0, 255);
+            gray[i] = gray[i + 1] = gray[i + 2] = y;
+        }
+        return new RgbImage(image.Width, image.Height, gray);
+    }
+
+    /// <summary>Dieselben Seiten mit Hintergrund in Graustufen (Codes, Texte und Rahmen bleiben).</summary>
+    public static List<PdfPageSpec> ToGray(IReadOnlyList<PdfPageSpec> pages) => pages.Select(p =>
+    {
+        var gray = new PdfPageSpec { WidthMm = p.WidthMm, HeightMm = p.HeightMm, Background = p.Background is { } bg ? ToGray(bg) : null };
+        gray.Areas.AddRange(p.Areas);
+        gray.Texts.AddRange(p.Texts);
+        gray.Frames.AddRange(p.Frames);
+        return gray;
+    }).ToList();
 
     /// <summary>Hinweis für die Meldung nach dem Drucken, z. B. „3 Exemplare.“; leer bei einem.</summary>
     public static string CopiesNote(int copies) => copies > 1 ? $" {copies} Exemplare." : "";

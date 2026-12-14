@@ -25,7 +25,7 @@ public class WindowsPrinter : IDirectPrinter
     }
 
     public string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, DuplexMode duplexMode = DuplexMode.Simplex,
-        bool booklet = false, int copies = 1)
+        bool booklet = false, int copies = 1, bool monochrome = false)
     {
         using var doc = new PrintDocument { PrintController = new StandardPrintController(), DocumentName = "Tupfer Designer" };
         doc.PrinterSettings.PrinterName = printer;
@@ -39,6 +39,13 @@ public class WindowsPrinter : IDirectPrinter
             doc.PrinterSettings.Duplex = duplexMode == DuplexMode.ShortEdge ? Duplex.Horizontal : Duplex.Vertical;
         else if (doc.PrinterSettings.CanDuplex)
             doc.PrinterSettings.Duplex = Duplex.Simplex;
+
+        // Schwarzweiß: Bilder in Graustufen und dem Treiber sagen, dass er nur Schwarz nehmen soll
+        if (monochrome)
+        {
+            pages = DirectPrinting.ToGray(pages);
+            doc.DefaultPageSettings.Color = false;
+        }
 
         // Mehrere Exemplare: wenn möglich der Drucker (sortiert), sonst die Seiten selbst wiederholen
         int originalCount = pages.Count;
@@ -62,6 +69,8 @@ public class WindowsPrinter : IDirectPrinter
             if (resolution != null)
                 e.PageSettings.PrinterResolution = resolution;
             e.PageSettings.Margins = new Margins(0, 0, 0, 0);
+            if (monochrome)
+                e.PageSettings.Color = false;
         };
         doc.PrintPage += (_, e) =>
         {
@@ -74,7 +83,7 @@ public class WindowsPrinter : IDirectPrinter
             e.HasMorePages = ++index < pages.Count;
         };
         doc.Print();
-        var message = Describe(printer, originalCount, used) + DirectPrinting.CopiesNote(copies);
+        var message = Describe(printer, originalCount, used) + DirectPrinting.CopiesNote(copies) + (monochrome ? " Schwarzweiß." : "");
         var edge = duplexMode == DuplexMode.ShortEdge ? "kurzen" : "langen";
         if (duplex)
             message += $" Beidseitig gedruckt (an der {edge} Kante gewendet)."

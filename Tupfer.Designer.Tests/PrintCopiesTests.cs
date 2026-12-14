@@ -78,3 +78,49 @@ public class PrintCopiesTests
         Assert.Equal(" 3 Exemplare.", DirectPrinting.CopiesNote(3));
     }
 }
+
+/// <summary>Schwarzweiß drucken: Bilder in Graustufen, lp mit print-color-mode=monochrome.</summary>
+public class PrintMonochromeTests
+{
+    [Fact]
+    public void BildWirdInGraustufenUmgewandelt()
+    {
+        var image = new RgbImage(3, 1, [0, 255, 255, 255, 255, 255, 255, 0, 0]);
+        var gray = DirectPrinting.ToGray(image);
+        Assert.Equal(3, gray.Width);
+        Assert.Equal(1, gray.Height);
+        // Cyan wird hellgrau (0,587·255 + 0,114·255 = 179), Weiß bleibt weiß, Rot wird 76
+        Assert.Equal(new byte[] { 179, 179, 179, 255, 255, 255, 76, 76, 76 }, gray.Rgb);
+    }
+
+    [Fact]
+    public void SeitenBehaltenCodesTexteUndRahmen()
+    {
+        var page = new PdfPageSpec { WidthMm = 100, HeightMm = 50, Background = new RgbImage(1, 1, [0, 128, 255]) };
+        page.Areas.Add(new OidArea(1, 2, 3, 4, 2666));
+        page.Texts.Add(new PdfText(1, 1, 10, "Hallo"));
+        page.Frames.Add((1, 1, 2, 2));
+        var gray = DirectPrinting.ToGray([page, new PdfPageSpec()]);
+        Assert.Equal(2, gray.Count);
+        Assert.Equal(100, gray[0].WidthMm);
+        Assert.Equal(50, gray[0].HeightMm);
+        Assert.Equal(page.Areas, gray[0].Areas);
+        Assert.Equal(page.Texts, gray[0].Texts);
+        Assert.Equal(page.Frames, gray[0].Frames);
+        var px = gray[0].Background!.Rgb;
+        Assert.True(px[0] == px[1] && px[1] == px[2]);
+        Assert.Null(gray[1].Background);
+        // Das Original bleibt farbig
+        Assert.Equal(new byte[] { 0, 128, 255 }, page.Background!.Rgb);
+    }
+
+    [Fact]
+    public void LpDrucktSchwarzweiss()
+    {
+        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, 1, "/tmp/a.pdf", monochrome: true);
+        Assert.Equal(["-d", "Drucker", "-o", "print-scaling=none", "-o", "sides=one-sided",
+            "-o", "print-color-mode=monochrome", "/tmp/a.pdf"], args);
+        Assert.DoesNotContain("print-color-mode=monochrome",
+            StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, 1, "/tmp/a.pdf"));
+    }
+}
