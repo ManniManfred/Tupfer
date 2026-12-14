@@ -359,10 +359,10 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                 if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, booklet ? 0 : pageCount, booklet) is not { } choice)
                     return "";
                 var chosen = choice.Printer;
-                var (exitCode, error) = await RunAsync("lp", [.. LpArguments(chosen, choice.Duplex, choice.Pages, choice.Copies, pdfPath, choice.Monochrome)]);
+                var (exitCode, output, error) = await RunAsync("lp", [.. LpArguments(chosen, choice.Duplex, choice.Pages, choice.Copies, pdfPath, choice.Monochrome)]);
                 if (exitCode == 0)
                 {
-                    // Angehaltener Drucker (z. B. Warteschlange von cups-browsed ohne Ziel): Auftrag wartet nur
+                    // Angehaltene Warteschlange: Auftrag wartet nur
                     await Task.Delay(1500);
                     if (Lpstat($"-p{chosen}") is { } state && state.Contains(" disabled", StringComparison.Ordinal))
                     {
@@ -370,6 +370,9 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                         return $"Der Auftrag wartet: Der Drucker „{chosen}“ ist angehalten{(reason.Length > 0 ? $" ({reason})" : "")}. "
                                + "Das ist eine Einstellung des Systems (CUPS) – in der Druckerwarteschlange nachsehen oder den Drucker neu einrichten.";
                     }
+                    // Hängt der Auftrag (z. B. cups-browsed findet keinen bereiten Drucker, weil ein Toner leer ist)?
+                    if (CupsJobStatus.JobId(output) is { } jobId && await StuckJobAsync(chosen, jobId) is { } stuck)
+                        return stuck;
                     return $"An „{chosen}“ gesendet." + DirectPrinting.CopiesNote(choice.Copies) + (choice.Monochrome ? " Schwarzweiß." : "");
                 }
                 OpenInViewer(pdfPath);
@@ -402,11 +405,11 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
     }
 
     /// <summary>Ausgabe von <c>lpstat</c> (englisch, damit sie sich auswerten lässt); null, wenn es CUPS nicht gibt.</summary>
-    static string? Lpstat(string option)
+    static string? Lpstat(params string[] options)
     {
         try
         {
-            var psi = new ProcessStartInfo("lpstat", [option]) { RedirectStandardOutput = true, RedirectStandardError = true };
+            var psi = new ProcessStartInfo("lpstat", options) { RedirectStandardOutput = true, RedirectStandardError = true };
             psi.Environment["LC_ALL"] = "C";
             using var process = Process.Start(psi);
             if (process == null)
@@ -428,21 +431,55 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             ? output[(colon + 1)..].Trim()
             : null;
 
-    static async Task<(int ExitCode, string Error)> RunAsync(string program, params string[] args)
+    /// <summary>
+    /// Beobachtet den Auftrag einige Sekunden lang. Kommt er nicht weiter, eine Meldung mit dem, was der Drucker selbst
+    /// meldet (z. B. „Toner leer“), und dem Befehl zum Löschen; sonst null.
+    /// </summary>
+    static async Task<string?> StuckJobAsync(string printer, string jobId)
+    {
+        string? status = null;
+        for (var i = 0; i < 8; i++)
+        {
+            status = Lpstat("-l", "-o") is { } jobs ? CupsJobStatus.Status(jobs, jobId) : null;
+            if (status == null)
+                return null; // fertig an den Drucker übergeben
+            if (CupsJobStatus.IsStuck(status))
+                break;
+            await Task.Delay(1000);
+        }
+        if (status == null || !CupsJobStatus.IsStuck(status))
+            return null;
+
+        // Was meldet der Drucker selbst? Bei Warteschlangen von cups-browsed steht seine Adresse in lpoptions
+        var problem = "";
+        if (await RunAsync("lpoptions", "-p", printer) is { ExitCode: 0 } options
+            && CupsJobStatus.DeviceUri(options.Output) is { } uri
+            && await RunAsync("ipptool", "-T", "5", "-tv", uri, "get-printer-attributes.test") is { Output: var attributes })
+            problem = CupsJobStatus.PrinterProblem(attributes);
+        return $"Der Auftrag wartet: Der Drucker „{printer}“ ist nicht bereit"
+               + (problem != "" ? $" ({problem})" : $" (CUPS: {status})")
+               + ". Am Drucker nachsehen – der Auftrag startet von selbst, sobald er bereit ist. "
+               + $"Abbrechen mit „cancel {jobId}“ oder in der Druckerwarteschlange.";
+    }
+
+    static async Task<(int ExitCode, string Output, string Error)> RunAsync(string program, params string[] args)
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(program, args) { RedirectStandardOutput = true, RedirectStandardError = true });
+            var psi = new ProcessStartInfo(program, args) { RedirectStandardOutput = true, RedirectStandardError = true };
+            // Englische Ausgaben, damit sie sich auswerten lassen
+            psi.Environment["LC_ALL"] = "C";
+            using var process = Process.Start(psi);
             if (process == null)
-                return (-1, $"{program} ließ sich nicht starten");
+                return (-1, "", $"{program} ließ sich nicht starten");
             var error = process.StandardError.ReadToEndAsync();
-            await process.StandardOutput.ReadToEndAsync();
+            var output = await process.StandardOutput.ReadToEndAsync();
             await process.WaitForExitAsync();
-            return (process.ExitCode, await error);
+            return (process.ExitCode, output, await error);
         }
         catch (Win32Exception)
         {
-            return (-1, $"{program} ist nicht installiert");
+            return (-1, "", $"{program} ist nicht installiert");
         }
     }
 
