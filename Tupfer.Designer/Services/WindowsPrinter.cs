@@ -47,10 +47,11 @@ public class WindowsPrinter : IDirectPrinter
             doc.DefaultPageSettings.Color = false;
         }
 
-        // Mehrere Exemplare: wenn möglich der Drucker (sortiert), sonst die Seiten selbst wiederholen
+        // Mehrere Exemplare: wenn möglich der Drucker (sortiert), sonst die Seiten selbst wiederholen. Beidseitig mit
+        // ungerader Seitenzahl immer selbst (mit Leerseite), sonst landen Exemplare auf Vorder- und Rückseite eines Blatts
         int originalCount = pages.Count;
         copies = Math.Clamp(copies, 1, DirectPrinting.MaxCopies);
-        if (copies > 1 && doc.PrinterSettings.MaximumCopies >= copies)
+        if (copies > 1 && doc.PrinterSettings.MaximumCopies >= copies && !(duplex && pages.Count % 2 == 1))
         {
             doc.PrinterSettings.Copies = (short)copies;
             doc.PrinterSettings.Collate = true;

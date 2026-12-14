@@ -359,7 +359,12 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                 if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, booklet ? 0 : pageCount, booklet) is not { } choice)
                     return "";
                 var chosen = choice.Printer;
-                var (exitCode, output, error) = await RunAsync("lp", [.. LpArguments(chosen, choice.Duplex, choice.Pages, choice.Copies, pdfPath, choice.Monochrome)]);
+                // Jedes Exemplar als eigener Auftrag: Mit „lp -n“ landeten bei einer Seite und beidseitigem Druck
+                // die Kopien nicht auf eigenen Blättern (CUPS/cups-browsed/Drucker), getrennte Aufträge beginnen immer neu
+                var args = LpArguments(chosen, choice.Duplex, choice.Pages, pdfPath, choice.Monochrome);
+                var (exitCode, output, error) = await RunAsync("lp", [.. args]);
+                for (var copy = 2; copy <= choice.Copies && exitCode == 0; copy++)
+                    (exitCode, _, error) = await RunAsync("lp", [.. args]);
                 if (exitCode == 0)
                 {
                     // Angehaltene Warteschlange: Auftrag wartet nur
@@ -386,11 +391,10 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
     }
 
     /// <summary>
-    /// Argumente für <c>lp</c>: Drucker, Originalgröße, ein-/beidseitig, Seitenauswahl (null = alle), Exemplare
-    /// (<c>-n</c>, sortiert mit <c>collate=true</c>; die Kopien macht CUPS bzw. der Drucker) und schwarzweiß
-    /// (<c>print-color-mode=monochrome</c>).
+    /// Argumente für <c>lp</c> (ein Exemplar): Drucker, Originalgröße, ein-/beidseitig, Seitenauswahl (null = alle) und
+    /// schwarzweiß (<c>print-color-mode=monochrome</c>). Mehrere Exemplare sind getrennte Aufträge.
     /// </summary>
-    public static List<string> LpArguments(string printer, DuplexMode duplex, IReadOnlyList<int>? pages, int copies, string pdfPath,
+    public static List<string> LpArguments(string printer, DuplexMode duplex, IReadOnlyList<int>? pages, string pdfPath,
         bool monochrome = false)
     {
         var args = new List<string> { "-d", printer, "-o", "print-scaling=none", "-o", "sides=" + DuplexModes.CupsSides(duplex) };
@@ -398,8 +402,6 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             args.AddRange(["-o", "print-color-mode=monochrome"]);
         if (pages != null)
             args.AddRange(["-P", PageRange.Format(pages)]);
-        if (copies > 1)
-            args.AddRange(["-n", copies.ToString(System.Globalization.CultureInfo.InvariantCulture), "-o", "collate=true"]);
         args.Add(pdfPath);
         return args;
     }

@@ -56,17 +56,18 @@ public class PrintCopiesTests
     }
 
     [Fact]
-    public void LpBekommtExemplareSortiert()
+    public void LpMitSeitenauswahl()
     {
-        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.LongEdge, [0, 1, 2, 4], 3, "/tmp/a.pdf");
+        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.LongEdge, [0, 1, 2, 4], "/tmp/a.pdf");
         Assert.Equal(["-d", "Drucker", "-o", "print-scaling=none", "-o", "sides=two-sided-long-edge",
-            "-P", "1-3,5", "-n", "3", "-o", "collate=true", "/tmp/a.pdf"], args);
+            "-P", "1-3,5", "/tmp/a.pdf"], args);
     }
 
     [Fact]
-    public void LpOhneExemplareBeiEinemExemplar()
+    public void LpOhneKopienanzahl()
     {
-        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, 1, "/tmp/a.pdf");
+        // Exemplare sind getrennte Aufträge (mit -n landeten Kopien einer Seite beidseitig auf einem Blatt)
+        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, "/tmp/a.pdf");
         Assert.Equal(["-d", "Drucker", "-o", "print-scaling=none", "-o", "sides=one-sided", "/tmp/a.pdf"], args);
         Assert.DoesNotContain("-n", args);
     }
@@ -117,10 +118,10 @@ public class PrintMonochromeTests
     [Fact]
     public void LpDrucktSchwarzweiss()
     {
-        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, 1, "/tmp/a.pdf", monochrome: true);
+        var args = StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, "/tmp/a.pdf", monochrome: true);
         Assert.Equal(["-d", "Drucker", "-o", "print-scaling=none", "-o", "sides=one-sided",
             "-o", "print-color-mode=monochrome", "/tmp/a.pdf"], args);
         Assert.DoesNotContain("print-color-mode=monochrome",
-            StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, 1, "/tmp/a.pdf"));
+            StorageFileDialogs.LpArguments("Drucker", DuplexMode.Simplex, null, "/tmp/a.pdf"));
     }
 }
