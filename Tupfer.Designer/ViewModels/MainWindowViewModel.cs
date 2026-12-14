@@ -49,7 +49,7 @@ public interface IFileDialogs
     /// Browser: Druckdialog) und löscht sie danach, sobald sie nicht mehr gebraucht wird. Liefert einen Hinweis,
     /// wie es weitergeht, oder „“, wenn die Druckerauswahl abgebrochen wurde. Bei mehr als einer Seite
     /// (<paramref name="pageCount"/>) lässt die Druckerauswahl die zu druckenden Seiten angeben; dort wird auch
-    /// ein- oder beidseitiger Druck gewählt (bei <paramref name="booklet"/> ist die kurze Kante vorausgewählt).
+    /// ein- oder beidseitiger Druck und die Anzahl der Exemplare gewählt (bei <paramref name="booklet"/> ist die kurze Kante vorausgewählt).
     /// </summary>
     Task<string> PrintAsync(string pdfPath, int pageCount = 0, bool booklet = false);
 

@@ -15,10 +15,11 @@ public interface IDirectPrinter
 
     /// <summary>
     /// Druckt die Seiten in Originalgröße; liefert eine Meldung, wie gedruckt wurde. <paramref name="duplex"/> sagt,
-    /// ob ein- oder beidseitig; <paramref name="booklet"/> = Bögen einer Broschüre (siehe <see cref="Booklet"/>).
+    /// ob ein- oder beidseitig; <paramref name="booklet"/> = Bögen einer Broschüre (siehe <see cref="Booklet"/>);
+    /// <paramref name="copies"/> = Anzahl der Exemplare (sortiert, Exemplar für Exemplar).
     /// </summary>
     string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, DuplexMode duplex = DuplexMode.Simplex,
-        bool booklet = false);
+        bool booklet = false, int copies = 1);
 }
 
 /// <summary>Ein- oder beidseitiger Druck und an welcher Kante das Blatt gewendet wird.</summary>
@@ -51,6 +52,30 @@ public static class DuplexModes
 
 public static class DirectPrinting
 {
+    /// <summary>Höchstzahl der Exemplare im Druckdialog.</summary>
+    public const int MaxCopies = 99;
+
+    /// <summary>
+    /// Seitenfolge für mehrere Exemplare, wenn der Drucker selbst keine Kopien macht: alle Seiten Exemplar für Exemplar
+    /// (sortiert). Beidseitig mit ungerader Seitenzahl kommt nach jedem Exemplar außer dem letzten eine leere Seite,
+    /// damit das nächste Exemplar auf einem neuen Blatt beginnt.
+    /// </summary>
+    public static List<PdfPageSpec> RepeatCopies(IReadOnlyList<PdfPageSpec> pages, int copies, bool duplex)
+    {
+        var result = new List<PdfPageSpec>();
+        copies = Math.Max(1, copies);
+        for (var c = 0; c < copies; c++)
+        {
+            result.AddRange(pages);
+            if (duplex && pages.Count % 2 == 1 && c < copies - 1)
+                result.Add(new PdfPageSpec { WidthMm = pages[^1].WidthMm, HeightMm = pages[^1].HeightMm });
+        }
+        return result;
+    }
+
+    /// <summary>Hinweis für die Meldung nach dem Drucken, z. B. „3 Exemplare.“; leer bei einem.</summary>
+    public static string CopiesNote(int copies) => copies > 1 ? $" {copies} Exemplare." : "";
+
     /// <summary>Wird am Desktop unter Windows gesetzt (siehe Program.cs); sonst null.</summary>
     public static IDirectPrinter? Printer { get; set; }
 }

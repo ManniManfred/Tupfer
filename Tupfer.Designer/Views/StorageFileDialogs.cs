@@ -143,7 +143,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             return "";
         if (chosen.Pages is { } selected)
             pages = selected.Select(i => pages[i]).ToList();
-        return await Task.Run(() => printer.Print(pages, dpi, pixelSize, chosen.Printer, chosen.Duplex, booklet));
+        return await Task.Run(() => printer.Print(pages, dpi, pixelSize, chosen.Printer, chosen.Duplex, booklet, chosen.Copies));
     }
 
     /// <summary>Zuletzt gewählter ein- oder beidseitiger Druck (Broschüren ausgenommen), solange das Programm läuft.</summary>
@@ -152,15 +152,15 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
     /// <summary>
     /// Fragt nach dem Drucker (<paramref name="preferred"/> vorausgewählt), ob ein- oder beidseitig gedruckt wird
     /// (Broschüre: kurze Kante vorausgewählt) und bei mehr als einer Seite (<paramref name="pageCount"/>) nach den
-    /// zu druckenden Seiten. Pages = null heißt alle Seiten; null bei Abbruch.
+    /// zu druckenden Seiten, außerdem nach der Anzahl der Exemplare. Pages = null heißt alle Seiten; null bei Abbruch.
     /// </summary>
-    static async Task<(string Printer, List<int>? Pages, DuplexMode Duplex)?> ChoosePrinterAsync(Window owner,
+    static async Task<(string Printer, List<int>? Pages, DuplexMode Duplex, int Copies)?> ChoosePrinterAsync(Window owner,
         IReadOnlyList<string> printers, string? preferred, string info, int pageCount = 0, bool booklet = false)
     {
         await WhenVisible(owner);
 
         // Drucker wählen; der Standarddrucker ist vorausgewählt
-        (string, List<int>?, DuplexMode)? chosen = null;
+        (string, List<int>?, DuplexMode, int)? chosen = null;
         var dialog = new Window
         {
             Title = "Drucken",
@@ -185,6 +185,16 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             MinWidth = 320,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
+        var copies = new NumericUpDown
+        {
+            Value = 1,
+            Minimum = 1,
+            Maximum = DirectPrinting.MaxCopies,
+            Increment = 1,
+            FormatString = "0",
+            MinWidth = 140,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
         var rangeError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed, IsVisible = false };
         print.Click += (_, _) =>
         {
@@ -205,7 +215,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             var duplex = DuplexModes.All[Math.Max(0, sides.SelectedIndex)];
             if (!booklet)
                 _lastDuplex = duplex;
-            chosen = (printer, pages, duplex);
+            chosen = (printer, pages, duplex, (int)Math.Clamp(copies.Value ?? 1, 1, DirectPrinting.MaxCopies));
             dialog.Close();
         };
         range.TextChanged += (_, _) => rangeError.IsVisible = false;
@@ -221,6 +231,8 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                 list,
                 new TextBlock { Text = "Seiten des Blatts" },
                 sides,
+                new TextBlock { Text = "Exemplare" },
+                copies,
             },
         };
         if (pageCount > 1)
@@ -323,11 +335,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                 if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, booklet ? 0 : pageCount, booklet) is not { } choice)
                     return "";
                 var chosen = choice.Printer;
-                var args = new List<string> { "-d", chosen, "-o", "print-scaling=none", "-o", "sides=" + DuplexModes.CupsSides(choice.Duplex) };
-                if (choice.Pages is { } selected)
-                    args.AddRange(["-P", PageRange.Format(selected)]);
-                args.Add(pdfPath);
-                var (exitCode, error) = await RunAsync("lp", [.. args]);
+                var (exitCode, error) = await RunAsync("lp", [.. LpArguments(chosen, choice.Duplex, choice.Pages, choice.Copies, pdfPath)]);
                 if (exitCode == 0)
                 {
                     // Angehaltener Drucker (z. B. Warteschlange von cups-browsed ohne Ziel): Auftrag wartet nur
@@ -338,7 +346,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                         return $"Der Auftrag wartet: Der Drucker „{chosen}“ ist angehalten{(reason.Length > 0 ? $" ({reason})" : "")}. "
                                + "Das ist eine Einstellung des Systems (CUPS) – in der Druckerwarteschlange nachsehen oder den Drucker neu einrichten.";
                     }
-                    return $"An „{chosen}“ gesendet.";
+                    return $"An „{chosen}“ gesendet." + DirectPrinting.CopiesNote(choice.Copies);
                 }
                 OpenInViewer(pdfPath);
                 return $"Drucken über CUPS ging nicht ({error.Trim()}), das PDF wurde im PDF-Programm geöffnet – bitte dort drucken.";
@@ -348,6 +356,21 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         // Sonst im PDF-Programm öffnen und dort drucken
         OpenInViewer(pdfPath);
         return "Direktes Drucken ist hier nicht möglich, das PDF wurde im PDF-Programm geöffnet – bitte dort drucken.";
+    }
+
+    /// <summary>
+    /// Argumente für <c>lp</c>: Drucker, Originalgröße, ein-/beidseitig, Seitenauswahl (null = alle) und Exemplare
+    /// (<c>-n</c>, sortiert mit <c>collate=true</c>; die Kopien macht CUPS bzw. der Drucker).
+    /// </summary>
+    public static List<string> LpArguments(string printer, DuplexMode duplex, IReadOnlyList<int>? pages, int copies, string pdfPath)
+    {
+        var args = new List<string> { "-d", printer, "-o", "print-scaling=none", "-o", "sides=" + DuplexModes.CupsSides(duplex) };
+        if (pages != null)
+            args.AddRange(["-P", PageRange.Format(pages)]);
+        if (copies > 1)
+            args.AddRange(["-n", copies.ToString(System.Globalization.CultureInfo.InvariantCulture), "-o", "collate=true"]);
+        args.Add(pdfPath);
+        return args;
     }
 
     /// <summary>Ausgabe von <c>lpstat</c> (englisch, damit sie sich auswerten lässt); null, wenn es CUPS nicht gibt.</summary>

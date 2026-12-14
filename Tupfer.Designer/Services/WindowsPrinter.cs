@@ -25,7 +25,7 @@ public class WindowsPrinter : IDirectPrinter
     }
 
     public string Print(IReadOnlyList<PdfPageSpec> pages, int dpi, int pixelSize, string printer, DuplexMode duplexMode = DuplexMode.Simplex,
-        bool booklet = false)
+        bool booklet = false, int copies = 1)
     {
         using var doc = new PrintDocument { PrintController = new StandardPrintController(), DocumentName = "Tupfer Designer" };
         doc.PrinterSettings.PrinterName = printer;
@@ -39,6 +39,17 @@ public class WindowsPrinter : IDirectPrinter
             doc.PrinterSettings.Duplex = duplexMode == DuplexMode.ShortEdge ? Duplex.Horizontal : Duplex.Vertical;
         else if (doc.PrinterSettings.CanDuplex)
             doc.PrinterSettings.Duplex = Duplex.Simplex;
+
+        // Mehrere Exemplare: wenn möglich der Drucker (sortiert), sonst die Seiten selbst wiederholen
+        int originalCount = pages.Count;
+        copies = Math.Clamp(copies, 1, DirectPrinting.MaxCopies);
+        if (copies > 1 && doc.PrinterSettings.MaximumCopies >= copies)
+        {
+            doc.PrinterSettings.Copies = (short)copies;
+            doc.PrinterSettings.Collate = true;
+        }
+        else if (copies > 1)
+            pages = DirectPrinting.RepeatCopies(pages, copies, duplex);
 
         int index = 0;
         var used = new HashSet<(int RequestedDpi, int Dpi, int PixelSize)>();
@@ -63,7 +74,7 @@ public class WindowsPrinter : IDirectPrinter
             e.HasMorePages = ++index < pages.Count;
         };
         doc.Print();
-        var message = Describe(printer, pages.Count, used);
+        var message = Describe(printer, originalCount, used) + DirectPrinting.CopiesNote(copies);
         var edge = duplexMode == DuplexMode.ShortEdge ? "kurzen" : "langen";
         if (duplex)
             message += $" Beidseitig gedruckt (an der {edge} Kante gewendet)."
