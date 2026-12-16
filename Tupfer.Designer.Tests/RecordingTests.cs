@@ -184,6 +184,20 @@ public class RecordingTests : IDisposable
         Assert.Equal(0.1f, Audio.Peak(samples));
     }
 
+    [Fact]
+    public void AusDerMitteHerausschneiden()
+    {
+        var samples = Enumerable.Range(0, 3000).Select(i => i < 1000 || i >= 2000 ? 0.1f : 0.5f).ToArray();
+        var spliced = Audio.Splice(samples, [(0, 1000), (2000, 3000)], 1);
+        Assert.Equal(2000, spliced.Length);
+        // Die laute Mitte ist weg, an der Naht wird aus- und eingeblendet
+        Assert.True(Audio.Peak(spliced) <= 0.1f);
+        Assert.True(spliced[999] < 0.01f);
+        Assert.True(spliced[1000] < 0.01f);
+        Assert.Equal(0.1f, spliced[0]);
+        Assert.Equal(0.1f, spliced[^1]);
+    }
+
     /// <summary>
     /// Erzeugt eine Ogg-Opus-Datei (wie WhatsApp-Sprachnachrichten) mit einem Ton von 1 s Länge; mit
     /// <paramref name="pause"/> folgt ein Paket aus drei leeren Rahmen (Sprechpause, 60 ms) wie bei WhatsApp.

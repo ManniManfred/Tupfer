@@ -307,6 +307,63 @@ public class RobustheitTests : IDisposable
     }
 
     [Fact]
+    public async Task AufnahmeInDerMitteSchneiden()
+    {
+        var previous = Audio.Device;
+        Audio.Device = new FakeAudio();
+        try
+        {
+            var vm = OpenProject(new Dialogs(discard: true));
+            var speak = vm.Project.Speak.Single();
+            var original = Path.Combine(_dir, "ton.wav");
+            File.WriteAllBytes(original, Audio.Wav(Enumerable.Range(0, 4000)
+                .Select(i => (short)(8192 * Math.Sin(2 * Math.PI * 441 * i / Audio.SampleRate))).ToArray()));
+            speak.Recording = original;
+
+            await vm.EditRecordingCommand.ExecuteAsync(speak);
+            var editor = vm.RecordingEditor!;
+            Assert.False(editor.CutMarkCommand.CanExecute(null));
+            Assert.False(editor.UndoCutCommand.CanExecute(null));
+
+            // Zweimal markieren und herausschneiden, die Stellen überlappen sich
+            editor.MarkStart = 0.25;
+            editor.MarkEnd = 0.5;
+            Assert.True(editor.CutMarkCommand.CanExecute(null));
+            editor.CutMarkCommand.Execute(null);
+            Assert.False(editor.HasMark);
+            editor.MarkStart = 0.4;
+            editor.MarkEnd = 0.6;
+            editor.CutMarkCommand.Execute(null);
+            Assert.Equal([new TimeRange(0, 0.25), new TimeRange(0.6, 1)], editor.Kept);
+            Assert.Contains("1 Stelle herausgeschnitten", editor.RangeText);
+            Assert.False(editor.IsUnchanged);
+            // Die Wiedergabe springt über die Lücke
+            Assert.Equal(0.25, editor.SourcePosition(0.25 * editor.Seconds), 6);
+            Assert.Equal(0.7, editor.SourcePosition(0.35 * editor.Seconds), 6);
+
+            // Zurücknehmen und wieder schneiden
+            editor.UndoCutCommand.Execute(null);
+            Assert.Equal([new TimeRange(0, 0.25), new TimeRange(0.5, 1)], editor.Kept);
+            editor.MarkStart = 0.4;
+            editor.MarkEnd = 0.6;
+            editor.CutMarkCommand.Execute(null);
+
+            // Alles herausschneiden geht nicht
+            editor.MarkStart = 0;
+            editor.MarkEnd = 1;
+            Assert.False(editor.CutMarkCommand.CanExecute(null));
+
+            await vm.ApplyRecordingEditCommand.ExecuteAsync(null);
+            var edited = Audio.DecodeMono(File.ReadAllBytes(speak.Recording!));
+            Assert.Equal(2600, edited.Length);
+        }
+        finally
+        {
+            Audio.Device = previous;
+        }
+    }
+
+    [Fact]
     public async Task AlleAufnahmenAngleichen()
     {
         var vm = OpenProject(new Dialogs(discard: true));

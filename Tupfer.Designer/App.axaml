@@ -35,6 +35,7 @@
         <SolidColorBrush x:Key="WaveformEdge" Color="#1565C0" />
         <SolidColorBrush x:Key="WaveformPlayhead" Color="#E65100" />
         <SolidColorBrush x:Key="WaveformAxis" Color="#E0E0E0" />
+        <SolidColorBrush x:Key="WaveformMark" Color="#401565C0" />
       </ResourceDictionary>
       <ResourceDictionary x:Key="Dark">
         <SolidColorBrush x:Key="AppBackground" Color="#16181D" />
@@ -60,6 +61,7 @@
         <SolidColorBrush x:Key="WaveformEdge" Color="#64B5F6" />
         <SolidColorBrush x:Key="WaveformPlayhead" Color="#FFA040" />
         <SolidColorBrush x:Key="WaveformAxis" Color="#3A3F48" />
+        <SolidColorBrush x:Key="WaveformMark" Color="#5064B5F6" />
       </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

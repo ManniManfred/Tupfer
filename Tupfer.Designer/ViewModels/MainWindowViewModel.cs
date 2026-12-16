@@ -1918,7 +1918,7 @@ public partial class MainWindowViewModel : ObservableObject
         RecordingEditor = new RecordingEditorViewModel(speak, samples);
     });
 
-    /// <summary>Spielt den Ausschnitt in der eingestellten Lautstärke ab.</summary>
+    /// <summary>Spielt den Ausschnitt (ohne herausgeschnittene Stellen) in der eingestellten Lautstärke ab.</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     Task PreviewRecordingEdit() => Guard("Wiedergabe", async () =>
     {
@@ -1927,7 +1927,6 @@ public partial class MainWindowViewModel : ObservableObject
         EndSpeakPlayback();
         var wav = await Task.Run(() => Audio.Wav(editor.Result()));
         int id = ++_previewId;
-        double from = editor.Start, length = editor.End - editor.Start;
         var playing = Audio.Device.PlayAsync(wav, ".wav");
         // Die Geräte melden keine Position: aus der vergangenen Zeit schätzen
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -1935,7 +1934,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             while (!playing.IsCompleted && id == _previewId)
             {
-                editor.PlayPosition = from + Math.Min(clock.Elapsed.TotalSeconds / editor.Seconds, length);
+                editor.PlayPosition = editor.SourcePosition(clock.Elapsed.TotalSeconds);
                 await Task.WhenAny(playing, Task.Delay(30));
             }
             await playing;

@@ -295,6 +295,19 @@ public static class Audio
     }
 
     /// <summary>
+    /// Setzt die Abschnitte <paramref name="parts"/> (in Samples, je [Start, Ende)) der Reihe nach zusammen, z. B. wenn
+    /// aus der Mitte einer Aufnahme etwas herausgeschnitten wurde; jeder Abschnitt wie bei <see cref="Cut"/>
+    /// (Lautstärke, weiches Begrenzen, Ein- und Ausblenden an den Schnittkanten).
+    /// </summary>
+    public static float[] Splice(float[] samples, IEnumerable<(int Start, int End)> parts, float gain)
+    {
+        var result = new List<float>();
+        foreach (var (start, end) in parts)
+            result.AddRange(Cut(samples, start, end, gain));
+        return result.ToArray();
+    }
+
+    /// <summary>
     /// Sprachpegel: Effektivwert (RMS) der Abschnitte (je 20 ms), in denen gesprochen wird. Pausen zählen nicht mit,
     /// sonst wäre eine Aufnahme mit langen Pausen „leiser“: Abschnitte über 30 dB unter dem lautesten (bzw. unter
     /// -60 dBFS) bleiben außen vor. Die Schwelle ist relativ, damit lauter oder leiser gemachte Aufnahmen denselben
