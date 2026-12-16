@@ -1884,12 +1884,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     // ---------- Aufnahme schneiden und Lautstärke ändern ----------
 
-    /// <summary>Aufnahme, die gerade geschnitten wird (Editor im Tab „Sprachausgabe“); null = keine.</summary>
+    /// <summary>Aufnahme, die gerade geschnitten wird (Editor im Tab „Sprachausgabe“ unter dem Text); null = keine.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEditingRecording))]
     RecordingEditorViewModel? _recordingEditor;
 
-    public bool IsEditingRecording => RecordingEditor != null;
+    /// <summary>Der Editor erscheint unter seinem Text in der Liste.</summary>
+    partial void OnRecordingEditorChanged(RecordingEditorViewModel? oldValue, RecordingEditorViewModel? newValue)
+    {
+        if (oldValue != null)
+            oldValue.Speak.Editor = null;
+        if (newValue != null)
+            newValue.Speak.Editor = newValue;
+    }
 
     /// <summary>Öffnet den Editor für die Aufnahme des Textes.</summary>
     [RelayCommand]

@@ -322,6 +322,8 @@ public class RobustheitTests : IDisposable
 
             await vm.EditRecordingCommand.ExecuteAsync(speak);
             var editor = vm.RecordingEditor!;
+            // Der Editor erscheint unter seinem Text
+            Assert.Same(editor, speak.Editor);
             Assert.False(editor.CutMarkCommand.CanExecute(null));
             Assert.False(editor.UndoCutCommand.CanExecute(null));
 
@@ -354,6 +356,7 @@ public class RobustheitTests : IDisposable
             Assert.False(editor.CutMarkCommand.CanExecute(null));
 
             await vm.ApplyRecordingEditCommand.ExecuteAsync(null);
+            Assert.Null(speak.Editor);
             var edited = Audio.DecodeMono(File.ReadAllBytes(speak.Recording!));
             Assert.Equal(2600, edited.Length);
         }

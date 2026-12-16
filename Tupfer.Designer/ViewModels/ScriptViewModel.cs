@@ -70,6 +70,9 @@ public partial class SpeakViewModel : ObservableObject
     /// <summary>Für diesen Text läuft gerade eine Aufnahme.</summary>
     [ObservableProperty] bool _isRecording;
 
+    /// <summary>Editor, in dem die Aufnahme gerade geschnitten wird (direkt unter dem Text angezeigt); null = keiner.</summary>
+    [ObservableProperty] RecordingEditorViewModel? _editor;
+
     /// <summary>Dieser Text wird gerade abgespielt (auch wenn angehalten).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotPlaying))]
