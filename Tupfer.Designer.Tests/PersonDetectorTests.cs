@@ -6,6 +6,7 @@ using Xunit;
 namespace Tupfer.Designer.Tests;
 
 /// <summary>Personenerkennung: Gesichter auswerten, Maske auf die Personen aufteilen.</summary>
+[Collection("Oberfläche")]
 public class PersonDetectorTests
 {
     /// <summary>Ausgabe wie von YuNet: Gesichter (Rahmen in Pixeln) an den Ankerpunkten der Schrittweite 16.</summary>

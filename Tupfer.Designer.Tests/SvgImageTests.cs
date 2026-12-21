@@ -9,7 +9,17 @@ using Xunit;
 
 namespace Tupfer.Designer.Tests;
 
-/// <summary>Avalonia ohne Fenster, aber mit Skia, damit Seiten wirklich gezeichnet werden.</summary>
+/// <summary>
+/// Tests mit <see cref="HeadlessSkia"/>: nicht parallel zu anderen. Die Sitzung legt den Dispatcher bei jedem Aufruf neu
+/// an; greift gerade dann ein anderer Test auf Dispatcher.UIThread zu, gehört er dessen Thread und der Aufruf scheitert.
+/// </summary>
+[CollectionDefinition("Oberfläche", DisableParallelization = true)]
+public class OberflaecheCollection;
+
+/// <summary>
+/// Avalonia ohne Fenster, aber mit Skia, damit Seiten wirklich gezeichnet werden. Nur in Testklassen verwenden, die
+/// nicht parallel laufen (Sammlung „Oberfläche“).
+/// </summary>
 public static class HeadlessSkia
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<Application>()
@@ -24,6 +34,7 @@ public static class HeadlessSkia
 }
 
 /// <summary>SVG-Grafiken als Bilder: laden, einfügen und als Vektorgrafik zeichnen.</summary>
+[Collection("Oberfläche")]
 public class SvgImageTests : IDisposable
 {
     // Linke Hälfte rot, rechte Hälfte blau; 100 × 50 Einheiten, 40 × 20 mm groß

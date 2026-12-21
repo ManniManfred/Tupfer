@@ -207,7 +207,7 @@ public static class ProjectStore
             foreach (var (source, entry) in entries)
                 zip.CreateEntryFromFile(source, entry);
         }
-        File.Move(temp, path, overwrite: true);
+        FileReplace.Move(temp, path);
         return (entries, file.MediaPath, missing);
     }
 

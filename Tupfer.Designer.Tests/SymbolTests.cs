@@ -6,6 +6,7 @@ using Xunit;
 namespace Tupfer.Designer.Tests;
 
 /// <summary>Symbole für Start, Wiederholen und Stopp: Grafik plus OID-Fläche mit dem Sondercode.</summary>
+[Collection("Oberfläche")]
 public class SymbolTests : IDisposable
 {
     readonly string _dir = Path.Combine(Path.GetTempPath(), "tupfer-symbole-" + Guid.NewGuid());

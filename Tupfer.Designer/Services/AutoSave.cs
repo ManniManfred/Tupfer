@@ -43,7 +43,7 @@ public class FileAutoSaveStore : IAutoSaveStore
         // Erst vollständig schreiben, dann ersetzen: Ein Absturz beim Schreiben zerstört den alten Stand nicht
         var temp = _path + ".tmp";
         await File.WriteAllTextAsync(temp, json);
-        File.Move(temp, _path, overwrite: true);
+        await FileReplace.MoveAsync(temp, _path);
         _last = json;
     }
 

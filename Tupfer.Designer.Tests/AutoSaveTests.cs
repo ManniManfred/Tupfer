@@ -30,6 +30,38 @@ public class AutoSaveTests
         }
     }
 
+    /// <summary>Hält ein Virenscanner die Datei kurz offen, wird das Ersetzen unter Windows wiederholt.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ErsetzenWartetAufKurzGesperrteDatei(bool async)
+    {
+        var dir = Directory.CreateTempSubdirectory("tupfer-ersetzen").FullName;
+        try
+        {
+            string temp = Path.Combine(dir, "neu"), target = Path.Combine(dir, "ziel");
+            File.WriteAllText(temp, "neu");
+            File.WriteAllText(target, "alt");
+            var open = File.Open(target, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var release = Task.Run(async () =>
+            {
+                await Task.Delay(100);
+                open.Dispose();
+            });
+            if (async)
+                await FileReplace.MoveAsync(temp, target);
+            else
+                FileReplace.Move(temp, target);
+            await release;
+            Assert.Equal("neu", File.ReadAllText(target));
+            Assert.False(File.Exists(temp));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
     [Fact]
     public async Task FileStore_SchreibtNurBeiAenderungen()
     {

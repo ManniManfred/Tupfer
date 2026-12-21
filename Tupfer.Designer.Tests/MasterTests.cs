@@ -6,6 +6,7 @@ using Xunit;
 namespace Tupfer.Designer.Tests;
 
 /// <summary>Masterfolien und Platzhalter wie {Seite}.</summary>
+[Collection("Oberfläche")]
 public class MasterTests
 {
     static readonly PlaceholderValues Values = new(3, 12, "Tiere", "buch", "Mein Buch", new DateTime(2026, 12, 1));

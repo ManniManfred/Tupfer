@@ -9,6 +9,7 @@ using Xunit;
 namespace Tupfer.Designer.Tests;
 
 /// <summary>Die Wellenform nimmt ihre Farben aus dem Theme und zeichnet bei Hell/Dunkel-Wechsel neu.</summary>
+[Collection("Oberfläche")]
 public class WaveformThemeTests
 {
     static readonly Color Light = Color.FromRgb(250, 250, 250), Dark = Color.FromRgb(20, 20, 30);
