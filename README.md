@@ -535,9 +535,12 @@ nur in der Markup-Extension `Tr` (`Header="{l:Tr '_Speichern'}"`, Namensraum
 - Texte in den HTML- und JavaScript-Dateien der Web-Version (Ladeseite, Download-Seite, Fehlermeldungen) stehen in
   `Tupfer.Designer.Browser/wwwroot/texte.js` (`t('deutscher Text', Werte…)` bzw. Attribut `data-t`), die Einträge für
   das Menü der Nextcloud-Dateien-App in `nextcloud/tupfer/js/tupfer-files.js`.
+- Texte aus dem PHP-Code der Nextcloud-App stehen in `nextcloud/tupfer/l10n/<sprache>.json`, ihre Beschreibung in allen
+  Sprachen in `nextcloud/tupfer/appinfo/info.xml`.
 - **Neue Sprache:** eine JSON-Datei mit allen Einträgen anlegen (am einfachsten `en.json` kopieren und die
   Werte übersetzen) und die Sprache in `Loc.Languages` (`Services/Loc.cs`) eintragen – Menü und Kopfzeile
-  zeigen sie dann mit ihrem eigenen Namen. Dazu die Sprache in `texte.js` und `tupfer-files.js` ergänzen.
+  zeigen sie dann mit ihrem eigenen Namen. Dazu die Sprache in `texte.js` und in
+  der Nextcloud-App (`tupfer-files.js`, `l10n/`, `info.xml`) ergänzen.
 - **Neuer oder geänderter Text in der Oberfläche:** `{l:Tr '…'}` verwenden. Der Test `LocTests` meldet,
   welche Texte in einer Sprache fehlen oder nicht mehr gebraucht werden; Zeilenumbrüche, `…` und Platzhalter
   wie `{0}` oder `%s` müssen in der Übersetzung erhalten bleiben. Der Unterstrich vor einem Buchstaben

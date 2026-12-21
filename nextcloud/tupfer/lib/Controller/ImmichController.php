@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Tupfer\Controller;
 
 use OCA\Tupfer\AppInfo\Application;
+use OCA\Tupfer\Texts;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -14,6 +15,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
 use OCP\IRequest;
+use OCP\L10N\IFactory;
 
 /**
  * Leitet die Zugriffe des Designers auf Immich über den Nextcloud-Server weiter. So braucht Immich keine
@@ -42,6 +44,7 @@ class ImmichController extends Controller {
 		IRequest $request,
 		private IConfig $config,
 		private IClientService $clientService,
+		private IFactory $l10nFactory,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -70,9 +73,10 @@ class ImmichController extends Controller {
 	}
 
 	private function forward(string $method, string $path): Response {
+		$l = Texts::get($this->l10nFactory);
 		$server = self::serverUrl($this->config);
 		if ($server === '') {
-			return self::error(Http::STATUS_SERVICE_UNAVAILABLE, 'In dieser Nextcloud ist kein Immich-Server eingetragen.');
+			return self::error(Http::STATUS_SERVICE_UNAVAILABLE, $l->t('In dieser Nextcloud ist kein Immich-Server eingetragen.'));
 		}
 		$allowed = false;
 		foreach (self::ALLOWED as [$m, $pattern]) {
@@ -82,11 +86,11 @@ class ImmichController extends Controller {
 			}
 		}
 		if (!$allowed) {
-			return self::error(Http::STATUS_NOT_FOUND, 'Dieser Zugriff auf Immich ist über Nextcloud nicht vorgesehen.');
+			return self::error(Http::STATUS_NOT_FOUND, $l->t('Dieser Zugriff auf Immich ist über Nextcloud nicht vorgesehen.'));
 		}
 		$key = $this->request->getHeader('x-api-key');
 		if ($key === '') {
-			return self::error(Http::STATUS_UNAUTHORIZED, 'Es fehlt der API-Key.');
+			return self::error(Http::STATUS_UNAUTHORIZED, $l->t('Es fehlt der API-Key.'));
 		}
 
 		$query = parse_url($this->request->getRequestUri(), PHP_URL_QUERY);
@@ -108,7 +112,7 @@ class ImmichController extends Controller {
 				$response = $client->get($url, $options);
 			}
 		} catch (\Throwable $e) {
-			return self::error(Http::STATUS_BAD_GATEWAY, 'Der Immich-Server ist vom Nextcloud-Server aus nicht erreichbar: ' . $e->getMessage());
+			return self::error(Http::STATUS_BAD_GATEWAY, $l->t('Der Immich-Server ist vom Nextcloud-Server aus nicht erreichbar: %s', [$e->getMessage()]));
 		}
 
 		$body = $response->getBody();

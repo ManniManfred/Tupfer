@@ -3,10 +3,31 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>tupfer</id>
 	<name>Tupfer Designer</name>
-	<summary>Eigene tiptoi-Seiten gestalten – direkt in Nextcloud</summary>
-	<description><![CDATA[Der Tupfer Designer in Nextcloud: Bilder und Texte gestalten, OID-Codes drucken, Sprachausgabe und Spiele programmieren und die GME-Datei für den tiptoi-Stift bauen.
+	<!-- Ohne lang = Englisch (auch für alle anderen Sprachen) -->
+	<summary>Design your own tiptoi pages – right in Nextcloud</summary>
+	<summary lang="de">Eigene tiptoi-Seiten gestalten – direkt in Nextcloud</summary>
+	<summary lang="fr">Créer ses propres pages tiptoi – directement dans Nextcloud</summary>
+	<summary lang="nl">Eigen tiptoi-pagina's ontwerpen – rechtstreeks in Nextcloud</summary>
+	<summary lang="es">Diseña tus propias páginas tiptoi, directamente en Nextcloud</summary>
+	<summary lang="pt">Crie as suas próprias páginas tiptoi – diretamente no Nextcloud</summary>
+	<description><![CDATA[Tupfer Designer in Nextcloud: design images and texts, print OID codes, program text-to-speech and games, and build the GME file for the tiptoi pen.
+
+Projects (*.tupfer, including all images and recordings) are created in the Files app under “New” and opened with a click; they are saved back to the same file. Images and audio files come from Nextcloud. The designer runs entirely in the browser (WebAssembly).]]></description>
+	<description lang="de"><![CDATA[Der Tupfer Designer in Nextcloud: Bilder und Texte gestalten, OID-Codes drucken, Sprachausgabe und Spiele programmieren und die GME-Datei für den tiptoi-Stift bauen.
 
 Projekte (*.tupfer, mit allen Bildern und Aufnahmen) legt man in der Dateien-App unter „Neu“ an und öffnet sie per Klick; gespeichert wird zurück in dieselbe Datei. Bilder und Audiodateien kommen aus Nextcloud. Der Designer läuft vollständig im Browser (WebAssembly).]]></description>
+	<description lang="fr"><![CDATA[Tupfer Designer dans Nextcloud : mettre en page images et textes, imprimer des codes OID, programmer la synthèse vocale et des jeux, et créer le fichier GME pour le stylo tiptoi.
+
+Les projets (*.tupfer, avec toutes les images et tous les enregistrements) se créent dans l'application Fichiers sous « Nouveau » et s'ouvrent d'un clic ; ils sont enregistrés dans le même fichier. Les images et les fichiers audio viennent de Nextcloud. Le designer fonctionne entièrement dans le navigateur (WebAssembly).]]></description>
+	<description lang="nl"><![CDATA[Tupfer Designer in Nextcloud: afbeeldingen en teksten vormgeven, OID-codes afdrukken, tekst-naar-spraak en spellen programmeren en het GME-bestand voor de tiptoi-pen bouwen.
+
+Projecten (*.tupfer, met alle afbeeldingen en opnamen) maak je in de app Bestanden aan onder „Nieuw” en open je met een klik; ze worden in hetzelfde bestand opgeslagen. Afbeeldingen en audiobestanden komen uit Nextcloud. De designer draait volledig in de browser (WebAssembly).]]></description>
+	<description lang="es"><![CDATA[Tupfer Designer en Nextcloud: diseñar imágenes y textos, imprimir códigos OID, programar la síntesis de voz y juegos, y crear el archivo GME para el lápiz tiptoi.
+
+Los proyectos (*.tupfer, con todas las imágenes y grabaciones) se crean en la aplicación Archivos en «Nuevo» y se abren con un clic; se guardan en el mismo archivo. Las imágenes y los archivos de audio proceden de Nextcloud. El diseñador funciona por completo en el navegador (WebAssembly).]]></description>
+	<description lang="pt"><![CDATA[Tupfer Designer no Nextcloud: criar imagens e textos, imprimir códigos OID, programar a síntese de voz e jogos, e criar o ficheiro GME para a caneta tiptoi.
+
+Os projetos (*.tupfer, com todas as imagens e gravações) criam-se na aplicação Ficheiros em «Novo» e abrem-se com um clique; são guardados no mesmo ficheiro. As imagens e os ficheiros de áudio vêm do Nextcloud. O designer funciona inteiramente no navegador (WebAssembly).]]></description>
 	<version>0.0.0</version>
 	<licence>mit</licence>
 	<author>Manfred Roßkamp</author>

@@ -1,0 +1,10 @@
+{
+  "translations": {
+    "In dieser Nextcloud ist kein Immich-Server eingetragen.": "No Immich server is configured in this Nextcloud.",
+    "Dieser Zugriff auf Immich ist über Nextcloud nicht vorgesehen.": "This access to Immich is not supported through Nextcloud.",
+    "Es fehlt der API-Key.": "The API key is missing.",
+    "Der Immich-Server ist vom Nextcloud-Server aus nicht erreichbar: %s": "The Immich server cannot be reached from the Nextcloud server: %s",
+    "Der Designer fehlt in dieser App (Ordner %1$s). Bitte das fertige Paket %2$s aus den Releases installieren oder die App mit %3$s bauen.": "The designer is missing from this app (folder %1$s). Please install the ready-made package %2$s from the releases or build the app with %3$s."
+  },
+  "pluralForm": "nplurals=2; plural=(n != 1);"
+}

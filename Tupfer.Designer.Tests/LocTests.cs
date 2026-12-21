@@ -90,6 +90,39 @@ public class LocTests : IDisposable
         }
     }
 
+    /// <summary>Nextcloud-App: Texte aus PHP (l10n), Dateien-App (tupfer-files.js) und Beschreibung (info.xml) in allen Sprachen.</summary>
+    [Fact]
+    public void TexteDerNextcloudAppSindUebersetzt()
+    {
+        var root = Path.Combine(Repository(), "nextcloud", "tupfer");
+        var languages = Loc.Languages.Select(l => l.Code).Order().ToList();
+
+        var php = Directory.GetFiles(Path.Combine(root, "lib"), "*.php", SearchOption.AllDirectories)
+            .Concat(Directory.GetFiles(Path.Combine(root, "templates"), "*.php"));
+        var keys = php.SelectMany(f => Regex.Matches(File.ReadAllText(f), @"->t\('([^']+)'")).Select(m => m.Groups[1].Value)
+            .Distinct().Order(StringComparer.Ordinal).ToList();
+        Assert.NotEmpty(keys);
+        var files = Directory.GetFiles(Path.Combine(root, "l10n"), "*.json");
+        Assert.Equal(languages, files.Select(f => Path.GetFileNameWithoutExtension(f)!).Order());
+        foreach (var file in files)
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+            var texts = json.RootElement.GetProperty("translations").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
+            // Deutsch ist der Schlüssel; die leere Datei braucht Nextcloud, um die Sprache zu kennen
+            Assert.Equal(Path.GetFileNameWithoutExtension(file) == Loc.SourceLanguage ? [] : keys, texts.Keys.Order(StringComparer.Ordinal));
+            static List<string> Values(string text) => Regex.Matches(text, @"%(\d+\$)?s").Select(m => m.Value).Order().ToList();
+            Assert.All(texts, t => Assert.Equal(Values(t.Key), Values(t.Value)));
+        }
+
+        var script = File.ReadAllText(Path.Combine(root, "js", "tupfer-files.js"));
+        Assert.Equal(languages, Regex.Matches(script, @"^\t\t(\w\w): \{ open: '[^']+', project: '[^']+', name: '[^']+', defaultName: '[^']+' \},", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).Order());
+
+        var info = System.Xml.Linq.XDocument.Load(Path.Combine(root, "appinfo", "info.xml")).Root!;
+        foreach (var name in new[] { "summary", "description" })
+            Assert.Equal(languages, info.Elements(name).Select(e => (string?)e.Attribute("lang") ?? "en").Order());
+    }
+
     [Fact]
     public void TextMitWertenWirdUebersetzt()
     {
