@@ -3,6 +3,8 @@
 // wird über die HTTP-API von Büro (gleicher Server, Adressen relativ zu /tupfer/). Der Desktop-Client von Büro
 // lädt die Oberfläche von einem anderen Ursprung: Meldungen an Büro gehen deshalb nur per postMessage.
 
+const t = window.tupferText; // Übersetzung, siehe texte.js
+
 const params = new URLSearchParams(location.search);
 const TOKEN_KEY = 'tupfer-buero-token';
 
@@ -46,7 +48,7 @@ async function fail(response, what) {
         text = (await response.json()).error || text;
     } catch { }
     if (response.status === 401)
-        text = 'nicht (mehr) angemeldet – bitte Büro neu laden und erneut anmelden';
+        text = t('nicht (mehr) angemeldet – bitte Büro neu laden und erneut anmelden');
     throw new Error(`Büro: ${what}: ${text}`);
 }
 
@@ -56,7 +58,7 @@ export async function info(id) {
     if (response.status === 404)
         return '';
     if (!response.ok)
-        await fail(response, `Dokument ${id}`);
+        await fail(response, t('Dokument {0}', id));
     return JSON.stringify(await response.json());
 }
 
@@ -66,7 +68,7 @@ export async function read(id) {
     if (response.status === 404)
         return null;
     if (!response.ok)
-        await fail(response, `Dokument ${id}`);
+        await fail(response, t('Dokument {0}', id));
     const blob = await response.blob();
     return new Promise((resolve, reject) => {
         const reader = new FileReader();

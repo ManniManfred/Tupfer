@@ -1,5 +1,7 @@
 // Browser-Funktionen für den Tupfer Designer (Aufruf aus BrowserInterop.cs)
 
+const t = window.tupferText; // Übersetzung, siehe texte.js
+
 /** Bietet Daten als Datei zum Herunterladen an. */
 export function download(fileName, data, mimeType) {
     const blob = new Blob([data.slice()], { type: mimeType });
@@ -80,7 +82,7 @@ export async function writePickedFile() {
     const file = picked, data = pending;
     picked = pending = null;
     if (!file || !data)
-        throw new Error('Keine Datei gewählt.');
+        throw new Error(t('Keine Datei gewählt.'));
     const writable = await file.createWritable();
     await writable.write(data);
     await writable.close();
@@ -278,7 +280,7 @@ function loadScript(url) {
         const script = document.createElement('script');
         script.src = url;
         script.onload = resolve;
-        script.onerror = () => reject(new Error(`${new URL(url).host} ist nicht erreichbar`));
+        script.onerror = () => reject(new Error(t('{0} ist nicht erreichbar', new URL(url).host)));
         document.head.appendChild(script);
     });
 }
@@ -291,7 +293,7 @@ async function fetchCached(url) {
         try {
             response = await fetch(url);
         } catch {
-            throw new Error(`${new URL(url).host} ist nicht erreichbar`);
+            throw new Error(t('{0} ist nicht erreichbar', new URL(url).host));
         }
         if (!response.ok)
             throw new Error(`${url}: ${response.status} ${response.statusText}`);
@@ -334,7 +336,7 @@ async function phonemize(espeakVoice, text) {
         }
         piperPhonemizer = null; // neu starten und noch einmal versuchen
         if (attempt === 1)
-            throw new Error('Lautschrift fehlgeschlagen: ' + (phonemizeErr ?? 'keine Ausgabe'));
+            throw new Error(t('Lautschrift fehlgeschlagen: {0}', phonemizeErr ?? t('keine Ausgabe')));
     }
 }
 
@@ -379,7 +381,7 @@ function phonemeIds(config, { ids, phonemes }) {
 function voicePath(model) {
     const [locale, name, quality] = model.split('-');
     if (!locale || !name || !quality)
-        throw new Error(`Unbekannte Stimme „${model}“.`);
+        throw new Error(t('Unbekannte Stimme „{0}“.', model));
     return `${locale.split('_')[0]}/${locale}/${name}/${quality}/${model}`;
 }
 
@@ -579,7 +581,7 @@ let recording = null;
 /** Startet eine Aufnahme vom Mikrofon (rohe Samples über die Web-Audio-API). */
 export async function startRecording() {
     if (!navigator.mediaDevices?.getUserMedia)
-        throw new Error('Der Browser erlaubt hier keine Aufnahme (nur über https oder localhost).');
+        throw new Error(t('Der Browser erlaubt hier keine Aufnahme (nur über https oder localhost).'));
     const stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
     });
@@ -596,7 +598,7 @@ export async function startRecording() {
 /** Beendet die Aufnahme und liefert sie als WAV (mono, 16 Bit) in der gewünschten Abtastrate, Base64-kodiert. */
 export async function stopRecording(sampleRate) {
     if (!recording)
-        throw new Error('Es läuft keine Aufnahme.');
+        throw new Error(t('Es läuft keine Aufnahme.'));
     const { stream, context, source, processor, chunks } = recording;
     recording = null;
     processor.disconnect();

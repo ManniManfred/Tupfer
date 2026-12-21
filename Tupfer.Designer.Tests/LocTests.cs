@@ -18,13 +18,15 @@ public class LocTests : IDisposable
 {
     public void Dispose() => Loc.Apply(Loc.SourceLanguage);
 
-    static HashSet<string> UiKeys()
+    static HashSet<string> UiKeys() => LocKeys.Find(Repository());
+
+    static string Repository()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Tupfer.sln")))
             dir = dir.Parent;
         Assert.NotNull(dir);
-        return LocKeys.Find(dir.FullName);
+        return dir.FullName;
     }
 
     public static TheoryData<string> Translations() =>
@@ -60,6 +62,33 @@ public class LocTests : IDisposable
 
     /// <summary>Leerzeichen am Rand zählen, weil manche Texte aneinandergehängt werden.</summary>
     static (int, int) Edges(string text) => (text.Length - text.TrimStart(' ').Length, text.Length - text.TrimEnd(' ').Length);
+
+    /// <summary>Texte der Web-Version (texte.js): gleiche Sprachen wie der Designer, vollständig und ohne veraltete Einträge.</summary>
+    [Fact]
+    public void TexteDerWebseitenSindUebersetzt()
+    {
+        var root = Path.Combine(Repository(), "Tupfer.Designer.Browser", "wwwroot");
+        var script = File.ReadAllText(Path.Combine(root, "texte.js")).ReplaceLineEndings("\n");
+        var json = Regex.Match(script, @"const texts = (\{.*?\n    \});", RegexOptions.Singleline).Groups[1].Value;
+        var table = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(json)!;
+        var languages = Loc.Languages.Select(l => l.Code).Where(c => c != Loc.SourceLanguage).Order().ToList();
+
+        var keys = new HashSet<string>();
+        foreach (var file in Directory.GetFiles(root).Where(f => Path.GetExtension(f) is ".js" or ".html" && Path.GetFileName(f) != "texte.js"))
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match m in Regex.Matches(text, @"\bt\('([^']+)'"))
+                keys.Add(m.Groups[1].Value);
+            foreach (Match m in Regex.Matches(text, @"<(\w+)[^>]*\sdata-t\b[^>]*>(.*?)</\1>", RegexOptions.Singleline))
+                keys.Add(Regex.Replace(m.Groups[2].Value, @"\s+", " ").Trim());
+        }
+        Assert.Equal(keys.Order(StringComparer.Ordinal), table.Keys.Order(StringComparer.Ordinal));
+        foreach (var (german, texts) in table)
+        {
+            Assert.Equal(languages, texts.Keys.Order());
+            Assert.All(texts.Values, t => Assert.Equal(Placeholders(german), Placeholders(t)));
+        }
+    }
 
     [Fact]
     public void TextMitWertenWirdUebersetzt()

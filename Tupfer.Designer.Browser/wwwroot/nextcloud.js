@@ -2,6 +2,8 @@
 // (nextcloud/tupfer). Dateien des angemeldeten Benutzers werden über WebDAV gelesen und geschrieben,
 // Ordner und Dateien mit der Dateiauswahl von Nextcloud gewählt.
 
+const t = window.tupferText; // Übersetzung, siehe texte.js
+
 /** Das Nextcloud-Fenster um den iframe, oder null außerhalb von Nextcloud. */
 function host() {
     try {
@@ -35,7 +37,7 @@ export function startNew() {
         expected = sessionStorage.getItem('tupfer-neu');
         sessionStorage.removeItem('tupfer-neu');
     } catch { }
-    if (expected === path || window.confirm(`Neues Tupfer-Projekt „${path}“ in Nextcloud anlegen?`))
+    if (expected === path || window.confirm(t('Neues Tupfer-Projekt „{0}“ in Nextcloud anlegen?', path)))
         return path;
     return '';
 }
