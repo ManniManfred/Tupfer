@@ -1,6 +1,9 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 
 namespace Tupfer.Designer.Services;
@@ -30,6 +33,7 @@ public static class Loc
 
     static Dictionary<string, string> _table = new();
     static readonly Dictionary<string, LocText> _texts = new();
+    static readonly ConcurrentDictionary<string, Dictionary<string, string>> _tables = new();
 
     /// <summary>Aktuelle Sprache (Code aus <see cref="Languages"/>).</summary>
     public static string Current { get; private set; } = SourceLanguage;
@@ -55,6 +59,34 @@ public static class Loc
 
     /// <summary>Übersetzung eines deutschen Textes in die aktuelle Sprache (sonst der Text selbst).</summary>
     public static string T(string german) => _table.TryGetValue(german, out var text) && text.Length > 0 ? text : german;
+
+    /// <summary>
+    /// Übersetzung eines Textes mit eingesetzten Werten: <c>Loc.F($"Gespeichert: {path}")</c>. Schlüssel ist der Text mit
+    /// Platzhaltern (<c>Gespeichert: {0}</c>, mit Format <c>{0:0.0} s</c>). Lange Texte lassen sich mit <c>+</c> teilen,
+    /// dann muss jeder Teil mit <c>$</c> beginnen.
+    /// </summary>
+    public static string F(LocFormat text) => text.Format(T(text.Key));
+
+    /// <summary>
+    /// Merkt einen Text nur zum Übersetzen vor (wie <c>N_</c> bei gettext) und gibt ihn unverändert zurück – für Listen, die
+    /// einmal angelegt und erst bei der Anzeige mit <see cref="T"/> übersetzt werden.
+    /// </summary>
+    public static string N(string german) => german;
+
+    /// <summary>
+    /// Übersetzung in eine bestimmte Sprache statt der der Oberfläche – für Texte, die der Stift in der Sprache des Projekts
+    /// spricht. Nicht unterstützte Sprachen: der deutsche Text.
+    /// </summary>
+    public static string In(string? language, string german)
+    {
+        if (!IsSupported(language) || language == SourceLanguage)
+            return german;
+        var table = _tables.GetOrAdd(language!, Load);
+        return table.TryGetValue(german, out var text) && text.Length > 0 ? text : german;
+    }
+
+    /// <summary>Sprache für neue Projekte: die der Oberfläche, wenn es dafür eine Stimme gibt, sonst Deutsch.</summary>
+    public static string SpeechLanguage => Gme.Voices.Default(Current) != null ? Current : SourceLanguage;
 
     /// <summary>Name einer neuen Seite, z. B. „Seite 2“ bzw. „Page 2“ (wird im Projekt gespeichert).</summary>
     public static string PageName(int number) => $"{T("Seite")} {number}";
@@ -102,4 +134,28 @@ public sealed class LocText(string german) : INotifyPropertyChanged
     internal void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
 
     public override string ToString() => Value;
+}
+
+/// <summary>Sammelt einen interpolierten Text als Schlüssel mit nummerierten Platzhaltern und die Werte dazu (für <see cref="Loc.F"/>).</summary>
+[InterpolatedStringHandler]
+public readonly struct LocFormat(int literalLength, int formattedCount)
+{
+    readonly StringBuilder _key = new(literalLength + formattedCount * 3);
+    readonly List<object?> _values = new(formattedCount);
+
+    public string Key => _key.ToString();
+
+    public void AppendLiteral(string text) => _key.Append(text.Replace("{", "{{").Replace("}", "}}"));
+
+    public void AppendFormatted<T>(T value) => Append(value, "");
+
+    public void AppendFormatted<T>(T value, string? format) => Append(value, ":" + format);
+
+    void Append(object? value, string format)
+    {
+        _key.Append('{').Append(_values.Count).Append(format).Append('}');
+        _values.Add(value);
+    }
+
+    public string Format(string translation) => string.Format(CultureInfo.CurrentCulture, translation, _values.ToArray());
 }

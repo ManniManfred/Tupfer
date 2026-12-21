@@ -87,11 +87,11 @@ static class Program
             App.CreateDialogs = topLevel => new NextcloudFileDialogs(new BrowserFileDialogs(topLevel));
             var startFile = NextcloudInterop.StartFile();
             if (startFile.Length > 0)
-                App.StartExample = new ExampleProject("nextcloud", Path.GetFileName(startFile) + " aus Nextcloud",
+                App.StartExample = new ExampleProject("nextcloud", Path.GetFileName(startFile) + Loc.T(" aus Nextcloud"),
                     () => NextcloudFileDialogs.OpenProjectAsync(startFile));
             var startNew = NextcloudInterop.StartNew();
             if (startNew.Length > 0)
-                App.StartExample = new ExampleProject("nextcloud-neu", Path.GetFileName(startNew) + " (neu in Nextcloud)",
+                App.StartExample = new ExampleProject("nextcloud-neu", Path.GetFileName(startNew) + Loc.T(" (neu in Nextcloud)"),
                     () => NextcloudFileDialogs.CreateProjectAsync(startNew));
         }
         // Aus Büro (Dokumentenverwaltung) geöffnet: ?buero=<Dokument> gleich öffnen, Speichern als neue Version
@@ -105,7 +105,7 @@ static class Program
             BueroInterop.Ready();
             var document = BueroInterop.StartDocument();
             if (document > 0)
-                App.StartExample = new ExampleProject("buero", "Dokument aus Büro",
+                App.StartExample = new ExampleProject("buero", Loc.T("Dokument aus Büro"),
                     () => BueroFileDialogs.OpenDocumentAsync(document));
         }
         // Download-Seite mit den Setups für Windows, Linux und macOS

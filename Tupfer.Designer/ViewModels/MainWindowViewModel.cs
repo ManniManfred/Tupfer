@@ -100,7 +100,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (!IsModified || Dialogs == null)
             return true;
-        return await Dialogs.ConfirmAsync("Das Projekt hat ungespeicherte Änderungen. Sollen sie verworfen werden?");
+        return await Dialogs.ConfirmAsync(Loc.T("Das Projekt hat ungespeicherte Änderungen. Sollen sie verworfen werden?"));
     }
 
     public IFileDialogs? Dialogs { get; set; }
@@ -300,6 +300,7 @@ public partial class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(LanguagePt));
             OnPropertyChanged(nameof(FileName));
             OnPropertyChanged(nameof(Title));
+            Project.RefreshTexts();
         }
     }
     string _language = Settings.Load().Language is var saved && Loc.IsSupported(saved) ? saved : "";
@@ -327,9 +328,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     static ProjectViewModel CreateDefaultProject(Action<string> log)
     {
-        var p = new ProjectViewModel(log) { Comment = "Mein tiptoi-Buch", Welcome = "willkommen" };
-        p.Speak.Add(new SpeakViewModel { Name = "willkommen", Text = "Hallo! Tippe auf ein Bild." });
-        p.Speak.Add(new SpeakViewModel { Name = "hallo", Text = "Das ist ein Beispiel." });
+        var p = new ProjectViewModel(log) { Comment = Loc.T("Mein tiptoi-Buch"), Language = Loc.SpeechLanguage, Welcome = "willkommen" };
+        p.Speak.Add(new SpeakViewModel { Name = "willkommen", Text = Loc.In(Loc.SpeechLanguage, "Hallo! Tippe auf ein Bild.") });
+        p.Speak.Add(new SpeakViewModel { Name = "hallo", Text = Loc.In(Loc.SpeechLanguage, "Das ist ein Beispiel.") });
         p.AddScript("beispiel", "P(hallo)");
         p.Pages.Add(new PageViewModel(p) { Name = Loc.PageName(1) });
         p.AssignCodes();
@@ -338,6 +339,7 @@ public partial class MainWindowViewModel : ObservableObject
         return p;
     }
 
+    /// <param name="action">Deutscher Text für die Fehlermeldung, wird erst dort übersetzt.</param>
     async Task Guard(string action, Func<Task> body)
     {
         try
@@ -346,7 +348,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Notice($"Fehler bei {action}: {ex.Message}");
+            Notice(Loc.F($"Fehler bei {Loc.T(action)}: {ex.Message}"));
         }
     }
 
@@ -359,7 +361,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         // Desktop: gleich als Datei anlegen
         string? path = null;
-        if (RequireProjectFile && (path = await AskProjectPathAsync("Neues Projekt anlegen", "projekt")) == null)
+        if (RequireProjectFile && (path = await AskProjectPathAsync(Loc.T("Neues Projekt anlegen"), "projekt")) == null)
             return;
         Project = CreateDefaultProject(Log);
         _archiveDir = null;
@@ -369,10 +371,10 @@ public partial class MainWindowViewModel : ObservableObject
         if (path != null)
         {
             _saved = WriteProject(path);
-            Log($"Neues Projekt angelegt: {path}");
+            Log(Loc.F($"Neues Projekt angelegt: {path}"));
         }
         else
-            Log("Neues Projekt angelegt.");
+            Log(Loc.T("Neues Projekt angelegt."));
     });
 
     /// <summary>
@@ -392,7 +394,7 @@ public partial class MainWindowViewModel : ObservableObject
         Dialogs?.ProjectCreated();
         MarkSaved();
         ShowStartScreen = true;
-        Log($"Projekt „{name}“ geschlossen.");
+        Log(Loc.F($"Projekt „{name}“ geschlossen."));
     });
 
     bool CanCloseProject() => !ShowStartScreen;
@@ -405,7 +407,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             var sentence = Project.Welcome.Trim();
             Project.WelcomeAsTextCommand.Execute(null);
-            Log($"Begrüßung „{sentence}“ als Text „{Project.Welcome}“ angelegt (Tab „Sprachausgabe“).");
+            Log(Loc.F($"Begrüßung „{sentence}“ als Text „{Project.Welcome}“ angelegt (Tab „Sprachausgabe“)."));
         }
     }
 
@@ -415,7 +417,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         // Erst nach der Auswahl fragen: Im Browser darf der Dateidialog nur direkt nach dem Klick kommen
         var directory = Environment.CurrentDirectory;
-        var path = await Dialogs!.OpenAsync("Projekt öffnen", "Tupfer-Projekt", "*" + ProjectStore.Extension, "*" + ProjectStore.LegacyExtension);
+        var path = await Dialogs!.OpenAsync(Loc.T("Projekt öffnen"), Loc.T("Tupfer-Projekt"), "*" + ProjectStore.Extension, "*" + ProjectStore.LegacyExtension);
         if (path == null)
             return;
         if (!await ConfirmDiscardAsync())
@@ -439,7 +441,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (!await ConfirmDiscardAsync())
             return;
-        Log($"Lade „{example.Title}“ …");
+        Log(Loc.F($"Lade „{example.Title}“ …"));
         Load(await example.FetchAsync());
     });
 
@@ -456,7 +458,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Notice($"Fehler beim Öffnen von {path}: {ex.Message}");
+            Notice(Loc.F($"Fehler beim Öffnen von {path}: {ex.Message}"));
         }
     }
 
@@ -477,7 +479,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         FilePath = path;
         AddRecent(path);
-        Log($"Projekt geladen: {Dialogs?.DisplayPath(path) ?? path}");
+        Log(Loc.F($"Projekt geladen: {Dialogs?.DisplayPath(path) ?? path}"));
         MarkSaved();
         ConvertOpusRecordings();
     }
@@ -500,11 +502,11 @@ public partial class MainWindowViewModel : ObservableObject
                 if (!OpusReader.IsOpus(data))
                     continue;
                 File.WriteAllBytes(file, Audio.OpusToVorbis(data));
-                Log($"Aufnahme für „{speak.Name}“ von Opus in Ogg Vorbis umgewandelt: {file}");
+                Log(Loc.F($"Aufnahme für „{speak.Name}“ von Opus in Ogg Vorbis umgewandelt: {file}"));
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
-                Log($"Aufnahme für „{speak.Name}“ ließ sich nicht in Ogg Vorbis umwandeln: {ex.Message}");
+                Log(Loc.F($"Aufnahme für „{speak.Name}“ ließ sich nicht in Ogg Vorbis umwandeln: {ex.Message}"));
             }
         }
     }
@@ -516,9 +518,9 @@ public partial class MainWindowViewModel : ObservableObject
         _archiveDir = null;
         FilePath = null;
         MarkSaved();
-        Log($"Importiert: {path} ({file.Scripts.Count} Skripte, {file.Speak.Count} Texte).");
+        Log(Loc.F($"Importiert: {path} ({file.Scripts.Count} Skripte, {file.Speak.Count} Texte)."));
         if (!string.IsNullOrWhiteSpace(file.ExtraYaml))
-            Log("Hinweis: Nicht unterstützte Einträge wurden unter Projekt → Weitere YAML-Einträge übernommen.");
+            Log(Loc.T("Hinweis: Nicht unterstützte Einträge wurden unter Projekt → Weitere YAML-Einträge übernommen."));
     }
 
     [RelayCommand]
@@ -543,18 +545,18 @@ public partial class MainWindowViewModel : ObservableObject
         var saved = WriteProject(path);
         await Dialogs!.SavedAsync(path);
         _saved = saved;
-        Log($"Gespeichert: {Dialogs!.DisplayPath(path)}");
+        Log(Loc.F($"Gespeichert: {Dialogs!.DisplayPath(path)}"));
     });
 
     [RelayCommand]
     Task SaveProjectAs() => Guard("Speichern", async () =>
     {
-        var path = await AskProjectPathAsync("Projekt speichern", ProjectBaseName ?? "projekt");
+        var path = await AskProjectPathAsync(Loc.T("Projekt speichern"), ProjectBaseName ?? "projekt");
         if (path == null) return;
         var saved = WriteProject(path);
         await Dialogs!.SavedAsync(path);
         _saved = saved;
-        Log($"Gespeichert: {Dialogs!.DisplayPath(path)}");
+        Log(Loc.F($"Gespeichert: {Dialogs!.DisplayPath(path)}"));
     });
 
     /// <summary>
@@ -568,7 +570,7 @@ public partial class MainWindowViewModel : ObservableObject
         Project.AssignCodes();
         var (entries, mediaPath, missing) = ProjectStore.SaveArchive(Project.ToFile(BaseDir), BaseDir, path);
         if (missing.Count > 0)
-            Notice($"Achtung: {missing.Count} Datei(en) fehlen und sind nicht in der Projektdatei:\n  " + string.Join("\n  ", missing));
+            Notice(Loc.F($"Achtung: {missing.Count} Datei(en) fehlen und sind nicht in der Projektdatei:\n  ") + string.Join("\n  ", missing));
         if (_archiveDir == null)
         {
             var dir = ProjectStore.ArchiveWorkDir(path);
@@ -602,18 +604,18 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(AllowConcurrentExecutions = true)]
     Task ImportYaml() => Guard("YAML-Import", async () =>
     {
-        var path = await Dialogs!.OpenAsync("tttool-YAML importieren", "tttool YAML", "*.yaml", "*.yml");
+        var path = await Dialogs!.OpenAsync(Loc.T("tttool-YAML importieren"), "tttool YAML", "*.yaml", "*.yml");
         if (path == null || !await ConfirmDiscardAsync())
             return;
         // Desktop: das importierte Projekt gleich als Datei anlegen
         string? target = null;
-        if (RequireProjectFile && (target = await AskProjectPathAsync("Importiertes Projekt speichern", Path.GetFileNameWithoutExtension(path))) == null)
+        if (RequireProjectFile && (target = await AskProjectPathAsync(Loc.T("Importiertes Projekt speichern"), Path.GetFileNameWithoutExtension(path))) == null)
             return;
         LoadYaml(path);
         if (target != null)
         {
             _saved = WriteProject(target);
-            Log($"Gespeichert: {target}");
+            Log(Loc.F($"Gespeichert: {target}"));
         }
     });
 
@@ -622,7 +624,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         PrepareProject();
         var name = ProjectBaseName ?? "projekt";
-        var path = await Dialogs!.SaveAsync("tttool-YAML exportieren", name + ".yaml", "tttool YAML", ".yaml");
+        var path = await Dialogs!.SaveAsync(Loc.T("tttool-YAML exportieren"), name + ".yaml", "tttool YAML", ".yaml");
         if (path == null) return;
         WriteYaml(path);
         await Dialogs!.SavedAsync(path, TttoolYaml.CodesPathFor(path));
@@ -635,7 +637,7 @@ public partial class MainWindowViewModel : ObservableObject
         CopyRecordingsForTttool(file, Path.GetDirectoryName(path)!);
         Project.Replay = file.Replay;
         Project.Stop = file.Stop;
-        Log($"YAML geschrieben: {path} (+ {Path.GetFileName(TttoolYaml.CodesPathFor(path))})");
+        Log(Loc.F($"YAML geschrieben: {path} (+ {Path.GetFileName(TttoolYaml.CodesPathFor(path))})"));
     }
 
     [RelayCommand]
@@ -645,7 +647,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (gme == null) return;
         if (!IsDesktop)
             await Dialogs!.SavedAsync(gme);
-        Notice($"GME erstellt: {(IsDesktop ? gme : Path.GetFileName(gme))} – auf den Stift kopieren und Produkt-Code {Project.ProductId} antippen.");
+        Notice(Loc.F($"GME erstellt: {(IsDesktop ? gme : Path.GetFileName(gme))} – auf den Stift kopieren und Produkt-Code {Project.ProductId} antippen."));
     });
 
     [RelayCommand]
@@ -662,7 +664,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (!IsDesktop && built != null)
             File.Delete(built);
         if (target != null)
-            Notice($"Auf den Stift gespeichert: {target}. Stift abmelden („Auswerfen“), dann Produkt-Code {Project.ProductId} antippen.");
+            Notice(Loc.F($"Auf den Stift gespeichert: {target}. Stift abmelden („Auswerfen“), dann Produkt-Code {Project.ProductId} antippen."));
     });
 
     /// <summary>
@@ -679,7 +681,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         if (FilePath == null)
         {
-            Notice("Bitte das Projekt zuerst speichern – die GME-Datei wird neben der Projektdatei erzeugt.");
+            Notice(Loc.T("Bitte das Projekt zuerst speichern – die GME-Datei wird neben der Projektdatei erzeugt."));
             await SaveProjectAs();
             if (FilePath == null) return null;
         }
@@ -712,23 +714,23 @@ public partial class MainWindowViewModel : ObservableObject
 
     async Task<bool> RunTttoolAssemble(string yaml)
     {
-        Log($"Starte: {Project.TttoolPath} assemble {Path.GetFileName(yaml)}");
+        Log(Loc.F($"Starte: {Project.TttoolPath} assemble {Path.GetFileName(yaml)}"));
         int exit = await TttoolRunner.RunAsync(Project.TttoolPath, Path.GetDirectoryName(yaml)!, LogFromAnyThread,
             "assemble", Path.GetFileName(yaml));
         if (exit != 0)
-            Notice($"tttool wurde mit Code {exit} beendet.");
+            Notice(Loc.F($"tttool wurde mit Code {exit} beendet."));
         return exit == 0;
     }
 
     /// <summary>Baut die GME-Datei mit dem eingebauten Builder (Sprachausgaben werden zwischengespeichert).</summary>
     async Task<bool> BuildGmeInternal(ProjectFile file, string baseDir, string gmePath)
     {
-        Log($"Baue {Path.GetFileName(gmePath)} …");
+        Log(Loc.F($"Baue {Path.GetFileName(gmePath)} …"));
         var tts = new TextToSpeech(Path.Combine(baseDir, "tts-cache"), LogFromAnyThread, Notice);
         await tts.PrepareAsync(file.Speak.Where(s => string.IsNullOrEmpty(s.Recording)).Select(s => (Voices.SpeechKey(file, s), s.Text)));
-        var bytes = await Task.Run(() => GmeBuilder.Build(file, baseDir, tts.Speak, warn: m => LogFromAnyThread("Warnung: " + m)));
+        var bytes = await Task.Run(() => GmeBuilder.Build(file, baseDir, tts.Speak, warn: m => LogFromAnyThread(Loc.T("Warnung: ") + m)));
         await File.WriteAllBytesAsync(gmePath, bytes);
-        Log($"{bytes.Length / 1024.0:0.#} KB, {file.Scripts.Count} Skripte.");
+        Log(Loc.F($"{bytes.Length / 1024.0:0.#} KB, {file.Scripts.Count} Skripte."));
         return true;
     }
 
@@ -741,12 +743,12 @@ public partial class MainWindowViewModel : ObservableObject
         {
             var areas = page.PrintedAreas.ToList();
             foreach (var a in areas.Where(a => a.Oid == null))
-                problems.Add($"{page.Name}: Fläche „{a.Caption}“ hat keinen gültigen Code.");
+                problems.Add(Loc.F($"{page.Name}: Fläche „{a.Caption}“ hat keinen gültigen Code."));
             var outlines = areas.Select(a => a.Outline()).ToList();
             for (int i = 0; i < areas.Count; i++)
                 for (int j = i + 1; j < areas.Count; j++)
                     if (AreaGeometry.Overlaps(outlines[i], outlines[j]))
-                        problems.Add($"{page.Name}: „{areas[i].Caption}“ und „{areas[j].Caption}“ überlappen sich.");
+                        problems.Add(Loc.F($"{page.Name}: „{areas[i].Caption}“ und „{areas[j].Caption}“ überlappen sich."));
         }
         return problems;
     }
@@ -756,7 +758,7 @@ public partial class MainWindowViewModel : ObservableObject
     Task ImportSvg() => Guard("SVG-Import", async () =>
     {
         if (Project.SelectedPage is not { } page) return;
-        var path = await Dialogs!.OpenAsync("SVG importieren", "SVG-Grafik", "*.svg");
+        var path = await Dialogs!.OpenAsync(Loc.T("SVG importieren"), Loc.T("SVG-Grafik"), "*.svg");
         if (path == null) return;
         var result = SvgImporter.Import(await File.ReadAllTextAsync(path), Path.GetDirectoryName(path), BaseDir);
         // Eine leere Seite übernimmt die Größe der Zeichnung
@@ -785,10 +787,10 @@ public partial class MainWindowViewModel : ObservableObject
         });
         if (result.Elements.Count > 0)
             AreasOnly = false;
-        Log($"SVG importiert: {result.Elements.Count} Bilder, Texte und Farbflächen, {result.Areas.Count} OID-Flächen"
-            + (resize ? $", Seitengröße {page.WidthMm} × {page.HeightMm} mm übernommen." : "."));
+        Log(Loc.F($"SVG importiert: {result.Elements.Count} Bilder, Texte und Farbflächen, {result.Areas.Count} OID-Flächen")
+            + (resize ? Loc.F($", Seitengröße {page.WidthMm} × {page.HeightMm} mm übernommen.") : "."));
         foreach (var warning in result.Warnings.Distinct())
-            Notice("Hinweis: " + warning);
+            Notice(Loc.T("Hinweis: ") + warning);
     });
 
     /// <summary>
@@ -828,14 +830,14 @@ public partial class MainWindowViewModel : ObservableObject
         if (Project.SelectedPage is not { } page) return;
         var name = (ProjectBaseName is { } projectName ? projectName + "-" : "") + page.Name;
         name = string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-        var path = await Dialogs!.SaveAsync("Seite als SVG exportieren", name + ".svg", "SVG-Grafik", ".svg");
+        var path = await Dialogs!.SaveAsync(Loc.T("Seite als SVG exportieren"), name + ".svg", Loc.T("SVG-Grafik"), ".svg");
         if (path == null) return;
         var warnings = new List<string>();
         await File.WriteAllTextAsync(path, SvgExporter.Export(page, warnings));
         await Dialogs.SavedAsync(path);
-        Log($"SVG geschrieben: {path} (OID-Flächen auf einer ausgeblendeten Ebene).");
+        Log(Loc.F($"SVG geschrieben: {path} (OID-Flächen auf einer ausgeblendeten Ebene)."));
         foreach (var warning in warnings)
-            Notice("Hinweis: " + warning);
+            Notice(Loc.T("Hinweis: ") + warning);
     });
 
     /// <summary>
@@ -849,10 +851,10 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         var source = image.ImagePath;
         if (string.IsNullOrEmpty(source) || !File.Exists(source))
-            throw new FileNotFoundException($"Die Datei zum Bild „{image.FileName}“ fehlt.");
+            throw new FileNotFoundException(Loc.F($"Die Datei zum Bild „{image.FileName}“ fehlt."));
         var extension = Path.GetExtension(source);
-        var filter = extension.Equals(".svg", StringComparison.OrdinalIgnoreCase) ? "SVG-Grafik" : "Bild";
-        var path = await Dialogs!.SaveAsync("Bild speichern unter", Path.GetFileName(source), filter, extension);
+        var filter = extension.Equals(".svg", StringComparison.OrdinalIgnoreCase) ? Loc.T("SVG-Grafik") : Loc.T("Bild");
+        var path = await Dialogs!.SaveAsync(Loc.T("Bild speichern unter"), Path.GetFileName(source), filter, extension);
         if (path == null) return;
         bool same = string.Equals(Path.GetFullPath(path), Path.GetFullPath(source),
             OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
@@ -875,7 +877,7 @@ public partial class MainWindowViewModel : ObservableObject
             if (keep != null)
                 File.Move(keep, source, overwrite: true);
         }
-        Log($"Bild gespeichert: {Dialogs.DisplayPath(path)}");
+        Log(Loc.F($"Bild gespeichert: {Dialogs.DisplayPath(path)}"));
     });
 
     [RelayCommand]
@@ -884,13 +886,13 @@ public partial class MainWindowViewModel : ObservableObject
         PrepareProject();
         Project.AssignCodes();
         var name = ProjectBaseName ?? "seiten";
-        var path = await Dialogs!.SaveAsync("Seiten als PDF exportieren", name + ".pdf", "PDF", ".pdf");
+        var path = await Dialogs!.SaveAsync(Loc.T("Seiten als PDF exportieren"), name + ".pdf", "PDF", ".pdf");
         if (path == null) return;
 
         PdfWriter.Write(path, CreatePageSpecs(), Project.Dpi, Project.PixelSize, Project.CmykWithoutBlack);
         Dialogs.OpenInViewer(path);
         await Dialogs.SavedAsync(path);
-        Log($"PDF geschrieben: {path}. Mit {Project.Dpi} dpi und ohne Skalierung („Tatsächliche Größe“) drucken.");
+        Log(Loc.F($"PDF geschrieben: {path}. Mit {Project.Dpi} dpi und ohne Skalierung („Tatsächliche Größe“) drucken."));
     });
 
     [RelayCommand]
@@ -915,21 +917,21 @@ public partial class MainWindowViewModel : ObservableObject
         PdfWriter.Write(path, pages, Project.Dpi, Project.PixelSize, Project.CmykWithoutBlack);
         var hint = await Dialogs!.PrintAsync(path, pages.Count);
         if (hint == "") return;
-        Notice($"{hint} Ohne Skalierung drucken („Tatsächliche Größe“ / 100 %), sonst erkennt der Stift die Codes nicht.");
+        Notice(Loc.F($"{hint} Ohne Skalierung drucken („Tatsächliche Größe“ / 100 %), sonst erkennt der Stift die Codes nicht."));
     });
 
-    const string BookletHint = "Beidseitig drucken, an der kurzen Kante wenden, ohne Skalierung („Tatsächliche Größe“ / 100 %); " +
-                               "danach die Bögen in der Mitte falzen und ineinanderlegen.";
+    static string BookletHint => Loc.T("Beidseitig drucken, an der kurzen Kante wenden, ohne Skalierung („Tatsächliche Größe“ / 100 %); " +
+                               "danach die Bögen in der Mitte falzen und ineinanderlegen.");
 
     /// <summary>Seiten als Broschüre: je zwei nebeneinander auf einem Bogen in Heftreihenfolge (siehe <see cref="Booklet"/>).</summary>
     List<PdfPageSpec> CreateBookletSpecs()
     {
         var pages = CreatePageSpecs();
         if (pages.Count % 4 != 0)
-            Log($"Broschüre: {4 - pages.Count % 4} leere Seite(n) ergänzt, damit die Seitenzahl durch vier teilbar ist.");
+            Log(Loc.F($"Broschüre: {4 - pages.Count % 4} leere Seite(n) ergänzt, damit die Seitenzahl durch vier teilbar ist."));
         var sheets = Booklet.Impose(pages);
         if (sheets.Count > 0)
-            Log($"Broschüre: {sheets.Count / 2} Bogen, Bogengröße {sheets[0].WidthMm:0.#} × {sheets[0].HeightMm:0.#} mm.");
+            Log(Loc.F($"Broschüre: {sheets.Count / 2} Bogen, Bogengröße {sheets[0].WidthMm:0.#} × {sheets[0].HeightMm:0.#} mm."));
         return sheets;
     }
 
@@ -963,24 +965,24 @@ public partial class MainWindowViewModel : ObservableObject
         PrepareProject();
         Project.AssignCodes();
         var name = ProjectBaseName ?? "seiten";
-        var path = await Dialogs!.SaveAsync("Broschüre als PDF exportieren", name + "-broschuere.pdf", "PDF", ".pdf");
+        var path = await Dialogs!.SaveAsync(Loc.T("Broschüre als PDF exportieren"), name + "-broschuere.pdf", "PDF", ".pdf");
         if (path == null) return;
         var sheets = CreateBookletSpecs();
         if (sheets.Count == 0) return;
         PdfWriter.Write(path, sheets, Project.Dpi, Project.PixelSize, Project.CmykWithoutBlack);
         Dialogs.OpenInViewer(path);
         await Dialogs.SavedAsync(path);
-        Log($"Broschüre geschrieben: {path}. Mit {Project.Dpi} dpi drucken. {BookletHint}");
+        Log(Loc.F($"Broschüre geschrieben: {path}. Mit {Project.Dpi} dpi drucken. {BookletHint}"));
     });
 
     /// <summary>PDF-Seiten mit OID-Mustern (und je nach Einstellung Bildern und Texten); meldet Probleme als Warnung.</summary>
     List<PdfPageSpec> CreatePageSpecs()
     {
         foreach (var p in Validate())
-            Notice("Warnung: " + p);
+            Notice(Loc.T("Warnung: ") + p);
         if (Project.CmykWithoutBlack)
-            Log("Warnung: „Bilder ohne Schwarzanteil“ ist eingeschaltet. Das funktioniert nicht mit jedem Drucker – " +
-                "werden Codes schlecht erkannt, die Option unter „Projekt → GME-Erstellung und Druck“ ausschalten.");
+            Log(Loc.T("Warnung: „Bilder ohne Schwarzanteil“ ist eingeschaltet. Das funktioniert nicht mit jedem Drucker – " +
+                "werden Codes schlecht erkannt, die Option unter „Projekt → GME-Erstellung und Druck“ ausschalten."));
 
         var specs = new List<PdfPageSpec>();
         foreach (var page in Project.Pages)
@@ -1004,18 +1006,18 @@ public partial class MainWindowViewModel : ObservableObject
         PrepareProject();
         Project.AssignCodes();
         var name = ProjectBaseName ?? "projekt";
-        var path = await Dialogs!.SaveAsync("OID-Tabelle exportieren", name + "-oids.pdf", "PDF", ".pdf");
+        var path = await Dialogs!.SaveAsync(Loc.T("OID-Tabelle exportieren"), name + "-oids.pdf", "PDF", ".pdf");
         if (path == null) return;
 
-        var entries = new List<(string, int)> { ("Produkt", (int)Project.ProductId) };
-        if (Project.Replay is { } r) entries.Add(("Wiederholen", r));
-        if (Project.Stop is { } s) entries.Add(("Stopp", s));
+        var entries = new List<(string, int)> { (Loc.T("Produkt"), (int)Project.ProductId) };
+        if (Project.Replay is { } r) entries.Add((Loc.T("Wiederholen"), r));
+        if (Project.Stop is { } s) entries.Add((Loc.T("Stopp"), s));
         entries.AddRange(Project.Scripts.Where(x => x.Code.HasValue).Select(x => (x.Name, x.Code!.Value)));
 
         PdfWriter.WriteOidTable(path, Project.Comment, entries, Project.Dpi, Project.PixelSize, Project.CmykWithoutBlack);
         Dialogs.OpenInViewer(path);
         await Dialogs.SavedAsync(path);
-        Log($"OID-Tabelle geschrieben: {path}");
+        Log(Loc.F($"OID-Tabelle geschrieben: {path}"));
     });
 
     /// <summary>Offener Stift-Manager als Ebene (Browser); null = keiner.</summary>
@@ -1068,28 +1070,28 @@ public partial class MainWindowViewModel : ObservableObject
     Task PrintPrinterTest() => Guard("Drucker-Testseite drucken", async () =>
     {
         if (await Dialogs!.PrintDirectAsync([PrinterTest.CreatePage(PrinterTest.CreateProject())], 1200, 2) is { Length: > 0 } printed)
-            Notice(printed + $" Auf dem Stift muss {PrinterTest.BaseName}.gme liegen (Erstellen → Drucker-Testseite → PDF und GME speichern …).");
+            Notice(printed + Loc.F($" Auf dem Stift muss {PrinterTest.BaseName}.gme liegen (Erstellen → Drucker-Testseite → PDF und GME speichern …)."));
     });
 
     [RelayCommand]
     Task ExportPrinterTest() => Guard("Drucker-Testseite", async () =>
     {
-        var path = await Dialogs!.SaveAsync("Drucker-Testseite speichern", PrinterTest.BaseName + ".pdf", "PDF", ".pdf");
+        var path = await Dialogs!.SaveAsync(Loc.T("Drucker-Testseite speichern"), PrinterTest.BaseName + ".pdf", "PDF", ".pdf");
         if (path == null) return;
         var yaml = PrinterTest.Write(path);
-        Log($"Testseite geschrieben: {path}");
+        Log(Loc.F($"Testseite geschrieben: {path}"));
         var gme = Path.ChangeExtension(yaml, ".gme");
         bool ok = Project.UseTttool && IsDesktop
             ? await RunTttoolAssemble(yaml)
             : await BuildGmeInternal(PrinterTest.CreateProject(), Path.GetDirectoryName(yaml)!, gme);
         await Dialogs.SavedAsync(ok ? [path, gme] : [path]);
         if (ok)
-            Notice($"GME erstellt: {gme} – auf den Stift kopieren, Seite drucken und die Varianten durchtippen.");
+            Notice(Loc.F($"GME erstellt: {gme} – auf den Stift kopieren, Seite drucken und die Varianten durchtippen."));
 
         // Windows: gleich selbst drucken, das PDF-Programm kann die feinen Punkte verfälschen
         if (DirectPrinting.Printer != null
-            && await Dialogs.ConfirmAsync("Testseite jetzt direkt drucken? Der Designer druckt dann selbst in Originalgröße, " +
-                                          "ohne PDF-Programm (der Acrobat Reader verändert die Punkte teils so, dass der Stift sie nicht erkennt).")
+            && await Dialogs.ConfirmAsync(Loc.T("Testseite jetzt direkt drucken? Der Designer druckt dann selbst in Originalgröße, " +
+                                          "ohne PDF-Programm (der Acrobat Reader verändert die Punkte teils so, dass der Stift sie nicht erkennt)."))
             && await Dialogs.PrintDirectAsync([PrinterTest.CreatePage(PrinterTest.CreateProject())], 1200, 2) is { Length: > 0 } printed)
             Notice(printed);
     });
@@ -1100,15 +1102,15 @@ public partial class MainWindowViewModel : ObservableObject
         var area = Project.SelectedPage?.SelectedArea;
         if (area?.Oid is not { } oid)
         {
-            Notice("Bitte zuerst eine Fläche mit gültigem Code auswählen.");
+            Notice(Loc.T("Bitte zuerst eine Fläche mit gültigem Code auswählen."));
             return;
         }
-        var path = await Dialogs!.SaveAsync("OID als PNG exportieren", $"oid-{oid}.png", "PNG", ".png");
+        var path = await Dialogs!.SaveAsync(Loc.T("OID als PNG exportieren"), $"oid-{oid}.png", "PNG", ".png");
         if (path == null) return;
         var outline = area.IsRectangle ? null : area.Outline().Select(p => (p.X - area.X, p.Y - area.Y)).ToList();
         PngWriter.WriteOidPng(path, oid, area.Width, area.Height, Project.Dpi, Project.PixelSize, outline);
         await Dialogs.SavedAsync(path);
-        Log($"PNG geschrieben: {path} ({area.Width:0.#} × {area.Height:0.#} mm bei {Project.Dpi} dpi)");
+        Log(Loc.F($"PNG geschrieben: {path} ({area.Width:0.#} × {area.Height:0.#} mm bei {Project.Dpi} dpi)"));
     });
 
     // ---------- Seiten ----------
@@ -1138,7 +1140,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Project.SelectedPage is not { IsMaster: false } page) return;
         var pages = Project.IsMultiPageSelection ? Project.SelectedPages.ToList() : [page];
-        if (pages.Count > 1 && Dialogs != null && !await Dialogs.ConfirmAsync($"{pages.Count} Seiten löschen?"))
+        if (pages.Count > 1 && Dialogs != null && !await Dialogs.ConfirmAsync(Loc.F($"{pages.Count} Seiten löschen?")))
             return;
         int idx = Project.Pages.IndexOf(pages[0]);
         foreach (var p in pages)
@@ -1168,7 +1170,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             foreach (var page in Project.Pages.Where(p => p.Master == null))
                 page.Master = master;
-            Log($"Masterfolie „{name}“ angelegt und allen Seiten zugewiesen.");
+            Log(Loc.F($"Masterfolie „{name}“ angelegt und allen Seiten zugewiesen."));
         }
         Project.SelectedPage = master;
     }
@@ -1179,7 +1181,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (Project.SelectedPage is not { IsMaster: true } master) return;
         int users = Project.Pages.Count(p => p.Master == master);
         if (users > 0 && Dialogs != null
-            && !await Dialogs.ConfirmAsync($"Die Masterfolie „{master.Name}“ wird von {users} Seite(n) verwendet. Trotzdem löschen?"))
+            && !await Dialogs.ConfirmAsync(Loc.F($"Die Masterfolie „{master.Name}“ wird von {users} Seite(n) verwendet. Trotzdem löschen?")))
             return;
         int idx = Project.Masters.IndexOf(master);
         Project.Masters.Remove(master);
@@ -1196,7 +1198,7 @@ public partial class MainWindowViewModel : ObservableObject
     Task InsertImage() => Guard("Bild einfügen", async () =>
     {
         if (Project.SelectedPage is not { } page) return;
-        var path = await Dialogs!.OpenAsync("Bild einfügen", "Bilder", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp", "*.svg");
+        var path = await Dialogs!.OpenAsync(Loc.T("Bild einfügen"), Loc.T("Bilder"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp", "*.svg");
         if (path == null) return;
         if (page.AddImage(path) != null)
             AreasOnly = false;
@@ -1308,7 +1310,7 @@ public partial class MainWindowViewModel : ObservableObject
         _clipboardPage = page;
         _pasteCount = 0;
         PasteCommand.NotifyCanExecuteChanged();
-        Log($"{items.Count} Objekt(e) kopiert.");
+        Log(Loc.F($"{items.Count} Objekt(e) kopiert."));
     }
 
     /// <summary>Kopiert und löscht die Auswahl (Strg+X).</summary>
@@ -1457,24 +1459,24 @@ public partial class MainWindowViewModel : ObservableObject
             // Ohne eigene Erkennung: die Gesichter selbst als Flächen
             persons = faces.Select(f => new PersonDetector.Person([f.Area.Outline], f.Face)).ToList();
             known = faces.Select(f => f.Area.Name).ToList();
-            source = " (Gesichter aus Immich)";
+            source = Loc.T(" (Gesichter aus Immich)");
         }
         else
         {
             if (!CanDetectPersons)
                 return;
-            Log($"Suche Personen auf „{image.FileName}“ …");
+            Log(Loc.F($"Suche Personen auf „{image.FileName}“ …"));
             persons = await PersonDetector.DetectAsync(image);
             if (faces != null)
             {
                 persons = CombinePersons(persons, faces, out var immichNames);
                 known = immichNames;
-                source = " (Namen aus Immich)";
+                source = Loc.T(" (Namen aus Immich)");
             }
         }
         if (persons.Count == 0)
         {
-            Notice("Auf dem Bild wurden keine Personen gefunden.");
+            Notice(Loc.T("Auf dem Bild wurden keine Personen gefunden."));
             return;
         }
         // Schon einmal erkannt? Dann im Namensdialog anbieten, die alten Flächen zu ersetzen
@@ -1483,16 +1485,16 @@ public partial class MainWindowViewModel : ObservableObject
         ReplacePersonAreas = existing.Count > 0;
         if (await AskPersonNamesAsync(persons, known) is not { } names)
         {
-            Log("Personenerkennung abgebrochen.");
+            Log(Loc.T("Personenerkennung abgebrochen."));
             return;
         }
         var replace = ReplacePersonAreas ? existing : [];
         var assigned = AddPersonAreas(page, persons.Select(p => p.Outlines).ToList(), names, replace);
         if (replace.Count > 0)
-            Log($"{replace.Count} vorhandene Fläche(n) auf dem Bild ersetzt.");
+            Log(Loc.F($"{replace.Count} vorhandene Fläche(n) auf dem Bild ersetzt."));
         Notice(assigned.Count == 1
-            ? $"1 Person erkannt{source}: OID-Fläche „{assigned[0].Label}“ angelegt. Text im Tab „Sprachausgabe“ ändern oder aufnehmen."
-            : $"{assigned.Count} Personen erkannt{source}: OID-Flächen {string.Join(", ", assigned.Select(a => $"„{a.Label}“"))} angelegt. Texte im Tab „Sprachausgabe“ ändern oder aufnehmen.");
+            ? Loc.F($"1 Person erkannt{source}: OID-Fläche „{assigned[0].Label}“ angelegt. Text im Tab „Sprachausgabe“ ändern oder aufnehmen.")
+            : Loc.F($"{assigned.Count} Personen erkannt{source}: OID-Flächen {string.Join(", ", assigned.Select(a => Loc.F($"„{a.Label}“")))} angelegt. Texte im Tab „Sprachausgabe“ ändern oder aufnehmen."));
     });
 
     /// <summary>
@@ -1568,8 +1570,8 @@ public partial class MainWindowViewModel : ObservableObject
         var labels = areas.Select(a => string.IsNullOrWhiteSpace(a.Label) ? a.Script ?? "" : a.Label.Trim()).Distinct().ToList();
         var list = string.Join(", ", labels.Take(8)) + (labels.Count > 8 ? " …" : "");
         return areas.Count == 1
-            ? $"Vorhandene Fläche auf dem Bild ersetzen ({list})"
-            : $"Vorhandene {areas.Count} Flächen auf dem Bild ersetzen ({list})";
+            ? Loc.F($"Vorhandene Fläche auf dem Bild ersetzen ({list})")
+            : Loc.F($"Vorhandene {areas.Count} Flächen auf dem Bild ersetzen ({list})");
     }
 
     /// <summary>Im Namensdialog: die vorhandenen Flächen auf dem Bild ersetzen (sonst kommen die neuen dazu).</summary>
@@ -1592,27 +1594,27 @@ public partial class MainWindowViewModel : ObservableObject
         var (scripts, speak) = Project.FindUnused();
         if (scripts.Count == 0 && speak.Count == 0)
         {
-            Notice("Alle Skripte und Texte werden benutzt – es gibt nichts aufzuräumen.");
+            Notice(Loc.T("Alle Skripte und Texte werden benutzt – es gibt nichts aufzuräumen."));
             return;
         }
         static string List(IEnumerable<string> names)
         {
             var all = names.ToList();
-            return string.Join(", ", all.Take(25)) + (all.Count > 25 ? $" … (insgesamt {all.Count})" : "");
+            return string.Join(", ", all.Take(25)) + (all.Count > 25 ? Loc.F($" … (insgesamt {all.Count})") : "");
         }
         var parts = new List<string>();
         if (scripts.Count > 0)
-            parts.Add($"{scripts.Count} Skript(e): {List(scripts.Select(s => s.Name))}");
+            parts.Add(Loc.F($"{scripts.Count} Skript(e): {List(scripts.Select(s => s.Name))}"));
         if (speak.Count > 0)
-            parts.Add($"{speak.Count} Text(e): {List(speak.Select(s => s.Name))}");
+            parts.Add(Loc.F($"{speak.Count} Text(e): {List(speak.Select(s => s.Name))}"));
         int recordings = speak.Count(s => s.HasRecording);
-        var message = "Nicht mehr benutzt werden " + string.Join(" und ", parts) + "."
-            + (recordings > 0 ? $" {recordings} davon haben eine eigene Aufnahme, die dann nicht mehr ins Projekt kommt." : "")
-            + " Entfernen? (Lässt sich nicht rückgängig machen.)";
+        var message = Loc.T("Nicht mehr benutzt werden ") + string.Join(Loc.T(" und "), parts) + "."
+            + (recordings > 0 ? Loc.F($" {recordings} davon haben eine eigene Aufnahme, die dann nicht mehr ins Projekt kommt.") : "")
+            + Loc.T(" Entfernen? (Lässt sich nicht rückgängig machen.)");
         if (Dialogs != null && !await Dialogs.ConfirmAsync(message))
             return;
         Project.Remove(scripts, speak);
-        Notice($"Aufgeräumt: {scripts.Count} Skript(e) und {speak.Count} Text(e) entfernt.");
+        Notice(Loc.F($"Aufgeräumt: {scripts.Count} Skript(e) und {speak.Count} Text(e) entfernt."));
     });
 
     /// <summary>Eingabe der Namen nach „Personen erkennen“ (als Ebene über der Ansicht, auch im Browser).</summary>
@@ -1738,7 +1740,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             if (string.IsNullOrWhiteSpace(speak.Text))
             {
-                Notice($"„{speak.Name}“ hat noch keinen Text.");
+                Notice(Loc.F($"„{speak.Name}“ hat noch keinen Text."));
                 return;
             }
             var key = Voices.SpeechKey(Project.Language, Project.Voice, speak.Voice);
@@ -1828,11 +1830,11 @@ public partial class MainWindowViewModel : ObservableObject
             var path = RecordingPath(current, ".ogg");
             await File.WriteAllBytesAsync(path, ogg);
             current.Recording = path;
-            Log($"Aufnahme für „{current.Name}“ gespeichert ({Audio.WavSeconds(wav):0.0} s, {ogg.Length / 1024.0:0} KB): {path}");
+            Log(Loc.F($"Aufnahme für „{current.Name}“ gespeichert ({Audio.WavSeconds(wav):0.0} s, {ogg.Length / 1024.0:0} KB): {path}"));
             // Übersteuerung lässt sich nachträglich nicht beheben: Hinweis zum Pegel
             if (Audio.ClippedFraction(wav) is > 0.002 and var clipped)
-                Notice($"Die Aufnahme ist übersteuert ({clipped:0.0 %} der Werte am Anschlag) und klingt verzerrt. "
-                    + "Bitte das Mikrofon leiser stellen oder etwas weiter weg sprechen und neu aufnehmen.");
+                Notice(Loc.F($"Die Aufnahme ist übersteuert ({clipped:0.0 %} der Werte am Anschlag) und klingt verzerrt. "
+                    + $"Bitte das Mikrofon leiser stellen oder etwas weiter weg sprechen und neu aufnehmen."));
             return;
         }
         if (!await EnsureProjectDir())
@@ -1840,7 +1842,7 @@ public partial class MainWindowViewModel : ObservableObject
         await Audio.Device.StartRecordingAsync();
         _recordingSpeak = speak;
         speak.IsRecording = true;
-        Log($"Aufnahme für „{speak.Name}“ läuft – zum Beenden noch einmal auf den Stopp-Knopf klicken.");
+        Log(Loc.F($"Aufnahme für „{speak.Name}“ läuft – zum Beenden noch einmal auf den Stopp-Knopf klicken."));
     });
 
     /// <summary>Übernimmt eine vorhandene Audiodatei als Aufnahme des Textes.</summary>
@@ -1850,7 +1852,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (!await EnsureProjectDir())
             return;
-        var source = await Dialogs!.OpenAsync("Audiodatei wählen", "Audio", GmeBuilder.MediaExtensions.Select(e => "*" + e).ToArray());
+        var source = await Dialogs!.OpenAsync(Loc.T("Audiodatei wählen"), Loc.T("Audio"), GmeBuilder.MediaExtensions.Select(e => "*" + e).ToArray());
         if (source == null)
             return;
         var extension = Path.GetExtension(source).ToLowerInvariant();
@@ -1868,11 +1870,11 @@ public partial class MainWindowViewModel : ObservableObject
                     if (!IsDesktop && !string.Equals(Path.GetFullPath(source), oggPath, StringComparison.OrdinalIgnoreCase))
                         File.Delete(source);
                     speak.Recording = oggPath;
-                    Log($"Aufnahme für „{speak.Name}“ von Opus in Ogg Vorbis umgewandelt: {oggPath}");
+                    Log(Loc.F($"Aufnahme für „{speak.Name}“ von Opus in Ogg Vorbis umgewandelt: {oggPath}"));
                 }
                 catch (InvalidDataException ex)
                 {
-                    Notice($"„{Path.GetFileName(source)}“ lässt sich nicht übernehmen: {ex.Message}");
+                    Notice(Loc.F($"„{Path.GetFileName(source)}“ lässt sich nicht übernehmen: {ex.Message}"));
                 }
                 return;
             }
@@ -1889,12 +1891,12 @@ public partial class MainWindowViewModel : ObservableObject
                 if (!IsDesktop)
                     File.Delete(source);
                 speak.Recording = oggPath;
-                Log($"Aufnahme für „{speak.Name}“ als Ogg Vorbis übernommen: {oggPath}");
+                Log(Loc.F($"Aufnahme für „{speak.Name}“ als Ogg Vorbis übernommen: {oggPath}"));
                 return;
             }
             catch (InvalidDataException ex)
             {
-                Log($"WAV-Datei wird unverändert übernommen ({ex.Message})");
+                Log(Loc.F($"WAV-Datei wird unverändert übernommen ({ex.Message})"));
             }
         }
         var path = RecordingPath(speak, extension);
@@ -1907,7 +1909,7 @@ public partial class MainWindowViewModel : ObservableObject
                 File.Move(source, path, true);
         }
         speak.Recording = path;
-        Log($"Aufnahme für „{speak.Name}“: {path}");
+        Log(Loc.F($"Aufnahme für „{speak.Name}“: {path}"));
     });
 
     [RelayCommand]
@@ -1916,7 +1918,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (!speak.HasRecording)
             return;
         speak.Recording = null;
-        Log($"„{speak.Name}“ verwendet wieder die Sprachausgabe.");
+        Log(Loc.F($"„{speak.Name}“ verwendet wieder die Sprachausgabe."));
     }
 
     // ---------- Aufnahme schneiden und Lautstärke ändern ----------
@@ -1948,12 +1950,12 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (InvalidDataException ex)
         {
-            Notice($"„{speak.RecordingName}“ lässt sich nicht bearbeiten: {ex.Message}");
+            Notice(Loc.F($"„{speak.RecordingName}“ lässt sich nicht bearbeiten: {ex.Message}"));
             return;
         }
         if (samples.Length == 0)
         {
-            Notice($"„{speak.RecordingName}“ ist leer.");
+            Notice(Loc.F($"„{speak.RecordingName}“ ist leer."));
             return;
         }
         StopRecordingEditPreview();
@@ -2018,7 +2020,7 @@ public partial class MainWindowViewModel : ObservableObject
         var path = RecordingPath(speak, ".ogg", keepOwn: false);
         await File.WriteAllBytesAsync(path, ogg);
         speak.Recording = path;
-        Log($"Aufnahme für „{speak.Name}“ bearbeitet ({samples.Length / (double)Audio.SampleRate:0.0} s, Lautstärke {editor.VolumeText}): {path}");
+        Log(Loc.F($"Aufnahme für „{speak.Name}“ bearbeitet ({samples.Length / (double)Audio.SampleRate:0.0} s, Lautstärke {editor.VolumeText}): {path}"));
     });
 
     [RelayCommand]
@@ -2042,12 +2044,12 @@ public partial class MainWindowViewModel : ObservableObject
             .ToList();
         if (files.Count == 0)
         {
-            Notice("Es gibt noch keine Aufnahmen. Aufnahmen macht der Mikrofonknopf neben einem Text.");
+            Notice(Loc.T("Es gibt noch keine Aufnahmen. Aufnahmen macht der Mikrofonknopf neben einem Text."));
             return;
         }
         if (Dialogs != null && !await Dialogs.ConfirmAsync(
-                $"Alle {files.Count} Aufnahmen auf die gleiche Lautstärke bringen (so laut wie die Sprachausgabe)? "
-                + "Die bearbeiteten Aufnahmen werden als neue Dateien gespeichert."))
+                Loc.F($"Alle {files.Count} Aufnahmen auf die gleiche Lautstärke bringen (so laut wie die Sprachausgabe)? "
+                + $"Die bearbeiteten Aufnahmen werden als neue Dateien gespeichert.")))
             return;
         CancelRecordingEdit();
         int changed = 0;
@@ -2063,7 +2065,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException)
             {
-                skipped.Add($"„{speak.Name}“ ({ex.Message})");
+                skipped.Add(Loc.F($"„{speak.Name}“ ({ex.Message})"));
                 continue;
             }
             double gain = Audio.LevelGain(samples);
@@ -2074,14 +2076,14 @@ public partial class MainWindowViewModel : ObservableObject
             await File.WriteAllBytesAsync(path, ogg);
             foreach (var s in file)
                 s.Recording = path;
-            Log($"„{speak.Name}“: Lautstärke {gain * 100:0} % ({20 * Math.Log10(gain):+0.0;-0.0} dB) → {path}");
+            Log(Loc.F($"„{speak.Name}“: Lautstärke {gain * 100:0} % ({20 * Math.Log10(gain):+0.0;-0.0} dB) → {path}"));
             changed++;
         }
         Log(changed == 0
-            ? "Alle Aufnahmen haben schon die gleiche Lautstärke."
-            : $"{changed} von {files.Count} Aufnahmen angeglichen.");
+            ? Loc.T("Alle Aufnahmen haben schon die gleiche Lautstärke.")
+            : Loc.F($"{changed} von {files.Count} Aufnahmen angeglichen."));
         if (skipped.Count > 0)
-            Notice("Nicht angeglichen (nur WAV und Ogg lassen sich bearbeiten): " + string.Join(", ", skipped));
+            Notice(Loc.T("Nicht angeglichen (nur WAV und Ogg lassen sich bearbeiten): ") + string.Join(", ", skipped));
     });
 
     /// <summary>
@@ -2112,7 +2114,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (FilePath != null || !IsDesktop)
             return true;
-        Notice("Bitte das Projekt zuerst speichern – Aufnahmen werden mit dem Projekt gespeichert.");
+        Notice(Loc.T("Bitte das Projekt zuerst speichern – Aufnahmen werden mit dem Projekt gespeichert."));
         await SaveProjectAs();
         return FilePath != null;
     }

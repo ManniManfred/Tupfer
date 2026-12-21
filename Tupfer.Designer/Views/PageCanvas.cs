@@ -625,7 +625,7 @@ public class PageCanvas : Control
         }
         catch (Exception ex)
         {
-            Page?.Project.Log($"Bilder konnten nicht eingefügt werden: {ex.Message}");
+            Page?.Project.Log(Loc.F($"Bilder konnten nicht eingefügt werden: {ex.Message}"));
         }
     }
 
@@ -645,7 +645,7 @@ public class PageCanvas : Control
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
             {
                 // Nicht lesbare Datei überspringen
-                page.Project.Log($"Bild „{file.Name}“ konnte nicht gelesen werden: {ex.Message}");
+                page.Project.Log(Loc.F($"Bild „{file.Name}“ konnte nicht gelesen werden: {ex.Message}"));
             }
         }
         if (paths.Count == 0)

@@ -29,8 +29,8 @@ public partial class MainWindowViewModel
         var candidates = SearchGame.Candidates(Project);
         if (candidates.Count < 2)
         {
-            Notice("Für ein Suchspiel braucht es mindestens zwei OID-Flächen, deren Skript nur einen Text oder eine "
-                + "Aufnahme abspielt (z. B. nach „Personen erkennen“).");
+            Notice(Loc.T("Für ein Suchspiel braucht es mindestens zwei OID-Flächen, deren Skript nur einen Text oder eine "
+                + "Aufnahme abspielt (z. B. nach „Personen erkennen“)."));
             return;
         }
         bool exists = SearchGame.Exists(Project);
@@ -57,14 +57,14 @@ public partial class MainWindowViewModel
         }
         if (targets.Count < 2)
         {
-            Notice("Für ein Suchspiel bitte mindestens zwei Flächen auswählen.");
+            Notice(Loc.T("Für ein Suchspiel bitte mindestens zwei Flächen auswählen."));
             return;
         }
         var added = SearchGame.Apply(Project, targets, Random.Shared);
         PlaceSearchGameSymbols(Project.SelectedPage ?? Project.Pages.FirstOrDefault());
-        Notice($"Suchspiel mit {targets.Count} Flächen angelegt"
-            + (added.Count > 0 ? $", {added.Count} neue Texte (Tab „Sprachausgabe“)" : "")
-            + ". Antippen der Lupe startet es, das Fragezeichen wiederholt die Frage. Im Testmodus (F8) ausprobieren.");
+        Notice(Loc.F($"Suchspiel mit {targets.Count} Flächen angelegt")
+            + (added.Count > 0 ? Loc.F($", {added.Count} neue Texte (Tab „Sprachausgabe“)") : "")
+            + Loc.T(". Antippen der Lupe startet es, das Fragezeichen wiederholt die Frage. Im Testmodus (F8) ausprobieren."));
     });
 
     /// <summary>Lupe und Fragezeichen unten rechts auf die Seite, sofern noch keine Fläche sie abspielt.</summary>

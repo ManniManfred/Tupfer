@@ -78,7 +78,7 @@ public partial class MainWindowViewModel
     {
         if (!File.Exists(recent.FilePath))
         {
-            Notice($"Die Datei gibt es nicht mehr: {recent.FilePath}");
+            Notice(Loc.F($"Die Datei gibt es nicht mehr: {recent.FilePath}"));
             _recent?.Remove(recent.FilePath);
             RefreshRecent();
             return;
@@ -90,7 +90,7 @@ public partial class MainWindowViewModel
     /// <summary>Fragt nach dem Speicherort einer Projektdatei; ergänzt die Endung, null bei Abbruch.</summary>
     async Task<string?> AskProjectPathAsync(string title, string baseName)
     {
-        var path = await Dialogs!.SaveAsync(title, baseName + ProjectStore.Extension, "Tupfer-Projekt", ProjectStore.Extension);
+        var path = await Dialogs!.SaveAsync(title, baseName + ProjectStore.Extension, Loc.T("Tupfer-Projekt"), ProjectStore.Extension);
         if (path != null && !path.EndsWith(ProjectStore.Extension, StringComparison.OrdinalIgnoreCase))
             path = Path.Combine(Path.GetDirectoryName(path)!, ProjectStore.BaseName(path) + ProjectStore.Extension);
         return path;

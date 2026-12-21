@@ -84,7 +84,7 @@ public class FolderPenDrive(string root) : IPenDrive
         var root = Path.GetFullPath(Root);
         var path = Path.GetFullPath(Path.Combine(root, relativePath));
         if (!path.StartsWith(Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            throw new IOException($"„{relativePath}“ liegt nicht auf dem Stift.");
+            throw new IOException(Loc.F($"„{relativePath}“ liegt nicht auf dem Stift."));
         return path;
     }
 }

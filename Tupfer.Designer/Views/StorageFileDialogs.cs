@@ -46,7 +46,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             return null;
         var window = new Window
         {
-            Title = "Stift-Manager – Tupfer Designer",
+            Title = Loc.T("Stift-Manager – Tupfer Designer"),
             // Vier Kacheln des Katalogs nebeneinander
             Width = 1080,
             Height = 760,
@@ -109,7 +109,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ShowInTaskbar = false,
         };
-        var close = new Button { Content = "Schließen", IsDefault = true, IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var close = new Button { Content = Loc.T("Schließen"), IsDefault = true, IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         close.Click += (_, _) => dialog.Close();
         var panel = new DockPanel { Margin = new Thickness(16) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { close } };
@@ -136,8 +136,8 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         var printers = printer.Printers();
         if (printers.Count == 0)
             return null;
-        var info = $"Gedruckt wird in Originalgröße mit {dpi} dpi (sofern der Drucker das kann), ohne PDF-Programm."
-                   + (booklet ? " Als Broschüre: je zwei Seiten nebeneinander, für beidseitigen Druck an der kurzen Kante gewendet." : "");
+        var info = Loc.F($"Gedruckt wird in Originalgröße mit {dpi} dpi (sofern der Drucker das kann), ohne PDF-Programm.")
+                   + (booklet ? Loc.T(" Als Broschüre: je zwei Seiten nebeneinander, für beidseitigen Druck an der kurzen Kante gewendet.") : "");
         // Seitenauswahl nur für einzelne Seiten; Broschürenbögen gehören zusammen
         if (await ChoosePrinterAsync(owner, printers, printer.DefaultPrinter(), info, booklet ? 0 : pages.Count, booklet) is not { } chosen)
             return "";
@@ -166,7 +166,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         (string, List<int>?, DuplexMode, int, bool)? chosen = null;
         var dialog = new Window
         {
-            Title = "Drucken",
+            Title = Loc.T("Drucken"),
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -174,11 +174,11 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         };
         var list = new ComboBox { ItemsSource = printers, MinWidth = 320, HorizontalAlignment = HorizontalAlignment.Stretch };
         list.SelectedItem = preferred != null && printers.Contains(preferred) ? preferred : printers[0];
-        var print = new Button { Content = "Drucken", IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var cancel = new Button { Content = "Abbrechen", IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var print = new Button { Content = Loc.T("Drucken"), IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var cancel = new Button { Content = Loc.T("Abbrechen"), IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         var range = new TextBox
         {
-            PlaceholderText = $"Alle Seiten (1 bis {pageCount}), z. B. 1-3, 5",
+            PlaceholderText = Loc.F($"Alle Seiten (1 bis {pageCount}), z. B. 1-3, 5"),
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         var sides = new ComboBox
@@ -190,15 +190,15 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         };
         var color = new ComboBox
         {
-            ItemsSource = new[] { "Farbig", "Schwarzweiß (nur schwarze Tinte bzw. Toner)" },
+            ItemsSource = new[] { Loc.T("Farbig"), Loc.T("Schwarzweiß (nur schwarze Tinte bzw. Toner)") },
             SelectedIndex = _lastMonochrome ? 1 : 0,
             MinWidth = 320,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         var colorHint = new TextBlock
         {
-            Text = "Bilder werden in Graustufen gedruckt, ebenfalls mit Schwarz – dunkle Stellen unter den Codes können " +
-                   "die Erkennung stören, Bilder dort möglichst hell halten.",
+            Text = Loc.T("Bilder werden in Graustufen gedruckt, ebenfalls mit Schwarz – dunkle Stellen unter den Codes können " +
+                   "die Erkennung stören, Bilder dort möglichst hell halten."),
             TextWrapping = TextWrapping.Wrap,
             Opacity = 0.7,
             IsVisible = _lastMonochrome,
@@ -248,20 +248,20 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             MaxWidth = 480,
             Children =
             {
-                new TextBlock { Text = "Drucker" },
+                new TextBlock { Text = Loc.T("Drucker") },
                 list,
-                new TextBlock { Text = "Seiten des Blatts" },
+                new TextBlock { Text = Loc.T("Seiten des Blatts") },
                 sides,
-                new TextBlock { Text = "Farbe" },
+                new TextBlock { Text = Loc.T("Farbe") },
                 color,
                 colorHint,
-                new TextBlock { Text = "Exemplare" },
+                new TextBlock { Text = Loc.T("Exemplare") },
                 copies,
             },
         };
         if (pageCount > 1)
         {
-            panel.Children.Add(new TextBlock { Text = "Seiten" });
+            panel.Children.Add(new TextBlock { Text = Loc.T("Seiten") });
             panel.Children.Add(range);
             panel.Children.Add(rangeError);
         }
@@ -292,7 +292,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             ShowInTaskbar = false,
         };
         var yes = new Button { Content = "Ja", IsDefault = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
-        var no = new Button { Content = "Nein", IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var no = new Button { Content = Loc.T("Nein"), IsCancel = true, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
         yes.Click += (_, _) => { result = true; dialog.Close(); };
         no.Click += (_, _) => dialog.Close();
         dialog.Content = new StackPanel
@@ -346,7 +346,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             {
                 psi.Verb = "print";
                 Process.Start(psi)?.Dispose();
-                return "An den Standarddrucker gesendet.";
+                return Loc.T("An den Standarddrucker gesendet.");
             }
         }
         else
@@ -355,7 +355,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             var printers = Lpstat("-e")?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
             if (printers.Length > 0 && topLevel is Window owner)
             {
-                var info = "Gedruckt wird über CUPS ohne PDF-Programm, in Originalgröße („print-scaling=none“).";
+                var info = Loc.T("Gedruckt wird über CUPS ohne PDF-Programm, in Originalgröße („print-scaling=none“).");
                 if (await ChoosePrinterAsync(owner, printers, CupsDefaultPrinter(), info, booklet ? 0 : pageCount, booklet) is not { } choice)
                     return "";
                 var chosen = choice.Printer;
@@ -372,22 +372,22 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
                     if (Lpstat($"-p{chosen}") is { } state && state.Contains(" disabled", StringComparison.Ordinal))
                     {
                         var reason = string.Join(" ", state.Split('\n').Skip(1).Select(l => l.Trim()).Where(l => l.Length > 0));
-                        return $"Der Auftrag wartet: Der Drucker „{chosen}“ ist angehalten{(reason.Length > 0 ? $" ({reason})" : "")}. "
-                               + "Das ist eine Einstellung des Systems (CUPS) – in der Druckerwarteschlange nachsehen oder den Drucker neu einrichten.";
+                        return Loc.F($"Der Auftrag wartet: Der Drucker „{chosen}“ ist angehalten{(reason.Length > 0 ? $" ({reason})" : "")}. "
+                               + $"Das ist eine Einstellung des Systems (CUPS) – in der Druckerwarteschlange nachsehen oder den Drucker neu einrichten.");
                     }
                     // Hängt der Auftrag (z. B. cups-browsed findet keinen bereiten Drucker, weil ein Toner leer ist)?
                     if (CupsJobStatus.JobId(output) is { } jobId && await StuckJobAsync(chosen, jobId) is { } stuck)
                         return stuck;
-                    return $"An „{chosen}“ gesendet." + DirectPrinting.CopiesNote(choice.Copies) + (choice.Monochrome ? " Schwarzweiß." : "");
+                    return Loc.F($"An „{chosen}“ gesendet.") + DirectPrinting.CopiesNote(choice.Copies) + (choice.Monochrome ? Loc.T(" Schwarzweiß.") : "");
                 }
                 OpenInViewer(pdfPath);
-                return $"Drucken über CUPS ging nicht ({error.Trim()}), das PDF wurde im PDF-Programm geöffnet – bitte dort drucken.";
+                return Loc.F($"Drucken über CUPS ging nicht ({error.Trim()}), das PDF wurde im PDF-Programm geöffnet – bitte dort drucken.");
             }
         }
 
         // Sonst im PDF-Programm öffnen und dort drucken
         OpenInViewer(pdfPath);
-        return "Direktes Drucken ist hier nicht möglich, das PDF wurde im PDF-Programm geöffnet – bitte dort drucken.";
+        return Loc.T("Direktes Drucken ist hier nicht möglich, das PDF wurde im PDF-Programm geöffnet – bitte dort drucken.");
     }
 
     /// <summary>
@@ -458,10 +458,10 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             && CupsJobStatus.DeviceUri(options.Output) is { } uri
             && await RunAsync("ipptool", "-T", "5", "-tv", uri, "get-printer-attributes.test") is { Output: var attributes })
             problem = CupsJobStatus.PrinterProblem(attributes);
-        return $"Der Auftrag wartet: Der Drucker „{printer}“ ist nicht bereit"
+        return Loc.F($"Der Auftrag wartet: Der Drucker „{printer}“ ist nicht bereit")
                + (problem != "" ? $" ({problem})" : $" (CUPS: {status})")
-               + ". Am Drucker nachsehen – der Auftrag startet von selbst, sobald er bereit ist. "
-               + $"Abbrechen mit „cancel {jobId}“ oder in der Druckerwarteschlange.";
+               + Loc.T(". Am Drucker nachsehen – der Auftrag startet von selbst, sobald er bereit ist. ")
+               + Loc.F($"Abbrechen mit „cancel {jobId}“ oder in der Druckerwarteschlange.");
     }
 
     static async Task<(int ExitCode, string Output, string Error)> RunAsync(string program, params string[] args)
@@ -473,7 +473,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
             psi.Environment["LC_ALL"] = "C";
             using var process = Process.Start(psi);
             if (process == null)
-                return (-1, "", $"{program} ließ sich nicht starten");
+                return (-1, "", Loc.F($"{program} ließ sich nicht starten"));
             var error = process.StandardError.ReadToEndAsync();
             var output = await process.StandardOutput.ReadToEndAsync();
             await process.WaitForExitAsync();
@@ -481,7 +481,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         }
         catch (Win32Exception)
         {
-            return (-1, "", $"{program} ist nicht installiert");
+            return (-1, "", Loc.F($"{program} ist nicht installiert"));
         }
     }
 
@@ -490,7 +490,7 @@ public class StorageFileDialogs(TopLevel topLevel) : IFileDialogs
         var pens = PenContents.FindPens();
         var target = pens.Count == 1
             ? Path.Combine(pens[0], fileName)
-            : await SaveAsync("Auf den Stift speichern (Laufwerk „tiptoi“ wählen)", fileName, "GME-Datei", ".gme");
+            : await SaveAsync(Loc.T("Auf den Stift speichern (Laufwerk „tiptoi“ wählen)"), fileName, Loc.T("GME-Datei"), ".gme");
         if (target == null)
             return null;
 

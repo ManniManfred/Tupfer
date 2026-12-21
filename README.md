@@ -316,8 +316,10 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
 - **Sprache der Oberfläche:** Deutsch, Englisch, Französisch, Niederländisch, Spanisch und Portugiesisch –
   über das Symbol 文A in der Kopfzeile oder unter *Datei → Sprache*. „Wie System“ (Standard) nimmt die Sprache
   des Betriebssystems bzw. des Browsers, sonst Deutsch. Der Wechsel wirkt sofort und wird mit den übrigen
-  Einstellungen gespeichert. Übersetzt sind Menüs, Knöpfe, Beschriftungen und Tooltips; Meldungen im
-  Protokoll und Dialoge aus dem Code sind noch deutsch (siehe „Übersetzungen“).
+  Einstellungen gespeichert. Übersetzt sind Menüs, Knöpfe, Beschriftungen und Tooltips ebenso wie
+  Meldungen, Rückfragen und Protokoll (siehe „Übersetzungen“). Neue Projekte beginnen mit der Sprachausgabe in der
+  Sprache der Oberfläche, wenn es dafür eine Stimme gibt (für Portugiesisch nicht, dann Deutsch); die Texte eines neuen
+  Suchspiels richten sich nach der Sprache des Projekts.
 
 OID-Muster und GME-Dateien sind direkte Portierungen von tttool: Die Muster sind pixelgenau
 gleich, die GME-Dateien bei gleichen Audiodateien byteweise identisch mit `tttool assemble`.
@@ -537,8 +539,14 @@ nur in der Markup-Extension `Tr` (`Header="{l:Tr '_Speichern'}"`, Namensraum
   welche Texte in einer Sprache fehlen oder nicht mehr gebraucht werden; Zeilenumbrüche, `…` und Platzhalter
   wie `{0}` oder `%s` müssen in der Übersetzung erhalten bleiben. Der Unterstrich vor einem Buchstaben
   (Zugriffstaste, z. B. `_Datei`) gehört in jeder Sprache an einen passenden Buchstaben.
-- Texte aus dem C#-Code (Protokoll, Rückfragen, Statuszeilen) sind noch nicht übersetzt; dafür ist
-  `Loc.T("deutscher Text")` gedacht.
+- **Texte im C#-Code** (`Services/Loc.cs`):
+  - `Loc.T("deutscher Text")` für feste Texte,
+  - `Loc.F($"Gespeichert: {path}")` für Texte mit Werten – Schlüssel ist `Gespeichert: {0}`, Formate bleiben stehen
+    (`{0:0.0} s`); bei mit `+` geteilten Texten beginnt jeder Teil mit `$`,
+  - `Loc.N("…")` für Listen, die einmal angelegt und erst bei der Anzeige übersetzt werden,
+  - `Loc.In(sprache, "…")` für Texte, die der Stift in der Sprache des Projekts spricht.
+
+  `LocTests` findet diese Aufrufe (`LocKeys.cs`), aber keine Texte, die ohne `Loc` im Code stehen.
 
 ## Quellen
 

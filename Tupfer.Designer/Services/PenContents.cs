@@ -81,7 +81,7 @@ public static class PenContents
     public static PenProduct ParseHeader(ReadOnlySpan<byte> head, string relativePath, long size)
     {
         if (head.Length < 0x30 || BitConverter.ToUInt32(head[0x08..]) != 0x238B)
-            return new PenProduct(relativePath, null, "", null, size, "keine gültige GME-Datei");
+            return new PenProduct(relativePath, null, "", null, size, Loc.T("keine gültige GME-Datei"));
         uint product = BitConverter.ToUInt32(head[0x14..]);
         int length = Math.Min(head[0x20], head.Length - 0x21);
         var comment = Encoding.Latin1.GetString(head.Slice(0x21, length));
@@ -110,26 +110,26 @@ public static class PenContents
     public static string Describe(string root, IReadOnlyList<PenProduct> products, uint? projectProductId = null)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Stift: {root} – {products.Count} GME-Datei(en)");
+        sb.AppendLine(Loc.F($"Stift: {root} – {products.Count} GME-Datei(en)"));
         sb.AppendLine();
         var duplicates = Duplicates(products);
         if (duplicates.Count > 0)
         {
-            sb.AppendLine("Achtung, doppelte Produkt-IDs – der Stift nimmt dann womöglich die falsche Datei:");
+            sb.AppendLine(Loc.T("Achtung, doppelte Produkt-IDs – der Stift nimmt dann womöglich die falsche Datei:"));
             foreach (var g in duplicates)
                 sb.AppendLine($"  {g.Key}: {string.Join(", ", g.Select(p => p.RelativePath))}");
         }
         else
-            sb.AppendLine("Keine doppelten Produkt-IDs.");
+            sb.AppendLine(Loc.T("Keine doppelten Produkt-IDs."));
         var official = SharedIds(products).Where(g => g.All(p => p.IsOfficial)).Select(g => g.Key).ToList();
         if (official.Count > 0)
-            sb.AppendLine($"Mehrere Ravensburger-Dateien je Produkt (so vorgesehen): {string.Join(", ", official)}");
+            sb.AppendLine(Loc.F($"Mehrere Ravensburger-Dateien je Produkt (so vorgesehen): {string.Join(", ", official)}"));
         if (projectProductId is { } own && products.Any(p => p.ProductId == own))
-            sb.AppendLine($"Die Produkt-ID des geöffneten Projekts ({own}) ist auf dem Stift belegt.");
+            sb.AppendLine(Loc.F($"Die Produkt-ID des geöffneten Projekts ({own}) ist auf dem Stift belegt."));
         sb.AppendLine();
 
         int nameWidth = Math.Clamp(products.Select(p => p.RelativePath.Length).DefaultIfEmpty(0).Max(), 5, 60);
-        sb.AppendLine($"{"Produkt",7}  {"Datei".PadRight(nameWidth)}  {"Datum",10}  {"Größe",8}  Kommentar");
+        sb.AppendLine($"{Loc.T("Produkt"),7}  {Loc.T("Datei").PadRight(nameWidth)}  {Loc.T("Datum"),10}  {Loc.T("Größe"),8}  {Loc.T("Kommentar")}");
         var duplicateIds = duplicates.Select(g => g.Key).ToHashSet();
         foreach (var p in products)
         {

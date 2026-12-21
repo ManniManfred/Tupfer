@@ -30,7 +30,7 @@ public class WindowsPrinter : IDirectPrinter
         using var doc = new PrintDocument { PrintController = new StandardPrintController(), DocumentName = "Tupfer Designer" };
         doc.PrinterSettings.PrinterName = printer;
         if (!doc.PrinterSettings.IsValid)
-            throw new InvalidOperationException($"Der Drucker „{printer}“ wurde nicht gefunden.");
+            throw new InvalidOperationException(Loc.F($"Der Drucker „{printer}“ wurde nicht gefunden."));
         var resolution = ChooseResolution(doc.PrinterSettings, dpi);
         doc.OriginAtMargins = false;
         // Beidseitig: Horizontal = an der kurzen Kante gewendet, Vertical = an der langen
@@ -84,16 +84,17 @@ public class WindowsPrinter : IDirectPrinter
             e.HasMorePages = ++index < pages.Count;
         };
         doc.Print();
-        var message = Describe(printer, originalCount, used) + DirectPrinting.CopiesNote(copies) + (monochrome ? " Schwarzweiß." : "");
-        var edge = duplexMode == DuplexMode.ShortEdge ? "kurzen" : "langen";
+        var message = Describe(printer, originalCount, used) + DirectPrinting.CopiesNote(copies) + (monochrome ? Loc.T(" Schwarzweiß.") : "");
         if (duplex)
-            message += $" Beidseitig gedruckt (an der {edge} Kante gewendet)."
-                       + (booklet ? " Bögen in der Mitte falzen und ineinanderlegen." : "");
+            message += (duplexMode == DuplexMode.ShortEdge
+                           ? Loc.T(" Beidseitig gedruckt (an der kurzen Kante gewendet).")
+                           : Loc.T(" Beidseitig gedruckt (an der langen Kante gewendet)."))
+                       + (booklet ? Loc.T(" Bögen in der Mitte falzen und ineinanderlegen.") : "");
         else if (duplexMode != DuplexMode.Simplex)
             message += booklet
-                ? " Der Drucker meldet keinen beidseitigen Druck; jede Bogenseite liegt auf einem eigenen Blatt. " +
-                  "Für beidseitigen Druck von Hand „Broschüre als PDF …“ verwenden."
-                : " Der Drucker meldet keinen beidseitigen Druck; es wurde einseitig gedruckt.";
+                ? Loc.T(" Der Drucker meldet keinen beidseitigen Druck; jede Bogenseite liegt auf einem eigenen Blatt. " +
+                  "Für beidseitigen Druck von Hand „Broschüre als PDF …“ verwenden.")
+                : Loc.T(" Der Drucker meldet keinen beidseitigen Druck; es wurde einseitig gedruckt.");
         return message;
     }
 
@@ -107,14 +108,16 @@ public class WindowsPrinter : IDirectPrinter
         var codes = string.Join(", ", list.GroupBy(u => u.Dpi).OrderByDescending(g => g.Key).Select(g =>
         {
             var sizes = g.Select(u => u.PixelSize).Distinct().Order().ToList();
-            var text = sizes.Count == 1 ? $"{sizes[0]}" : string.Join(", ", sizes[..^1]) + " und " + sizes[^1];
-            return $"{g.Key} dpi (Punktgröße {text})";
+            var text = sizes.Count == 1 ? sizes[0].ToString() : string.Join(", ", sizes[..^1]) + Loc.T(" und ") + sizes[^1];
+            return Loc.F($"{g.Key} dpi (Punktgröße {text})");
         }));
-        var message = $"An „{printer}“ gesendet: {pages} Seite{(pages == 1 ? "" : "n")} in Originalgröße" +
-                      (codes != "" ? $", Codes mit {codes}." : ".");
+        var message = (pages == 1
+                          ? Loc.F($"An „{printer}“ gesendet: {pages} Seite in Originalgröße")
+                          : Loc.F($"An „{printer}“ gesendet: {pages} Seiten in Originalgröße")) +
+                      (codes != "" ? Loc.F($", Codes mit {codes}.") : ".");
         if (list.Where(u => u.Dpi < u.RequestedDpi).Select(u => u.RequestedDpi).Distinct().Order().ToList() is { Count: > 0 } lower)
-            message += $" Der Drucker kann höchstens {list.Max(u => u.Dpi)} dpi; Codes für {string.Join(" und ", lower)} dpi " +
-                       "wurden mit gleich großen Punkten in dieser Auflösung gedruckt.";
+            message += Loc.F($" Der Drucker kann höchstens {list.Max(u => u.Dpi)} dpi; Codes für {string.Join(Loc.T(" und "), lower)} dpi " +
+                       $"wurden mit gleich großen Punkten in dieser Auflösung gedruckt.");
         return message;
     }
 
@@ -205,7 +208,7 @@ public class WindowsPrinter : IDirectPrinter
         if (x1 <= x0 || y1 <= y0)
             return null;
 
-        var raw = OidCode.ToRawCode(a.Oid) ?? throw new ArgumentException($"Für OID {a.Oid} ist kein Raw-Code bekannt.");
+        var raw = OidCode.ToRawCode(a.Oid) ?? throw new ArgumentException(Loc.F($"Für OID {a.Oid} ist kein Raw-Code bekannt."));
         int tile = OidCode.TilePixelSize(dpi);
         var mask = OidCode.TileMask(raw, dpi, pixelSize);
         // Gerätepixel → Pixel des Musters (bei niedrigerer Musterauflösung mehrere Gerätepixel je Musterpixel)

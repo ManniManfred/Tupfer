@@ -65,7 +65,7 @@ public static partial class CupsJobStatus
         if (reasons.Count > 0)
             parts.Add(string.Join(", ", reasons));
         if (!string.IsNullOrWhiteSpace(alert))
-            parts.Add($"„{alert}“");
+            parts.Add(Loc.F($"„{alert}“"));
         return string.Join(" – ", parts);
     }
 
@@ -75,16 +75,16 @@ public static partial class CupsJobStatus
         var name = Regex.Replace(keyword, "-(error|warning|report)$", "");
         return name switch
         {
-            "toner-empty" or "marker-supply-empty" => "Toner leer",
-            "toner-low" or "marker-supply-low" => "Toner fast leer",
-            "media-empty" or "media-needed" => "Papier leer",
-            "media-jam" => "Papierstau",
-            "door-open" or "cover-open" => "Klappe offen",
-            "offline" => "Drucker offline",
-            "paused" => "Drucker angehalten",
-            "shutdown" => "Drucker ausgeschaltet",
-            "connecting-to-device" => "Verbindung zum Drucker wird aufgebaut",
-            "marker-waste-full" or "marker-waste-almost-full" => "Resttonerbehälter voll",
+            "toner-empty" or "marker-supply-empty" => Loc.T("Toner leer"),
+            "toner-low" or "marker-supply-low" => Loc.T("Toner fast leer"),
+            "media-empty" or "media-needed" => Loc.T("Papier leer"),
+            "media-jam" => Loc.T("Papierstau"),
+            "door-open" or "cover-open" => Loc.T("Klappe offen"),
+            "offline" => Loc.T("Drucker offline"),
+            "paused" => Loc.T("Drucker angehalten"),
+            "shutdown" => Loc.T("Drucker ausgeschaltet"),
+            "connecting-to-device" => Loc.T("Verbindung zum Drucker wird aufgebaut"),
+            "marker-waste-full" or "marker-waste-almost-full" => Loc.T("Resttonerbehälter voll"),
             _ => keyword,
         };
     }

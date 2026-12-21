@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
@@ -122,7 +123,7 @@ public class PdfWriter
         if (_patterns.TryGetValue((oid, dpi, pixelSize, pageHeightPt), out var id))
             return id;
 
-        var raw = OidCode.ToRawCode(oid) ?? throw new ArgumentException($"Für OID {oid} ist kein Raw-Code bekannt.");
+        var raw = OidCode.ToRawCode(oid) ?? throw new ArgumentException(Loc.F($"Für OID {oid} ist kein Raw-Code bekannt."));
         int tile = OidCode.TilePixelSize(dpi);
         var mask = OidCode.TileMask(raw, dpi, pixelSize);
         int stride = (tile + 7) / 8;

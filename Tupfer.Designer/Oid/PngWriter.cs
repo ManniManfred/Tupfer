@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.IO.Compression;
 using System.Text;
 
@@ -17,7 +18,7 @@ public static class PngWriter
     public static void WriteOidPng(string path, int oid, double widthMm, double heightMm, int dpi = 1200, int pixelSize = 2,
         IReadOnlyList<(double X, double Y)>? outline = null)
     {
-        var raw = OidCode.ToRawCode(oid) ?? throw new ArgumentException($"Für OID {oid} ist kein Raw-Code bekannt.");
+        var raw = OidCode.ToRawCode(oid) ?? throw new ArgumentException(Loc.F($"Für OID {oid} ist kein Raw-Code bekannt."));
         int tile = OidCode.TilePixelSize(dpi);
         var mask = OidCode.TileMask(raw, dpi, pixelSize);
         int w = (int)Math.Round(widthMm * dpi / 25.4);

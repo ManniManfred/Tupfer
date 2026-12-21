@@ -22,7 +22,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            Log($"Suche nach einer neuen Version fehlgeschlagen: {ex.Message}");
+            Log(Loc.F($"Suche nach einer neuen Version fehlgeschlagen: {ex.Message}"));
         }
     }
 
@@ -39,17 +39,17 @@ public partial class MainWindowViewModel
             if (await Updater.FindNewerAsync(Version) is not { } release)
             {
                 if (manual)
-                    Notice($"Der Tupfer Designer {Version} ist die neueste Version.");
+                    Notice(Loc.F($"Der Tupfer Designer {Version} ist die neueste Version."));
                 return;
             }
             var newVersion = release.Version.ToString(3);
             if (Dialogs == null || !await Dialogs.ConfirmAsync(
-                    $"Die neue Version {newVersion} des Tupfer Designers ist verfügbar (installiert: {Version}).\n\n" +
-                    "Jetzt herunterladen und installieren? Der Tupfer Designer wird dazu beendet und danach wieder gestartet; " +
-                    "ungespeicherte Änderungen bleiben erhalten."))
+                    Loc.F($"Die neue Version {newVersion} des Tupfer Designers ist verfügbar (installiert: {Version}).\n\n" +
+                    $"Jetzt herunterladen und installieren? Der Tupfer Designer wird dazu beendet und danach wieder gestartet; " +
+                    $"ungespeicherte Änderungen bleiben erhalten.")))
                 return;
 
-            Notice($"Lade Version {newVersion} herunter …");
+            Notice(Loc.F($"Lade Version {newVersion} herunter …"));
             var setup = await Updater.DownloadAsync(release);
 
             // Letzten Stand sichern, beim Neustart wird er wiederhergestellt

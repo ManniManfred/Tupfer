@@ -1,3 +1,5 @@
+using Tupfer.Designer.Services;
+
 namespace Tupfer.Designer.Gme;
 
 /// <summary>Register vor der Auflösung: entweder Nummer ($3) oder Name ($zug).</summary>
@@ -94,10 +96,10 @@ public class ScriptParser
         p.SkipWs();
         while (!p.AtEnd)
         {
-            var r = p.Reg() ?? throw p.Error("Register erwartet");
+            var r = p.Reg() ?? throw p.Error(Loc.T("Register erwartet"));
             if (p.Op() != ":=")
-                throw p.Error("„:=“ erwartet");
-            result.Add((r, p.Number() ?? throw p.Error("Zahl erwartet")));
+                throw p.Error(Loc.T("„:=“ erwartet"));
+            result.Add((r, p.Number() ?? throw p.Error(Loc.T("Zahl erwartet"))));
         }
         return result;
     }
@@ -117,7 +119,7 @@ public class ScriptParser
                 break;
         }
         if (!p.AtEnd)
-            throw p.Error("Komma oder Zeilenende erwartet");
+            throw p.Error(Loc.T("Komma oder Zeilenende erwartet"));
         return list;
     }
 
@@ -126,7 +128,7 @@ public class ScriptParser
     char Peek => AtEnd ? '\0' : _s[_pos];
 
     ScriptParseException Error(string what) =>
-        new($"{what} an Position {_pos + 1}: „{(AtEnd ? "Zeilenende" : _s[_pos..])}“");
+        new(Loc.F($"{what} an Position {_pos + 1}: „{(AtEnd ? Loc.T("Zeilenende") : _s[_pos..])}“"));
 
     void SkipWs()
     {
@@ -146,7 +148,7 @@ public class ScriptParser
     void Expect(char c)
     {
         if (!Accept(c))
-            throw Error($"„{c}“ erwartet");
+            throw Error(Loc.F($"„{c}“ erwartet"));
     }
 
     bool AcceptWord(string w)
@@ -185,7 +187,7 @@ public class ScriptParser
         while (!AtEnd && DigitValue(Peek) is { } d && d < radix)
             _pos++;
         if (_pos == digitsStart)
-            throw Error("Ziffern erwartet");
+            throw Error(Loc.T("Ziffern erwartet"));
         // tttool wandelt mit fromIntegral, d. h. modulo 2^16 (auch bei sehr langen Zahlen)
         var value = (ushort)Modulo(_s[digitsStart.._pos], radix, 1 << 16);
         SkipWs();
@@ -215,7 +217,7 @@ public class ScriptParser
         while (!AtEnd && (char.IsLetterOrDigit(Peek) || Peek == '_'))
             _pos++;
         if (_pos == start)
-            throw Error("Registername erwartet");
+            throw Error(Loc.T("Registername erwartet"));
         var name = _s[start.._pos];
         SkipWs();
         return new Register(null, name);
@@ -230,7 +232,7 @@ public class ScriptParser
         return null;
     }
 
-    Value ValueOrFail() => TryValue() ?? throw Error("Wert erwartet");
+    Value ValueOrFail() => TryValue() ?? throw Error(Loc.T("Wert erwartet"));
 
     Condition? TryCondition()
     {
@@ -265,7 +267,7 @@ public class ScriptParser
         while (!AtEnd && (char.IsLetterOrDigit(Peek) || Peek is '_' or '.'))
             _pos++;
         if (_pos == start)
-            throw Error("Audio-Name erwartet");
+            throw Error(Loc.T("Audio-Name erwartet"));
         var name = _s[start.._pos];
         SkipWs();
         return name;
@@ -286,13 +288,13 @@ public class ScriptParser
             {
                 var op = Op();
                 if (op == null || !ArithOps.TryGetValue(op, out var code))
-                    throw Error("Rechenoperator (:=, +=, -=, …) erwartet");
+                    throw Error(Loc.T("Rechenoperator (:=, +=, -=, …) erwartet"));
                 cmds.Add(new Command(reg, code, ValueOrFail()));
             }
             else if (AcceptWord("Neg"))
             {
                 Expect('(');
-                var r = Reg() ?? throw Error("Register erwartet");
+                var r = Reg() ?? throw Error(Loc.T("Register erwartet"));
                 Expect(')');
                 Add(r, 0xF8, 0xFF, none);
             }
@@ -301,7 +303,7 @@ public class ScriptParser
                 _pos++;
                 SkipWs();
                 Expect('(');
-                var r = Reg() ?? throw Error("Register erwartet");
+                var r = Reg() ?? throw Error(Loc.T("Register erwartet"));
                 Expect(',');
                 var v = ValueOrFail();
                 Expect(')');
@@ -316,7 +318,7 @@ public class ScriptParser
                     SkipWs();
                 }
                 if (bytes.Count == 0)
-                    throw Error("Hex-Bytes erwartet");
+                    throw Error(Loc.T("Hex-Bytes erwartet"));
                 Expect(')');
                 cmds.Add(new Command(r, bytes.ToArray(), v));
             }
@@ -346,11 +348,11 @@ public class ScriptParser
                     case (false, false, false) when n == 1: Add(null, 0xE8, 0xFF, Value.Const((ushort)i)); break;
                     case (false, false, false): Add(null, 0x00, 0xFC, Value.Const((ushort)(last | first << 8))); break;
                     case (false, false, true) when n == 1: Add(null, 0xA1, 0xFF, Value.Const((ushort)i)); break;
-                    case (false, false, true): throw Error("P? spielt genau eine Audiodatei");
+                    case (false, false, true): throw Error(Loc.T("P? spielt genau eine Audiodatei"));
                     case (true, false, false): Add(null, 0x00, 0xFB, Value.Const((ushort)(last | first << 8))); break;
                     case (false, true, false): Add(null, 0xE0, 0xFF, variantArg); break;
                     case (true, true, false): Add(null, 0xE1, 0xFF, variantArg); break;
-                    default: throw Error("P? kann nicht mit A oder * kombiniert werden");
+                    default: throw Error(Loc.T("P? kann nicht mit A oder * kombiniert werden"));
                 }
                 media.AddRange(names);
             }
@@ -373,7 +375,7 @@ public class ScriptParser
                     while (!AtEnd && (char.IsLetterOrDigit(Peek) || Peek == '_'))
                         _pos++;
                     if (_pos == start)
-                        throw Error("Skriptname erwartet");
+                        throw Error(Loc.T("Skriptname erwartet"));
                     var name = _s[start.._pos];
                     SkipWs();
                     Add(null, 0xFF, 0xF8, none, name);
@@ -383,7 +385,7 @@ public class ScriptParser
             else if (Accept('T'))
             {
                 Expect('(');
-                var r = Reg() ?? throw Error("Register erwartet");
+                var r = Reg() ?? throw Error(Loc.T("Register erwartet"));
                 Expect(',');
                 var v = ValueOrFail();
                 Expect(')');
@@ -392,23 +394,23 @@ public class ScriptParser
             else if (AcceptWord("AT"))
             {
                 Expect('(');
-                var n = Number() ?? throw Error("Zahl erwartet");
+                var n = Number() ?? throw Error(Loc.T("Zahl erwartet"));
                 Expect(')');
                 Add(null, 0x00, 0xFE, Value.Const(n));
             }
             else if (Accept('G'))
             {
                 Expect('(');
-                var n = Number() ?? throw Error("Zahl erwartet");
+                var n = Number() ?? throw Error(Loc.T("Zahl erwartet"));
                 Expect(')');
                 Add(null, 0x00, 0xFD, Value.Const(n));
             }
             else if (AcceptWord("SP"))
             {
                 Expect('(');
-                var p = Number() ?? throw Error("Zahl erwartet");
+                var p = Number() ?? throw Error(Loc.T("Zahl erwartet"));
                 if (p > 8)
-                    throw Error("Soundprofil außerhalb des Bereichs (0..8)");
+                    throw Error(Loc.T("Soundprofil außerhalb des Bereichs (0..8)"));
                 var v = none;
                 if (Accept(','))
                     v = ValueOrFail();
@@ -417,7 +419,7 @@ public class ScriptParser
             }
             else
             {
-                throw Error("Unbekannter Befehl");
+                throw Error(Loc.T("Unbekannter Befehl"));
             }
         }
         return (cmds, media);

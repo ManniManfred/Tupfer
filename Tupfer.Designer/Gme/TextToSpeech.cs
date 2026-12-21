@@ -77,10 +77,10 @@ public class TextToSpeech
             if (File.Exists(path))
                 continue;
             if (NaturalLoaded.Add(voice))
-                _notice($"Lade die Stimme „{Voices.All.FirstOrDefault(v => v.Id == voice)?.Name ?? voice}“ – beim ersten Mal 20–110 MB, das kann etwas dauern …");
+                _notice(Loc.F($"Lade die Stimme „{Voices.All.FirstOrDefault(v => v.Id == voice)?.Name ?? voice}“ – beim ersten Mal 20–110 MB, das kann etwas dauern …"));
             try
             {
-                _log($"Spreche „{text}“");
+                _log(Loc.F($"Spreche „{text}“"));
                 WriteCache(path, await natural(voice, text));
             }
             catch (Exception ex)
@@ -88,8 +88,8 @@ public class TextToSpeech
                 NaturalLoaded.Remove(voice);
                 NaturalFailed.Add(voice);
                 _notice(SimpleVoiceAvailable
-                    ? $"Natürliche Stimme nicht verfügbar ({ex.Message}) – es spricht die einfache Stimme."
-                    : $"Natürliche Stimme nicht verfügbar ({ex.Message}).");
+                    ? Loc.F($"Natürliche Stimme nicht verfügbar ({ex.Message}) – es spricht die einfache Stimme.")
+                    : Loc.F($"Natürliche Stimme nicht verfügbar ({ex.Message})."));
             }
         }
     }
@@ -111,8 +111,8 @@ public class TextToSpeech
         var language = Voices.Parse(speechKey).Language;
         if (!SimpleVoiceAvailable)
             throw new InvalidOperationException(
-                $"Keine Sprachausgabe für „{text}“: Die natürliche Stimme ließ sich nicht laden (Internetverbindung nötig). " +
-                "Alternativ den Text selbst aufnehmen oder eine Audiodatei verwenden.");
+                Loc.F($"Keine Sprachausgabe für „{text}“: Die natürliche Stimme ließ sich nicht laden (Internetverbindung nötig). " +
+                $"Alternativ den Text selbst aufnehmen oder eine Audiodatei verwenden."));
         Directory.CreateDirectory(_cacheDir);
         var key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(language + "\n" + text)))[..16].ToLowerInvariant();
         var ogg = Path.Combine(_cacheDir, $"tts-{key}-{language}.ogg");
@@ -121,7 +121,7 @@ public class TextToSpeech
         {
             if (File.Exists(wav))
                 return File.ReadAllBytes(wav);
-            _log($"Spreche „{text}“");
+            _log(Loc.F($"Spreche „{text}“"));
             var data = synthesize(language, text);
             WriteCache(wav, data);
             return data;
@@ -132,7 +132,7 @@ public class TextToSpeech
         if (File.Exists(wav) && !CanRun("oggenc") && ToOgg(File.ReadAllBytes(wav), ogg) is { } cached)
             return cached;
 
-        _log($"Spreche „{text}“");
+        _log(Loc.F($"Spreche „{text}“"));
         // Eigene Namen je Aufruf: Derselbe Text kann gleichzeitig gesprochen werden (zweimal schnell Anhören)
         var tmp = Path.Combine(_cacheDir, $"tmp-{key}-{Guid.NewGuid():N}.wav");
         var tmpOgg = Path.ChangeExtension(tmp, ".ogg");
@@ -140,8 +140,8 @@ public class TextToSpeech
         {
             if (!Synthesize(language, text, tmp) || !File.Exists(tmp) || new FileInfo(tmp).Length <= 44)
                 throw new InvalidOperationException(
-                    "Keine Sprachausgabe gefunden. Bitte pico2wave (libttspico-utils) oder espeak installieren " +
-                    "oder Audiodateien im Medienverzeichnis ablegen.");
+                    Loc.T("Keine Sprachausgabe gefunden. Bitte pico2wave (libttspico-utils) oder espeak installieren " +
+                    "oder Audiodateien im Medienverzeichnis ablegen."));
 
             if (Run("oggenc", "-Q", "-o", tmpOgg, tmp))
             {

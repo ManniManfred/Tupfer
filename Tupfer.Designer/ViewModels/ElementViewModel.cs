@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -8,9 +9,24 @@ using Tupfer.Designer.Model;
 
 namespace Tupfer.Designer.ViewModels;
 
-public record AlignOption(TextAlign Value, string Name);
+public record AlignOption(TextAlign Value, string Key)
+{
+    public string Name => Loc.T(Key);
 
-public record PageFilterOption(PageFilter Value, string Name, string Short);
+    /// <summary>Zum Binden: folgt einem Sprachwechsel.</summary>
+    public LocText Text => Loc.Text(Key);
+}
+
+public record PageFilterOption(PageFilter Value, string Key, string ShortKey)
+{
+    public string Name => Loc.T(Key);
+
+    /// <summary>Zum Binden: folgt einem Sprachwechsel.</summary>
+    public LocText Text => Loc.Text(Key);
+
+    /// <summary>Kurzform für die Elementliste.</summary>
+    public string Short => ShortKey.Length > 0 ? Loc.T(ShortKey) : "";
+}
 
 public record ColorPreset(string Value, IBrush Brush);
 
@@ -19,13 +35,13 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
 {
     public static IReadOnlyList<PageFilterOption> PageFilterOptions { get; } =
     [
-        new(PageFilter.All, "Auf allen Seiten", ""),
-        new(PageFilter.Odd, "Nur auf ungeraden Seiten (1, 3, 5 …)", "ungerade"),
-        new(PageFilter.Even, "Nur auf geraden Seiten (2, 4, 6 …)", "gerade"),
-        new(PageFilter.First, "Nur auf der ersten Seite", "erste Seite"),
-        new(PageFilter.NotFirst, "Nicht auf der ersten Seite", "ab Seite 2"),
-        new(PageFilter.Last, "Nur auf der letzten Seite", "letzte Seite"),
-        new(PageFilter.Expression, "Eigene Bedingung …", "Bedingung"),
+        new(PageFilter.All, Loc.N("Auf allen Seiten"), ""),
+        new(PageFilter.Odd, Loc.N("Nur auf ungeraden Seiten (1, 3, 5 …)"), Loc.N("ungerade")),
+        new(PageFilter.Even, Loc.N("Nur auf geraden Seiten (2, 4, 6 …)"), Loc.N("gerade")),
+        new(PageFilter.First, Loc.N("Nur auf der ersten Seite"), Loc.N("erste Seite")),
+        new(PageFilter.NotFirst, Loc.N("Nicht auf der ersten Seite"), Loc.N("ab Seite 2")),
+        new(PageFilter.Last, Loc.N("Nur auf der letzten Seite"), Loc.N("letzte Seite")),
+        new(PageFilter.Expression, Loc.N("Eigene Bedingung …"), Loc.N("Bedingung")),
     ];
 
     /// <summary>Auf welchen Seiten das Element erscheint (nur auf Masterfolien wirksam).</summary>
@@ -43,7 +59,7 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
     /// <summary>Fehler in der Bedingung (dann erscheint das Element auf allen Seiten); leer, wenn sie stimmt.</summary>
     public string PageExpressionError => !HasPageExpression || Services.PageExpression.Parse(PageExpression, out var error) != null
         ? ""
-        : error + " Bis das stimmt, erscheint das Element auf allen Seiten.";
+        : error + Loc.T(" Bis das stimmt, erscheint das Element auf allen Seiten.");
 
     public PageFilterOption PageFilterOption
     {
@@ -71,9 +87,9 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
 
     public static IReadOnlyList<AlignOption> AlignOptions { get; } = new[]
     {
-        new AlignOption(TextAlign.Left, "Links"),
-        new AlignOption(TextAlign.Center, "Mitte"),
-        new AlignOption(TextAlign.Right, "Rechts"),
+        new AlignOption(TextAlign.Left, Loc.N("Links")),
+        new AlignOption(TextAlign.Center, Loc.N("Mitte")),
+        new AlignOption(TextAlign.Right, Loc.N("Rechts")),
     };
 
     /// <summary>Farben zur schnellen Auswahl für Texte und Farbflächen.</summary>
@@ -344,15 +360,22 @@ public partial class ElementViewModel : ObservableObject, IPolygonShape
 
     public IBrush ColorBrush => Avalonia.Media.Color.TryParse(Color, out var c) ? new SolidColorBrush(c) : Brushes.Black;
 
+    /// <summary>Nach einem Sprachwechsel: zusammengesetzte Texte neu lesen.</summary>
+    public void RefreshTexts()
+    {
+        OnPropertyChanged(nameof(Caption));
+        OnPropertyChanged(nameof(PageExpressionError));
+    }
+
     public string Caption => Kind switch
     {
-        ElementKind.Image => $"Bild: {Path.GetFileName(ImagePath)}",
-        ElementKind.Shape => $"Farbfläche: {ShapeOption.Name}",
-        _ => $"Text: {Text.Split('\n')[0].Trim()}",
+        ElementKind.Image => Loc.F($"Bild: {Path.GetFileName(ImagePath)}"),
+        ElementKind.Shape => Loc.F($"Farbfläche: {ShapeOption.Name}"),
+        _ => Loc.F($"Text: {Text.Split('\n')[0].Trim()}"),
     } + PageFilter switch
     {
         PageFilter.All => "",
-        PageFilter.Expression => string.IsNullOrWhiteSpace(PageExpression) ? " (Bedingung)" : $" ({PageExpression.Trim()})",
+        PageFilter.Expression => string.IsNullOrWhiteSpace(PageExpression) ? Loc.T(" (Bedingung)") : $" ({PageExpression.Trim()})",
         _ => $" ({PageFilterOption.Short})",
     };
 

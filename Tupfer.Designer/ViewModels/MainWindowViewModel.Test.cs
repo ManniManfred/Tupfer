@@ -55,7 +55,7 @@ public partial class MainWindowViewModel
     void TestStop()
     {
         StopTestAudio();
-        AddTrace(["Stopp"]);
+        AddTrace([Loc.T("Stopp")]);
     }
 
     /// <summary>Eine Fläche wurde im Testmodus angetippt.</summary>
@@ -71,7 +71,7 @@ public partial class MainWindowViewModel
 
     Task NoScript(AreaViewModel area)
     {
-        AddTrace([$"Fläche „{area.Caption}“ ist keinem Skript zugeordnet"]);
+        AddTrace([Loc.F($"Fläche „{area.Caption}“ ist keinem Skript zugeordnet")]);
         return Task.CompletedTask;
     }
 
@@ -91,13 +91,13 @@ public partial class MainWindowViewModel
         catch (ScriptParseException ex)
         {
             AddTrace([ex.Message]);
-            Notice("Test: " + ex.Message);
+            Notice(Loc.T("Test: ") + ex.Message);
             return;
         }
         var result = action();
         AddTrace(result.Trace);
         TestRegisters = _pen.Registers.Count == 0
-            ? "(keine)"
+            ? Loc.T("(keine)")
             : string.Join(Environment.NewLine, _pen.Registers.Select(r => $"{r.Key} = {r.Value}"));
         if (result.Media.Count > 0)
             await PlayTestAsync(result.Media);

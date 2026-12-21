@@ -116,7 +116,7 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
     public static async Task<string> OpenProjectAsync(string remote)
     {
         if (!IsProject(remote))
-            throw new InvalidOperationException($"„{RemoteName(remote)}“ ist kein Tupfer-Projekt (*{ProjectStore.Extension}).");
+            throw new InvalidOperationException(Loc.F($"„{RemoteName(remote)}“ ist kein Tupfer-Projekt (*{ProjectStore.Extension})."));
         var previous = Environment.CurrentDirectory;
         var workDir = BrowserFileDialogs.NewWorkDir();
         var local = Path.Combine(workDir, RemoteName(remote));
@@ -134,7 +134,7 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         {
             // Das bisherige Projekt bleibt offen, neue Bilder sollen weiter dort landen
             Discard(workDir, previous);
-            throw new FileNotFoundException($"„{remote}“ gibt es in Nextcloud nicht (mehr).");
+            throw new FileNotFoundException(Loc.F($"„{remote}“ gibt es in Nextcloud nicht (mehr)."));
         }
         SetTarget(workDir, remote);
         return local;
@@ -172,7 +172,7 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
             return await OpenProjectAsync(remote);
         }
         SetTarget(workDir, remote);
-        NextcloudInterop.Notify($"In Nextcloud angelegt: {remote}");
+        NextcloudInterop.Notify(Loc.F($"In Nextcloud angelegt: {remote}"));
         return local;
     }
 
@@ -188,14 +188,14 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         if (remote.Length == 0)
             return null;
         if (!endings.Any(e => remote.EndsWith(e, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException($"„{RemoteName(remote)}“ ist keine passende Datei ({string.Join(", ", endings)}).");
+            throw new InvalidOperationException(Loc.F($"„{RemoteName(remote)}“ ist keine passende Datei ({string.Join(", ", endings)})."));
         if (project)
             return await OpenProjectAsync(remote);
 
         // Bild, SVG oder Audiodatei: als Kopie ins Projekt, beim Speichern wird sie Teil der *.tupfer
         var local = WorkFiles.UniquePath(Environment.CurrentDirectory, RemoteName(remote));
         if (!await DownloadAsync(remote, local))
-            throw new FileNotFoundException($"„{remote}“ gibt es in Nextcloud nicht (mehr).");
+            throw new FileNotFoundException(Loc.F($"„{remote}“ gibt es in Nextcloud nicht (mehr)."));
         return local;
     }
 
@@ -228,15 +228,15 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
     /// </summary>
     static async Task<string?> PickTargetAsync(string title, string name)
     {
-        var folder = await NextcloudInterop.PickAsync(title + ": Ordner wählen", "", true, StartFolder());
+        var folder = await NextcloudInterop.PickAsync(title + Loc.T(": Ordner wählen"), "", true, StartFolder());
         if (folder.Length == 0)
             return null;
-        name = NextcloudInterop.AskName($"Name des Projekts in {folder}:", name);
+        name = NextcloudInterop.AskName(Loc.F($"Name des Projekts in {folder}:"), name);
         if (name.Length == 0)
             return null;
         name = string.Concat(ProjectStore.BaseName(name).Select(c => c is '/' or '\\' ? '_' : c)) + ProjectStore.Extension;
         var remote = Normalize(folder + "/" + name)!;
-        if (await NextcloudInterop.ExistsAsync(remote) && !NextcloudInterop.Confirm($"„{remote}“ gibt es schon. Überschreiben?"))
+        if (await NextcloudInterop.ExistsAsync(remote) && !NextcloudInterop.Confirm(Loc.F($"„{remote}“ gibt es schon. Überschreiben?")))
             return null;
         return remote;
     }
@@ -261,7 +261,7 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
             // Vorhandene Dateien nicht ungefragt überschreiben (einmal je Datei und Sitzung fragen)
             if (!_exportsAllowed.Contains(remote))
             {
-                if (await NextcloudInterop.ExistsAsync(remote) && !NextcloudInterop.Confirm($"„{remote}“ gibt es schon. Überschreiben?"))
+                if (await NextcloudInterop.ExistsAsync(remote) && !NextcloudInterop.Confirm(Loc.F($"„{remote}“ gibt es schon. Überschreiben?")))
                 {
                     File.Delete(path);
                     continue;
@@ -274,8 +274,8 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         }
         if (saved.Count > 0)
             NextcloudInterop.Notify(saved.Count == 1
-                ? $"In Nextcloud gespeichert: {saved[0]}"
-                : $"In Nextcloud gespeichert: {saved[0]} und {saved.Count - 1} weitere Dateien");
+                ? Loc.F($"In Nextcloud gespeichert: {saved[0]}")
+                : Loc.F($"In Nextcloud gespeichert: {saved[0]} und {saved.Count - 1} weitere Dateien"));
     }
 
     /// <summary>Schreibt das Projekt in seine Datei in Nextcloud (bzw. das Ziel von „Speichern unter“).</summary>
@@ -295,8 +295,8 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         else
         {
             // Neues Projekt oder Beispiel: noch keine Datei in Nextcloud
-            remote = await PickTargetAsync("Projekt in Nextcloud speichern", ProjectStore.BaseName(path))
-                     ?? throw new OperationCanceledException("nicht in Nextcloud gespeichert (abgebrochen).");
+            remote = await PickTargetAsync(Loc.T("Projekt in Nextcloud speichern"), ProjectStore.BaseName(path))
+                     ?? throw new OperationCanceledException(Loc.T("nicht in Nextcloud gespeichert (abgebrochen)."));
             mode = "immer";
         }
 
@@ -304,10 +304,10 @@ class NextcloudFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         if (result is "geaendert" or "unbekannt")
         {
             var reason = result == "geaendert"
-                ? $"„{remote}“ wurde inzwischen in Nextcloud geändert (z. B. auf einem anderen Gerät)."
-                : $"Ob „{remote}“ inzwischen in Nextcloud geändert wurde, lässt sich nicht prüfen (der zuletzt geladene Stand ist nicht mehr bekannt).";
-            if (!NextcloudInterop.Confirm(reason + "\n\nTrotzdem mit diesem Stand überschreiben?"))
-                throw new OperationCanceledException($"nicht gespeichert – „{remote}“ wurde nicht überschrieben. Mit „Speichern unter“ lässt sich das Projekt unter anderem Namen sichern.");
+                ? Loc.F($"„{remote}“ wurde inzwischen in Nextcloud geändert (z. B. auf einem anderen Gerät).")
+                : Loc.F($"Ob „{remote}“ inzwischen in Nextcloud geändert wurde, lässt sich nicht prüfen (der zuletzt geladene Stand ist nicht mehr bekannt).");
+            if (!NextcloudInterop.Confirm(reason + Loc.T("\n\nTrotzdem mit diesem Stand überschreiben?")))
+                throw new OperationCanceledException(Loc.F($"nicht gespeichert – „{remote}“ wurde nicht überschrieben. Mit „Speichern unter“ lässt sich das Projekt unter anderem Namen sichern."));
             await UploadAsync(path, remote, "immer");
         }
         SetTarget(workDir, remote);

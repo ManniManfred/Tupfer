@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using Avalonia;
 
 namespace Tupfer.Designer.ViewModels;
@@ -26,7 +27,10 @@ public partial class PageViewModel
     /// <summary>Verteilen braucht mindestens drei Objekte.</summary>
     public bool CanDistribute => _selection.Count >= 3;
 
-    public string SelectionCaption => $"{_selection.Count} Objekte ausgewählt";
+    /// <summary>Nach einem Sprachwechsel.</summary>
+    public void RefreshTexts() => OnPropertyChanged(nameof(SelectionCaption));
+
+    public string SelectionCaption => Loc.F($"{_selection.Count} Objekte ausgewählt");
 
     /// <summary>Gleicht die Mehrfachauswahl an eine neu gesetzte Einzelauswahl an.</summary>
     void OnSingleSelectionChanged(object? item)

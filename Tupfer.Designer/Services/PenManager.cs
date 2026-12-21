@@ -75,8 +75,8 @@ public static class PenManager
         // Etwas Reserve für das Dateisystem
         const long reserve = 1 << 20;
         if (needed + reserve > free)
-            throw new PenException($"Zu wenig Speicher auf dem Stift: {FormatSize(needed)} nötig, {FormatSize(Math.Max(0, free))} frei. " +
-                                   "Bitte erst andere Dateien löschen.");
+            throw new PenException(Loc.F($"Zu wenig Speicher auf dem Stift: {FormatSize(needed)} nötig, {FormatSize(Math.Max(0, free))} frei. " +
+                                   $"Bitte erst andere Dateien löschen."));
     }
 
     /// <summary>
@@ -102,8 +102,8 @@ public static class PenManager
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 throw new PenException(IsDiskFull(e)
-                    ? "Zu wenig Speicher auf dem Stift. Bitte erst andere Dateien löschen."
-                    : $"Schreiben auf den Stift fehlgeschlagen ({e.Message}). Ist er noch verbunden?", e);
+                    ? Loc.T("Zu wenig Speicher auf dem Stift. Bitte erst andere Dateien löschen.")
+                    : Loc.F($"Schreiben auf den Stift fehlgeschlagen ({e.Message}). Ist er noch verbunden?"), e);
             }
         }
         finally

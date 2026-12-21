@@ -15,7 +15,7 @@ public static class PersonSegmenter
     static InferenceSession Load(string name)
     {
         using var stream = typeof(PersonSegmenter).Assembly.GetManifestResourceStream(name)
-            ?? throw new FileNotFoundException($"{name} fehlt im Programm.");
+            ?? throw new FileNotFoundException(Loc.F($"{name} fehlt im Programm."));
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
         return new InferenceSession(buffer.ToArray());

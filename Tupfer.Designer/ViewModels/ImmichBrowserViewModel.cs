@@ -83,7 +83,7 @@ public partial class ImmichBrowserViewModel : ObservableObject
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Status = $"Die Einstellungen ließen sich nicht speichern: {e.Message}";
+            Status = Loc.F($"Die Einstellungen ließen sich nicht speichern: {e.Message}");
         }
     }
 
@@ -102,7 +102,7 @@ public partial class ImmichBrowserViewModel : ObservableObject
             var name = await client.CheckAsync();
             SaveSettings();
             ShowSettings = false;
-            Status = name.Length > 0 ? $"Verbunden als {name}." : "Verbunden.";
+            Status = name.Length > 0 ? Loc.F($"Verbunden als {name}.") : Loc.T("Verbunden.");
         });
         if (!ShowSettings)
             await LoadCollections();
@@ -149,10 +149,10 @@ public partial class ImmichBrowserViewModel : ObservableObject
         var text = SearchText.Trim();
         if (text.Length == 0)
         {
-            Status = "Bitte zuerst einen Suchbegriff eingeben, z. B. „Strand“ oder „Geburtstag“.";
+            Status = Loc.T("Bitte zuerst einen Suchbegriff eingeben, z. B. „Strand“ oder „Geburtstag“.");
             return;
         }
-        await Open(new ImmichItem($"Suche: „{text}“", null) { Query = text });
+        await Open(new ImmichItem(Loc.F($"Suche: „{text}“"), null) { Query = text });
     }
     public ObservableCollection<ImmichItem> Photos { get; } = [];
 
@@ -202,15 +202,15 @@ public partial class ImmichBrowserViewModel : ObservableObject
                 var albums = await client.GetAlbumsAsync();
                 items = albums.Select(a => new ImmichItem(a.AlbumName, a.AlbumThumbnailAssetId)
                 {
-                    AlbumId = a.Id, Subtitle = a.AssetCount == 1 ? "1 Foto" : $"{a.AssetCount} Fotos",
+                    AlbumId = a.Id, Subtitle = a.AssetCount == 1 ? Loc.T("1 Foto") : Loc.F($"{a.AssetCount} Fotos"),
                 }).ToList();
-                Status = albums.Count == 0 ? "In Immich gibt es keine Alben." : "";
+                Status = albums.Count == 0 ? Loc.T("In Immich gibt es keine Alben.") : "";
             }
             else
             {
                 var people = await client.GetPeopleAsync();
                 items = people.Select(p => new ImmichItem(p.Name, p.Id, isPerson: true) { PersonId = p.Id }).ToList();
-                Status = people.Count == 0 ? "In Immich gibt es keine Personen mit Namen." : "";
+                Status = people.Count == 0 ? Loc.T("In Immich gibt es keine Personen mit Namen.") : "";
             }
             if (generation != _generation)
                 return;
@@ -270,9 +270,9 @@ public partial class ImmichBrowserViewModel : ObservableObject
             }
             _nextPage = result.NextPage;
             HasMore = result.NextPage != null;
-            Status = Photos.Count > 0 ? "Fotos zum Einfügen antippen."
-                : current.Query != null ? "Keine passenden Fotos gefunden. Immich versteht Englisch meist besser („beach“ statt „Strand“)."
-                : "Hier gibt es keine Fotos.";
+            Status = Photos.Count > 0 ? Loc.T("Fotos zum Einfügen antippen.")
+                : current.Query != null ? Loc.T("Keine passenden Fotos gefunden. Immich versteht Englisch meist besser („beach“ statt „Strand“).")
+                : Loc.T("Hier gibt es keine Fotos.");
         });
         await LoadThumbnailsAsync(added, generation);
     }
@@ -328,13 +328,13 @@ public partial class ImmichBrowserViewModel : ObservableObject
         var assets = Photos.Where(p => p.IsChecked && p.Asset != null).Select(p => p.Asset!).ToList();
         if (assets.Count == 0)
         {
-            Status = "Bitte zuerst Fotos antippen.";
+            Status = Loc.T("Bitte zuerst Fotos antippen.");
             return;
         }
         bool ok = false;
         await Run(async () =>
         {
-            Status = assets.Count == 1 ? "Lade das Foto herunter …" : $"Lade {assets.Count} Fotos herunter …";
+            Status = assets.Count == 1 ? Loc.T("Lade das Foto herunter …") : Loc.F($"Lade {assets.Count} Fotos herunter …");
             await _insert(assets, DownloadOriginal);
             ok = true;
         });
@@ -363,7 +363,7 @@ public partial class ImmichBrowserViewModel : ObservableObject
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Status = $"Fehler: {e.Message}";
+            Status = Loc.F($"Fehler: {e.Message}");
         }
         finally
         {

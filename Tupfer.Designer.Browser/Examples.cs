@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using Tupfer.Designer.ViewModels;
 
 namespace Tupfer.Designer;
@@ -11,12 +12,12 @@ static class Examples
     /// <summary>Id (für ?beispiel=…), Titel, Projektdatei und weitere Dateien, relativ zu <c>examples/</c>.</summary>
     static readonly (string Id, string Title, string Main, string[] Files)[] List =
     [
-        ("tic-tac-toi", "Tic-Tac-Toe", "tic-tac-toi/tic-tac-toi.tupfer.json", ["tic-tac-toi/tic-tac-toi.png"]),
-        ("meine-leute", "Meine Leute (für die Kleinsten)", "meine-leute/meine-leute.tupfer.json",
+        ("tic-tac-toi", Loc.N("Tic-Tac-Toe"), "tic-tac-toi/tic-tac-toi.tupfer.json", ["tic-tac-toi/tic-tac-toi.png"]),
+        ("meine-leute", Loc.N("Meine Leute (für die Kleinsten)"), "meine-leute/meine-leute.tupfer.json",
             [.. new[] { "mama", "papa", "oma", "opa", "geschwister", "ich" }.Select(p => $"meine-leute/foto-{p}.png")]),
-        ("wo-ist", "Wo ist …? (Suchspiel)", "wo-ist/wo-ist.tupfer.json",
+        ("wo-ist", Loc.N("Wo ist …? (Suchspiel)"), "wo-ist/wo-ist.tupfer.json",
             [.. new[] { "katze", "hund", "kuh", "ente", "pferd", "schwein", "schaf", "huhn", "lupe", "ohr" }.Select(p => $"wo-ist/{p}.png")]),
-        ("weihnachten", "Die Weihnachtsgeschichte (Comic-Broschüre)", "weihnachten/weihnachten.tupfer.json",
+        ("weihnachten", Loc.N("Die Weihnachtsgeschichte (Comic-Broschüre)"), "weihnachten/weihnachten.tupfer.json",
             [.. Enumerable.Range(1, 4).Select(n => $"weihnachten/seite{n}.svg")]),
     ];
 

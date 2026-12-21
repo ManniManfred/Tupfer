@@ -47,7 +47,7 @@ public class PenSimulator
                 }
                 catch (ScriptParseException ex)
                 {
-                    throw new ScriptParseException($"Skript „{s.Name}“, Zeile {i + 1}: {ex.Message}");
+                    throw new ScriptParseException(Loc.F($"Skript „{s.Name}“, Zeile {i + 1}: {ex.Message}"));
                 }
             }
             scripts[s.Name] = lines;
@@ -59,7 +59,7 @@ public class PenSimulator
         }
         catch (ScriptParseException ex)
         {
-            throw new ScriptParseException($"Begrüßung/Initialisierung: {ex.Message}");
+            throw new ScriptParseException(Loc.F($"Begrüßung/Initialisierung: {ex.Message}"));
         }
         _scripts = scripts;
         _byCode = project.Scripts.Where(s => s.Code != null).GroupBy(s => s.Code!.Value).ToDictionary(g => g.Key, g => g.First().Name);
@@ -71,9 +71,9 @@ public class PenSimulator
         Registers.Clear();
         foreach (var (reg, value) in _init)
             Registers[reg.ToString()] = value;
-        var trace = new List<string> { "Start: Register zurückgesetzt" };
+        var trace = new List<string> { Loc.T("Start: Register zurückgesetzt") };
         if (_welcome.Count > 0)
-            trace.Add("Begrüßung: " + string.Join(", ", _welcome));
+            trace.Add(Loc.T("Begrüßung: ") + string.Join(", ", _welcome));
         LastMedia = _welcome.ToList();
         return new PenResult(_welcome.ToList(), trace, false);
     }
@@ -93,12 +93,12 @@ public class PenSimulator
         {
             if (jumps > MaxJumps)
             {
-                trace.Add("Abbruch: Endlosschleife durch Sprünge");
+                trace.Add(Loc.T("Abbruch: Endlosschleife durch Sprünge"));
                 break;
             }
             if (!_scripts.TryGetValue(next, out var lines))
             {
-                trace.Add($"Skript „{next}“ gibt es nicht");
+                trace.Add(Loc.F($"Skript „{next}“ gibt es nicht"));
                 break;
             }
             var current = next;
@@ -106,11 +106,11 @@ public class PenSimulator
             int index = lines.FindIndex(l => l.Conditions.All(Holds));
             if (index < 0)
             {
-                trace.Add($"{current}: keine Zeile trifft zu");
+                trace.Add(Loc.F($"{current}: keine Zeile trifft zu"));
                 continue;
             }
             var line = lines[index];
-            trace.Add($"{current}, Zeile {index + 1}");
+            trace.Add(Loc.F($"{current}, Zeile {index + 1}"));
             foreach (var c in line.Commands.Take(MaxCommands))
             {
                 if (Execute(c, line, media, trace, ref next))
@@ -165,7 +165,7 @@ public class PenSimulator
             };
             if (result == null)
             {
-                trace.Add($"  Befehl {c.Op[0]:X2}{c.Op[1]:X2} wird im Test nicht simuliert");
+                trace.Add(Loc.F($"  Befehl {c.Op[0]:X2}{c.Op[1]:X2} wird im Test nicht simuliert"));
                 return false;
             }
             Registers[reg.ToString()] = result.Value;
@@ -177,7 +177,7 @@ public class PenSimulator
         {
             var list = names.ToList();
             media.AddRange(list);
-            trace.Add("  spielt " + string.Join(", ", list));
+            trace.Add(Loc.T("  spielt ") + string.Join(", ", list));
         }
 
         IEnumerable<string> Range(ushort packed)
@@ -207,18 +207,18 @@ public class PenSimulator
                 break;
             case (0xFF, 0xF8):
                 next = c.JumpTarget ?? (_byCode.TryGetValue(v, out var name) ? name : v.ToString());
-                trace.Add($"  springt zu {next}");
+                trace.Add(Loc.F($"  springt zu {next}"));
                 break;
             case (0xFF, 0xFA):
-                trace.Add("  C: Abbruch");
+                trace.Add(Loc.T("  C: Abbruch"));
                 return true;
             case (0xFF, 0xFE):
                 break;
             case (0x00, 0xFD):
-                trace.Add($"  Spiel {v} wird im Test nicht simuliert");
+                trace.Add(Loc.F($"  Spiel {v} wird im Test nicht simuliert"));
                 break;
             default:
-                trace.Add($"  Befehl {c.Op[0]:X2}{c.Op[1]:X2} wird im Test nicht simuliert");
+                trace.Add(Loc.F($"  Befehl {c.Op[0]:X2}{c.Op[1]:X2} wird im Test nicht simuliert"));
                 break;
         }
         return false;

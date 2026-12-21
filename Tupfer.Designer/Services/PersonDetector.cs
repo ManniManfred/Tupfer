@@ -116,9 +116,9 @@ public static class PersonDetector
     public static async Task<List<Person>> DetectAsync(ElementViewModel image)
     {
         if (Segmenter == null)
-            throw new PlatformNotSupportedException("Die Personenerkennung ist hier nicht verfügbar.");
+            throw new PlatformNotSupportedException(Loc.T("Die Personenerkennung ist hier nicht verfügbar."));
         if (image.Image is not { } bitmap)
-            throw new InvalidOperationException($"Das Bild „{image.FileName}“ fehlt.");
+            throw new InvalidOperationException(Loc.F($"Das Bild „{image.FileName}“ fehlt."));
         if (image.Width <= 0 || image.Height <= 0)
             return [];
 
@@ -313,7 +313,7 @@ public static class PersonDetector
     /// </summary>
     public static async Task<List<List<List<(double X, double Y)>>>> DetectAsync(Renderer render, double width, double height)
     {
-        var segment = Segmenter ?? throw new PlatformNotSupportedException("Die Personenerkennung ist hier nicht verfügbar.");
+        var segment = Segmenter ?? throw new PlatformNotSupportedException(Loc.T("Die Personenerkennung ist hier nicht verfügbar."));
         var faces = FaceDetector is { } detect ? await FindFacesAsync(detect, render, width, height) : [];
 
         // Das ganze Bild (auf das Quadrat gestreckt, so ist das Modell trainiert) und bei kleinen

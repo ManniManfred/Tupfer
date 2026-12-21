@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -24,15 +25,15 @@ public static partial class SearchGame
 
     static readonly string[] GameScripts = [StartScript, AskScript, QuestionScript, NextScript];
 
-    /// <summary>Texte des Spiels mit Vorgabe; vorhandene Texte (und ihre Aufnahmen) bleiben, wie sie sind.</summary>
+    /// <summary>Texte des Spiels mit Vorgabe (in der Sprache des Projekts); vorhandene Texte (und ihre Aufnahmen) bleiben, wie sie sind.</summary>
     public static readonly IReadOnlyList<(string Name, string Text)> Texts =
     [
-        ("suchspiel_los", "Super, wir spielen Suchen! Finde die Richtigen."),
-        ("suchspiel_lupe", "Tipp auf die Lupe, dann spielen wir Suchen!"),
-        ("richtig1", "Richtig!"),
-        ("richtig2", "Super, gefunden!"),
-        ("richtig3", "Toll gemacht!"),
-        ("suchspiel_geschafft", "Hurra! Du hast alle gefunden. Tipp auf die Lupe, dann spielen wir nochmal!"),
+        ("suchspiel_los", Loc.N("Super, wir spielen Suchen! Finde die Richtigen.")),
+        ("suchspiel_lupe", Loc.N("Tipp auf die Lupe, dann spielen wir Suchen!")),
+        ("richtig1", Loc.N("Richtig!")),
+        ("richtig2", Loc.N("Super, gefunden!")),
+        ("richtig3", Loc.N("Toll gemacht!")),
+        ("suchspiel_geschafft", Loc.N("Hurra! Du hast alle gefunden. Tipp auf die Lupe, dann spielen wir nochmal!")),
     ];
 
     const string Correct = "P(richtig1, richtig2, richtig3)";
@@ -101,9 +102,9 @@ public static partial class SearchGame
     public static List<SpeakViewModel> Apply(ProjectViewModel project, IReadOnlyList<Target> targets, Random random)
     {
         if (targets.Count < 2)
-            throw new ArgumentException("Ein Suchspiel braucht mindestens zwei Flächen.", nameof(targets));
+            throw new ArgumentException(Loc.T("Ein Suchspiel braucht mindestens zwei Flächen."), nameof(targets));
         if (targets.Count > 250)
-            throw new ArgumentException("Ein Suchspiel kann höchstens 250 Flächen haben.", nameof(targets));
+            throw new ArgumentException(Loc.T("Ein Suchspiel kann höchstens 250 Flächen haben."), nameof(targets));
 
         // Vorhandenes Spiel aus allen Skripten herausnehmen
         foreach (var script in project.Scripts.Where(s => !GameScripts.Contains(s.Name)))
@@ -120,14 +121,14 @@ public static partial class SearchGame
             added.Add(speak);
         }
         foreach (var (name, text) in Texts)
-            EnsureSpeak(name, text);
+            EnsureSpeak(name, Loc.In(project.Language, text));
 
         for (int i = 0; i < targets.Count; i++)
         {
             var (script, name) = targets[i];
             var original = Original(script.Text, out _)!;
             script.Text = $"$ziel == 0? {original}\n$ziel == {i + 1}? $frage += 1 {Correct} J({NextScript})\n{original} J({QuestionScript})";
-            var question = $"Wo ist {name}?";
+            var question = string.Format(Loc.In(project.Language, "Wo ist {0}?"), name);
             // Einen geänderten Namen übernehmen, solange keine eigene Aufnahme die Frage spricht
             if (project.Speak.FirstOrDefault(s => s.Name == QuestionSpeak(script)) is { HasRecording: false } existing)
                 existing.Text = question;
@@ -178,6 +179,8 @@ public static partial class SearchGame
 public partial class SearchGameEntry(ScriptViewModel script, string name, bool include) : ObservableObject
 {
     public ScriptViewModel Script { get; } = script;
+
+    public string ScriptText => Loc.F($"Skript {Script.Name}");
 
     [ObservableProperty] bool _include = include;
     [ObservableProperty] string _name = name;

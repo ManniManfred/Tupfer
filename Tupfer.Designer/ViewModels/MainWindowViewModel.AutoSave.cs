@@ -66,7 +66,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            Notice($"Der automatisch gesicherte Stand ließ sich nicht wiederherstellen: {ex.Message}");
+            Notice(Loc.F($"Der automatisch gesicherte Stand ließ sich nicht wiederherstellen: {ex.Message}"));
             return null;
         }
     }
@@ -85,8 +85,8 @@ public partial class MainWindowViewModel
             if (IsDesktop && _archiveDir != null && Directory.Exists(_archiveDir))
                 ProjectStore.ClaimWorkDir(_archiveDir, clear: false);
             Log(s.FilePath != null
-                ? $"Letzten Bearbeitungsstand wiederhergestellt ({Path.GetFileName(s.FilePath)})."
-                : "Letzten Bearbeitungsstand wiederhergestellt (noch nicht gespeichertes Projekt).");
+                ? Loc.F($"Letzten Bearbeitungsstand wiederhergestellt ({Path.GetFileName(s.FilePath)}).")
+                : Loc.T("Letzten Bearbeitungsstand wiederhergestellt (noch nicht gespeichertes Projekt)."));
             if (s.Modified)
                 _saved = null;
             else
@@ -94,7 +94,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            Notice($"Der automatisch gesicherte Stand ließ sich nicht wiederherstellen: {ex.Message}");
+            Notice(Loc.F($"Der automatisch gesicherte Stand ließ sich nicht wiederherstellen: {ex.Message}"));
         }
     }
 
@@ -115,7 +115,7 @@ public partial class MainWindowViewModel
         {
             // Nur einmal melden, nicht jede Sekunde
             if (!_autoSaveFailed)
-                Notice($"Automatisches Sichern fehlgeschlagen: {ex.Message}");
+                Notice(Loc.F($"Automatisches Sichern fehlgeschlagen: {ex.Message}"));
             _autoSaveFailed = true;
         }
         finally

@@ -206,7 +206,7 @@ public static class Audio
                 }
                 catch (Exception ex) when (ex is not InvalidDataException)
                 {
-                    throw new InvalidDataException($"Die Opus-Datei ist nicht lesbar ({ex.Message}).");
+                    throw new InvalidDataException(Loc.F($"Die Opus-Datei ist nicht lesbar ({ex.Message})."));
                 }
             case ".ogg":
                 try
@@ -230,10 +230,10 @@ public static class Audio
                 }
                 catch (Exception ex) when (ex is not InvalidDataException)
                 {
-                    throw new InvalidDataException($"Die Ogg-Datei ist nicht lesbar ({ex.Message}).");
+                    throw new InvalidDataException(Loc.F($"Die Ogg-Datei ist nicht lesbar ({ex.Message})."));
                 }
             default:
-                throw new InvalidDataException("Bearbeiten geht nur mit WAV- und Ogg-Dateien.");
+                throw new InvalidDataException(Loc.T("Bearbeiten geht nur mit WAV- und Ogg-Dateien."));
         }
     }
 
@@ -394,7 +394,7 @@ public static class Audio
     static float[] ReadWav(byte[] wav, out int sampleRate)
     {
         if (wav.Length < 12 || Encoding.ASCII.GetString(wav, 0, 4) != "RIFF" || Encoding.ASCII.GetString(wav, 8, 4) != "WAVE")
-            throw new InvalidDataException("Keine WAV-Datei.");
+            throw new InvalidDataException(Loc.T("Keine WAV-Datei."));
         int format = 0, channels = 0, bits = 0;
         sampleRate = 0;
         for (int pos = 12; pos + 8 <= wav.Length;)
@@ -415,7 +415,7 @@ public static class Audio
             else if (id == "data")
             {
                 if (channels < 1 || sampleRate < 1 || !(format == 1 && bits is 8 or 16 or 24 or 32 || format == 3 && bits == 32))
-                    throw new InvalidDataException("Nicht unterstütztes WAV-Format (erwartet PCM oder Float).");
+                    throw new InvalidDataException(Loc.T("Nicht unterstütztes WAV-Format (erwartet PCM oder Float)."));
                 // Längenangabe kann nach einem abgebrochenen Aufnahmeprogramm falsch sein
                 int length = size < 0 || (long)start + size > wav.Length ? wav.Length - start : size;
                 int bytes = bits / 8, frame = bytes * channels;
@@ -433,7 +433,7 @@ public static class Audio
                 break;
             pos = start + size + (size & 1);
         }
-        throw new InvalidDataException("WAV-Datei ohne Audiodaten.");
+        throw new InvalidDataException(Loc.T("WAV-Datei ohne Audiodaten."));
     }
 
     static float Sample(byte[] d, int i, int bits, bool isFloat) => bits switch
@@ -549,7 +549,7 @@ public class DesktopAudio : IAudioDevice
         if (!wav)
             players.Add(["paplay", file]);
         var player = _player = StartFirst(players)
-            ?? throw new InvalidOperationException("Kein Programm zum Abspielen gefunden (paplay, aplay, ffplay oder afplay).");
+            ?? throw new InvalidOperationException(Loc.T("Kein Programm zum Abspielen gefunden (paplay, aplay, ffplay oder afplay)."));
         await player.WaitForExitAsync();
     }
 
@@ -624,13 +624,13 @@ public class DesktopAudio : IAudioDevice
         else
             recorders.Add(["ffmpeg", "-loglevel", "quiet", "-f", "pulse", "-i", "default", "-ac", "1", "-ar", rate, _recordFile]);
         _recorder = StartFirst(recorders)
-            ?? throw new InvalidOperationException("Kein Aufnahmeprogramm gefunden (arecord, sox oder ffmpeg).");
+            ?? throw new InvalidOperationException(Loc.T("Kein Aufnahmeprogramm gefunden (arecord, sox oder ffmpeg)."));
         return Task.CompletedTask;
     }
 
     public async Task<byte[]> StopRecordingAsync()
     {
-        var file = _recordFile ?? throw new InvalidOperationException("Es läuft keine Aufnahme.");
+        var file = _recordFile ?? throw new InvalidOperationException(Loc.T("Es läuft keine Aufnahme."));
         _recordFile = null;
         if (OperatingSystem.IsWindows())
         {
@@ -662,7 +662,7 @@ public class DesktopAudio : IAudioDevice
             }
         }
         if (!File.Exists(file))
-            throw new InvalidOperationException("Die Aufnahme ist leer – ist ein Mikrofon angeschlossen?");
+            throw new InvalidOperationException(Loc.T("Die Aufnahme ist leer – ist ein Mikrofon angeschlossen?"));
         var wav = Audio.FixWavLengths(await File.ReadAllBytesAsync(file));
         File.Delete(file);
         return wav;
@@ -719,6 +719,6 @@ public class DesktopAudio : IAudioDevice
             return;
         var text = new StringBuilder(256);
         mciGetErrorString(error, text, text.Capacity);
-        throw new InvalidOperationException($"Audio (MCI): {text}");
+        throw new InvalidOperationException(Loc.F($"Audio (MCI): {text}"));
     }
 }

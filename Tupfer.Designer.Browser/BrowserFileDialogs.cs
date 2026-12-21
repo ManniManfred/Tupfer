@@ -132,8 +132,8 @@ class BrowserFileDialogs(TopLevel topLevel) : IFileDialogs
         var data = File.ReadAllBytes(pdfPath);
         File.Delete(pdfPath);
         return Task.FromResult(BrowserInterop.PrintPdf(data)
-            ? "Druckdialog geöffnet."
-            : "Das PDF wurde in einem neuen Tab geöffnet – bitte dort drucken.");
+            ? Loc.T("Druckdialog geöffnet.")
+            : Loc.T("Das PDF wurde in einem neuen Tab geöffnet – bitte dort drucken."));
     }
 
     /// <summary>Das Arbeitsverzeichnis (/tupfer/projektN), in dem die Datei liegt.</summary>

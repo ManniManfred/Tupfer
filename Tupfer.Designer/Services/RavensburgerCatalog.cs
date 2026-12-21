@@ -87,11 +87,11 @@ public partial class RavensburgerCatalog(HttpClient http)
     /// <summary>Lädt den ganzen Katalog: Übersicht, Produktseiten und die Köpfe der GME-Dateien.</summary>
     public async Task<List<CatalogEntry>> LoadAsync(IProgress<string>? progress = null, CancellationToken cancel = default)
     {
-        progress?.Report("Lade die Übersicht der Ravensburger-Audiodateien …");
+        progress?.Report(Loc.T("Lade die Übersicht der Ravensburger-Audiodateien …"));
         var index = await GetStringAsync(IndexUrl, cancel);
         var pages = ProductPages(index);
         if (pages.Count == 0)
-            throw new RavensburgerException("Auf der Ravensburger-Seite wurden keine Produkte gefunden – vielleicht hat sie sich geändert.");
+            throw new RavensburgerException(Loc.T("Auf der Ravensburger-Seite wurden keine Produkte gefunden – vielleicht hat sie sich geändert."));
 
         var entries = new List<CatalogEntry>[pages.Count];
         int done = 0;
@@ -106,7 +106,7 @@ public partial class RavensburgerCatalog(HttpClient http)
                 // Eine fehlende Produktseite soll nicht den ganzen Katalog verhindern
                 entries[i] = [];
             }
-            progress?.Report($"Produktseiten: {Interlocked.Increment(ref done)} von {pages.Count} …");
+            progress?.Report(Loc.F($"Produktseiten: {Interlocked.Increment(ref done)} von {pages.Count} …"));
         }, cancel);
 
         var all = entries.SelectMany(e => e)
@@ -117,7 +117,7 @@ public partial class RavensburgerCatalog(HttpClient http)
         await ForEachAsync(all, async entry =>
         {
             await ProbeAsync(entry, cancel);
-            progress?.Report($"Dateiköpfe: {Interlocked.Increment(ref done)} von {all.Count} …");
+            progress?.Report(Loc.F($"Dateiköpfe: {Interlocked.Increment(ref done)} von {all.Count} …"));
         }, cancel);
         return all.OrderBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
@@ -132,16 +132,16 @@ public partial class RavensburgerCatalog(HttpClient http)
         {
             using var response = await http.GetAsync(url, cancel);
             if (!response.IsSuccessStatusCode)
-                throw new RavensburgerException($"Ravensburger antwortet mit Fehler {(int)response.StatusCode} ({url}).");
+                throw new RavensburgerException(Loc.F($"Ravensburger antwortet mit Fehler {(int)response.StatusCode} ({url})."));
             return await response.Content.ReadAsStringAsync(cancel);
         }
         catch (HttpRequestException e)
         {
-            throw new RavensburgerException($"Keine Verbindung zu Ravensburger: {e.Message}", e);
+            throw new RavensburgerException(Loc.F($"Keine Verbindung zu Ravensburger: {e.Message}"), e);
         }
         catch (TaskCanceledException e) when (!cancel.IsCancellationRequested)
         {
-            throw new RavensburgerException("Ravensburger antwortet nicht (Zeitüberschreitung).", e);
+            throw new RavensburgerException(Loc.T("Ravensburger antwortet nicht (Zeitüberschreitung)."), e);
         }
     }
 
@@ -269,12 +269,12 @@ public partial class RavensburgerCatalog(HttpClient http)
     public async Task DownloadAsync(CatalogEntry entry, string targetPath, IProgress<double>? progress = null, CancellationToken cancel = default)
     {
         if (!IsRavensburgerDownload(entry.DownloadUrl))
-            throw new RavensburgerException($"„{entry.DownloadUrl}“ ist kein Download von Ravensburger.");
+            throw new RavensburgerException(Loc.F($"„{entry.DownloadUrl}“ ist kein Download von Ravensburger."));
         try
         {
             using var response = await http.GetAsync(entry.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, cancel);
             if (!response.IsSuccessStatusCode)
-                throw new RavensburgerException($"Download von „{entry.FileName}“ fehlgeschlagen: Ravensburger antwortet mit Fehler {(int)response.StatusCode}.");
+                throw new RavensburgerException(Loc.F($"Download von „{entry.FileName}“ fehlgeschlagen: Ravensburger antwortet mit Fehler {(int)response.StatusCode}."));
             long? total = response.Content.Headers.ContentLength ?? entry.Size;
             await using (var input = await response.Content.ReadAsStreamAsync(cancel))
             await using (var output = File.Create(targetPath))
@@ -290,17 +290,17 @@ public partial class RavensburgerCatalog(HttpClient http)
                         progress?.Report((double)written / total.Value);
                 }
                 if (total > 0 && written != total)
-                    throw new RavensburgerException($"Download von „{entry.FileName}“ unvollständig ({written} von {total} Bytes).");
+                    throw new RavensburgerException(Loc.F($"Download von „{entry.FileName}“ unvollständig ({written} von {total} Bytes)."));
             }
             if (PenContents.ReadHeader(targetPath, entry.FileName).Error != null)
-                throw new RavensburgerException($"„{entry.FileName}“ von Ravensburger ist keine gültige GME-Datei.");
+                throw new RavensburgerException(Loc.F($"„{entry.FileName}“ von Ravensburger ist keine gültige GME-Datei."));
         }
         catch (Exception e) when (e is HttpRequestException or IOException || (e is TaskCanceledException && !cancel.IsCancellationRequested))
         {
             File.Delete(targetPath);
             throw new RavensburgerException(e is TaskCanceledException
-                ? $"Download von „{entry.FileName}“ abgebrochen: Ravensburger antwortet nicht."
-                : $"Download von „{entry.FileName}“ fehlgeschlagen: {e.Message}", e);
+                ? Loc.F($"Download von „{entry.FileName}“ abgebrochen: Ravensburger antwortet nicht.")
+                : Loc.F($"Download von „{entry.FileName}“ fehlgeschlagen: {e.Message}"), e);
         }
         catch
         {

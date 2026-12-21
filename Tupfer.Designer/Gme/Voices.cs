@@ -1,9 +1,14 @@
 using Tupfer.Designer.Model;
+using Tupfer.Designer.Services;
 
 namespace Tupfer.Designer.Gme;
 
 /// <summary>Eine Stimme der natürlichen Sprachausgabe; Id wie in piper-voices, z. B. „de_DE-kerstin-low“ (#Sprecher bei mehreren).</summary>
-public record VoiceOption(string Id, string Name);
+public record VoiceOption(string Id, string Speaker, string Trait = "")
+{
+    /// <summary>Name mit übersetzter Beschreibung, z. B. „Kerstin – weiblich“.</summary>
+    public string Name => Trait.Length > 0 ? $"{Speaker} – {Loc.T(Trait)}" : Speaker;
+}
 
 /// <summary>
 /// Stimmen der natürlichen Sprachausgabe (Piper, im Browser und am Desktop). Ein Text wird mit seiner eigenen
@@ -13,35 +18,35 @@ public static class Voices
 {
     public static IReadOnlyList<VoiceOption> All { get; } =
     [
-        new("de_DE-thorsten-medium", "Thorsten – männlich"),
-        new("de_DE-thorsten-high", "Thorsten, beste Qualität – männlich (größer, langsamer)"),
-        new("de_DE-kerstin-low", "Kerstin – weiblich"),
-        new("de_DE-ramona-low", "Ramona – weiblich"),
-        new("de_DE-eva_k-x_low", "Eva – weiblich (einfache Qualität)"),
-        new("de_DE-karlsson-low", "Karlsson – männlich"),
-        new("de_DE-pavoque-low", "Pavoque – männlich (nur nicht-kommerziell)"),
-        new("de_DE-thorsten_emotional-medium#amused", "Thorsten fröhlich"),
-        new("de_DE-thorsten_emotional-medium#surprised", "Thorsten überrascht"),
-        new("de_DE-thorsten_emotional-medium#whisper", "Thorsten flüsternd"),
-        new("de_DE-thorsten_emotional-medium#sleepy", "Thorsten müde"),
-        new("de_DE-thorsten_emotional-medium#angry", "Thorsten wütend"),
-        new("de_DE-thorsten_emotional-medium#disgusted", "Thorsten angewidert"),
-        new("de_DE-thorsten_emotional-medium#drunk", "Thorsten beschwipst"),
-        new("en_US-lessac-medium", "Lessac – weiblich, US"),
-        new("en_US-amy-medium", "Amy – weiblich, US"),
-        new("en_US-ryan-medium", "Ryan – männlich, US"),
-        new("en_US-joe-medium", "Joe – männlich, US"),
-        new("en_GB-alba-medium", "Alba – weiblich, GB"),
-        new("en_GB-cori-medium", "Cori – weiblich, GB"),
-        new("en_GB-alan-medium", "Alan – männlich, GB"),
-        new("fr_FR-siwis-medium", "Siwis – weiblich"),
-        new("fr_FR-tom-medium", "Tom – männlich"),
-        new("fr_FR-gilles-low", "Gilles – männlich"),
-        new("es_ES-davefx-medium", "Davefx – männlich"),
-        new("es_ES-carlfm-x_low", "Carlfm – männlich (einfache Qualität)"),
-        new("it_IT-riccardo-x_low", "Riccardo – männlich (einfache Qualität)"),
-        new("nl_BE-nathalie-medium", "Nathalie – weiblich, Belgien"),
-        new("nl_BE-rdh-medium", "Rdh – männlich, Belgien"),
+        new("de_DE-thorsten-medium", "Thorsten", Loc.N("männlich")),
+        new("de_DE-thorsten-high", "Thorsten", Loc.N("männlich, beste Qualität (größer, langsamer)")),
+        new("de_DE-kerstin-low", "Kerstin", Loc.N("weiblich")),
+        new("de_DE-ramona-low", "Ramona", Loc.N("weiblich")),
+        new("de_DE-eva_k-x_low", "Eva", Loc.N("weiblich (einfache Qualität)")),
+        new("de_DE-karlsson-low", "Karlsson", Loc.N("männlich")),
+        new("de_DE-pavoque-low", "Pavoque", Loc.N("männlich (nur nicht-kommerziell)")),
+        new("de_DE-thorsten_emotional-medium#amused", "Thorsten", Loc.N("fröhlich")),
+        new("de_DE-thorsten_emotional-medium#surprised", "Thorsten", Loc.N("überrascht")),
+        new("de_DE-thorsten_emotional-medium#whisper", "Thorsten", Loc.N("flüsternd")),
+        new("de_DE-thorsten_emotional-medium#sleepy", "Thorsten", Loc.N("müde")),
+        new("de_DE-thorsten_emotional-medium#angry", "Thorsten", Loc.N("wütend")),
+        new("de_DE-thorsten_emotional-medium#disgusted", "Thorsten", Loc.N("angewidert")),
+        new("de_DE-thorsten_emotional-medium#drunk", "Thorsten", Loc.N("beschwipst")),
+        new("en_US-lessac-medium", "Lessac", Loc.N("weiblich, US")),
+        new("en_US-amy-medium", "Amy", Loc.N("weiblich, US")),
+        new("en_US-ryan-medium", "Ryan", Loc.N("männlich, US")),
+        new("en_US-joe-medium", "Joe", Loc.N("männlich, US")),
+        new("en_GB-alba-medium", "Alba", Loc.N("weiblich, GB")),
+        new("en_GB-cori-medium", "Cori", Loc.N("weiblich, GB")),
+        new("en_GB-alan-medium", "Alan", Loc.N("männlich, GB")),
+        new("fr_FR-siwis-medium", "Siwis", Loc.N("weiblich")),
+        new("fr_FR-tom-medium", "Tom", Loc.N("männlich")),
+        new("fr_FR-gilles-low", "Gilles", Loc.N("männlich")),
+        new("es_ES-davefx-medium", "Davefx", Loc.N("männlich")),
+        new("es_ES-carlfm-x_low", "Carlfm", Loc.N("männlich (einfache Qualität)")),
+        new("it_IT-riccardo-x_low", "Riccardo", Loc.N("männlich (einfache Qualität)")),
+        new("nl_BE-nathalie-medium", "Nathalie", Loc.N("weiblich, Belgien")),
+        new("nl_BE-rdh-medium", "Rdh", Loc.N("männlich, Belgien")),
     ];
 
     /// <summary>Stimmen für eine Sprache („de“, „en“ …).</summary>

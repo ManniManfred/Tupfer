@@ -142,7 +142,7 @@
                       ItemsSource="{x:Static vm:MainWindowViewModel.Examples}">
               <MenuItem.ItemContainerTheme>
                 <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:ExampleProject">
-                  <Setter Property="Header" Value="{Binding Title}" />
+                  <Setter Property="Header" Value="{Binding Text.Value}" />
                   <Setter Property="Command" Value="{Binding $parent[views:MainView].((vm:MainWindowViewModel)DataContext).OpenExampleCommand}" />
                   <Setter Property="CommandParameter" Value="{Binding}" />
                 </ControlTheme>
@@ -716,7 +716,7 @@
                               SelectedItem="{Binding ShapeOption}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ShapeOption">
-                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Text="{Binding Text.Value}" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -732,7 +732,7 @@
                               SelectedItem="{Binding ShapeOption}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ShapeOption">
-                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Text="{Binding Text.Value}" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -759,7 +759,7 @@
                               SelectedItem="{Binding AlignOption}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:AlignOption">
-                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Text="{Binding Text.Value}" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -840,7 +840,7 @@
                               SelectedItem="{Binding PageFilterOption}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PageFilterOption">
-                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Text="{Binding Text.Value}" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -912,7 +912,7 @@
                             SelectedItem="{Binding TargetOption}">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:TargetOption">
-                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding Text.Value}" />
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>
@@ -1002,13 +1002,13 @@
                     </StackPanel>
                   </StackPanel>
                   <TextBlock Classes="label" Text="{l:Tr 'OID-Code'}" />
-                  <TextBlock Classes="value" Text="{Binding Oid, TargetNullValue='– (Skript fehlt)'}" />
+                  <TextBlock Classes="value" Text="{Binding OidText}" />
                   <TextBlock Classes="label" Text="{l:Tr 'Form'}" />
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:AreaViewModel.ShapeOptions}"
                             SelectedItem="{Binding ShapeOption}">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:ShapeOption">
-                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding Text.Value}" />
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>
@@ -1679,7 +1679,7 @@
                 <DataTemplate x:DataType="vm:SearchGameEntry">
                   <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
                     <CheckBox IsChecked="{Binding Include}" VerticalAlignment="Center" Margin="0,0,8,0"
-                              ToolTip.Tip="{Binding Script.Name, StringFormat='Skript {0}'}" />
+                              ToolTip.Tip="{Binding ScriptText}" />
                     <TextBox Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}"
                              IsEnabled="{Binding Include}" PlaceholderText="{l:Tr 'Name in der Frage'}" />
                   </Grid>

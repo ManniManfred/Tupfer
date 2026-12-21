@@ -30,13 +30,13 @@ public static class OpusReader
         using var packets = Packets(data).GetEnumerator();
         if (!packets.MoveNext() || packets.Current.Packet.Length < 19
             || Encoding.ASCII.GetString(packets.Current.Packet, 0, 8) != "OpusHead")
-            throw new InvalidDataException("Kein Opus-Kopf gefunden.");
+            throw new InvalidDataException(Loc.T("Kein Opus-Kopf gefunden."));
         var head = packets.Current.Packet;
         channels = head[9];
         int preSkip = BitConverter.ToUInt16(head, 10);
         float gain = MathF.Pow(10, BitConverter.ToInt16(head, 16) / (20f * 256));
         if (channels is < 1 or > 2 || head[18] != 0)
-            throw new InvalidDataException("Opus mit mehr als zwei Kanälen wird nicht unterstützt.");
+            throw new InvalidDataException(Loc.T("Opus mit mehr als zwei Kanälen wird nicht unterstützt."));
         // Zweites Paket: Kommentare („OpusTags“)
         if (!packets.MoveNext())
             return [];
@@ -97,12 +97,12 @@ public static class OpusReader
         int Length()
         {
             if (pos >= packet.Length)
-                throw new InvalidDataException("Opus-Paket beschädigt.");
+                throw new InvalidDataException(Loc.T("Opus-Paket beschädigt."));
             int b = packet[pos++];
             if (b < 252)
                 return b;
             if (pos >= packet.Length)
-                throw new InvalidDataException("Opus-Paket beschädigt.");
+                throw new InvalidDataException(Loc.T("Opus-Paket beschädigt."));
             return b + 4 * packet[pos++];
         }
 
@@ -122,7 +122,7 @@ public static class OpusReader
                 break;
             default:
                 if (pos >= end)
-                    throw new InvalidDataException("Opus-Paket beschädigt.");
+                    throw new InvalidDataException(Loc.T("Opus-Paket beschädigt."));
                 byte info = packet[pos++];
                 int count = info & 63;
                 if ((info & 64) != 0)
@@ -132,7 +132,7 @@ public static class OpusReader
                     do
                     {
                         if (pos >= end)
-                            throw new InvalidDataException("Opus-Paket beschädigt.");
+                            throw new InvalidDataException(Loc.T("Opus-Paket beschädigt."));
                         b = packet[pos++];
                         padding += b == 255 ? 254 : b;
                     } while (b == 255);
@@ -153,7 +153,7 @@ public static class OpusReader
         foreach (int length in lengths)
         {
             if (length < 0 || pos + length > end)
-                throw new InvalidDataException("Opus-Paket beschädigt.");
+                throw new InvalidDataException(Loc.T("Opus-Paket beschädigt."));
             frames.Add([single, .. packet.AsSpan(pos, length)]);
             pos += length;
         }
@@ -169,13 +169,13 @@ public static class OpusReader
         while (pos + 27 <= data.Length)
         {
             if (Encoding.ASCII.GetString(data, pos, 4) != "OggS")
-                throw new InvalidDataException("Ogg-Seite beschädigt.");
+                throw new InvalidDataException(Loc.T("Ogg-Seite beschädigt."));
             long granule = BitConverter.ToInt64(data, pos + 6);
             int pageSerial = BitConverter.ToInt32(data, pos + 14);
             int segments = data[pos + 26];
             int body = pos + 27 + segments;
             if (body > data.Length)
-                throw new InvalidDataException("Ogg-Seite unvollständig.");
+                throw new InvalidDataException(Loc.T("Ogg-Seite unvollständig."));
             serial ??= pageSerial;
             int offset = body;
             // Index des letzten Segments, mit dem auf dieser Seite ein Paket endet
@@ -187,7 +187,7 @@ public static class OpusReader
             {
                 int length = data[pos + 27 + i];
                 if (offset + length > data.Length)
-                    throw new InvalidDataException("Ogg-Seite unvollständig.");
+                    throw new InvalidDataException(Loc.T("Ogg-Seite unvollständig."));
                 if (pageSerial == serial)
                     current.Write(data, offset, length);
                 offset += length;

@@ -71,16 +71,16 @@ public sealed class ImmichClient : IDisposable
     {
         var proxy = Proxy;
         if (proxy != null && proxy.ServerUrl.Length == 0)
-            throw new ImmichException("In dieser Nextcloud ist kein Immich-Server eingetragen. Der Administrator trägt ihn ein mit: " +
-                                      "occ config:app:set tupfer immich_url --value=https://fotos.example.org");
+            throw new ImmichException(Loc.T("In dieser Nextcloud ist kein Immich-Server eingetragen. Der Administrator trägt ihn ein mit: " +
+                                      "occ config:app:set tupfer immich_url --value=https://fotos.example.org"));
         ServerUrl = NormalizeUrl(proxy?.ServerUrl ?? serverUrl);
         if (ServerUrl.Length == 0)
-            throw new ImmichException("Bitte zuerst die Adresse des Immich-Servers eingeben.");
+            throw new ImmichException(Loc.T("Bitte zuerst die Adresse des Immich-Servers eingeben."));
         if (string.IsNullOrWhiteSpace(apiKey))
-            throw new ImmichException("Bitte zuerst einen API-Key eingeben (in Immich unter Kontoeinstellungen → API-Schlüssel).");
+            throw new ImmichException(Loc.T("Bitte zuerst einen API-Key eingeben (in Immich unter Kontoeinstellungen → API-Schlüssel)."));
         if (proxy == null && IsBrowser && PageIsSecure && ServerUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
-            throw new ImmichException("Die Web-Version kommt über https; der Browser erlaubt dann keine Zugriffe auf " +
-                                      $"{ServerUrl}. Bitte die https-Adresse des Immich-Servers eingeben.");
+            throw new ImmichException(Loc.F($"Die Web-Version kommt über https; der Browser erlaubt dann keine Zugriffe auf " +
+                                      $"{ServerUrl}. Bitte die https-Adresse des Immich-Servers eingeben."));
         _proxy = proxy;
         _http = handler == null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
         _http.BaseAddress = new Uri(proxy == null ? ServerUrl + "/api/" : proxy.ApiUrl.TrimEnd('/') + "/");
@@ -106,14 +106,14 @@ public sealed class ImmichClient : IDisposable
         if (text.EndsWith("/api", StringComparison.OrdinalIgnoreCase))
             text = text[..^4].TrimEnd('/');
         if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.Host.Length == 0)
-            throw new ImmichException($"„{url}“ ist keine gültige Adresse eines Immich-Servers (z. B. https://fotos.example.org).");
+            throw new ImmichException(Loc.F($"„{url}“ ist keine gültige Adresse eines Immich-Servers (z. B. https://fotos.example.org)."));
         return text;
     }
 
     /// <summary>Prüft Adresse und Key; liefert den Namen des Kontos.</summary>
     public async Task<string> CheckAsync()
     {
-        var user = await GetJsonAsync<JsonElement>("users/me", "die Anmeldung");
+        var user = await GetJsonAsync<JsonElement>("users/me", Loc.T("die Anmeldung"));
         return user.TryGetProperty("name", out var name) && name.GetString() is { Length: > 0 } n ? n
             : user.TryGetProperty("email", out var mail) ? mail.GetString() ?? "" : "";
     }
@@ -121,7 +121,7 @@ public sealed class ImmichClient : IDisposable
     /// <summary>Alle Alben (eigene und geteilte), nach Namen sortiert.</summary>
     public async Task<List<ImmichAlbum>> GetAlbumsAsync()
     {
-        var albums = await GetJsonAsync<List<ImmichAlbum>>("albums", "den Alben");
+        var albums = await GetJsonAsync<List<ImmichAlbum>>("albums", Loc.T("den Alben"));
         return albums.OrderBy(a => a.AlbumName, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
@@ -131,7 +131,7 @@ public sealed class ImmichClient : IDisposable
         var people = new List<ImmichPerson>();
         for (int page = 1; page <= 100; page++)
         {
-            var response = await GetJsonAsync<PeopleResponse>($"people?withHidden=false&size=500&page={page}", "den Personen");
+            var response = await GetJsonAsync<PeopleResponse>($"people?withHidden=false&size=500&page={page}", Loc.T("den Personen"));
             people.AddRange(response.People);
             if (response.HasNextPage != true || response.People.Count == 0)
                 break;
@@ -147,7 +147,7 @@ public sealed class ImmichClient : IDisposable
     {
         // albumIds/personIds gelten ab Immich 3.2 als veraltet, gehen aber in allen Versionen (die neue Form erst ab 3.2)
         var query = new SearchRequest(albumId == null ? null : [albumId], personId == null ? null : [personId], "IMAGE", page, size);
-        var response = await SendJsonAsync<SearchResponse>(HttpMethod.Post, "search/metadata", query, "der Suche nach Fotos");
+        var response = await SendJsonAsync<SearchResponse>(HttpMethod.Post, "search/metadata", query, Loc.T("der Suche nach Fotos"));
         return new ImmichAssetPage(response.Assets.Items.Where(a => a.Type is null or "IMAGE").ToList(),
             int.TryParse(response.Assets.NextPage, out var next) ? next : null);
     }
@@ -159,7 +159,7 @@ public sealed class ImmichClient : IDisposable
     public async Task<ImmichAssetPage> SmartSearchAsync(string query, int page = 1, int size = 100)
     {
         var response = await SendJsonAsync<SearchResponse>(HttpMethod.Post, "search/smart",
-            new SmartSearchRequest(query.Trim(), "IMAGE", page, size), "der Suche nach Fotos");
+            new SmartSearchRequest(query.Trim(), "IMAGE", page, size), Loc.T("der Suche nach Fotos"));
         return new ImmichAssetPage(response.Assets.Items.Where(a => a.Type is null or "IMAGE").ToList(),
             int.TryParse(response.Assets.NextPage, out var next) ? next : null);
     }
@@ -170,22 +170,22 @@ public sealed class ImmichClient : IDisposable
     sealed record SearchAssets(List<ImmichAsset> Items, string? NextPage);
 
     public Task<ImmichAsset> GetAssetAsync(string assetId) =>
-        GetJsonAsync<ImmichAsset>($"assets/{Uri.EscapeDataString(assetId)}", "dem Foto");
+        GetJsonAsync<ImmichAsset>($"assets/{Uri.EscapeDataString(assetId)}", Loc.T("dem Foto"));
 
     /// <summary>Kleines Vorschaubild eines Fotos (für die Auswahl).</summary>
     public Task<byte[]> GetThumbnailAsync(string assetId) =>
-        GetBytesAsync($"assets/{Uri.EscapeDataString(assetId)}/thumbnail?size=thumbnail", "dem Vorschaubild");
+        GetBytesAsync($"assets/{Uri.EscapeDataString(assetId)}/thumbnail?size=thumbnail", Loc.T("dem Vorschaubild"));
 
     /// <summary>Vorschaubild einer Person (ihr Gesicht).</summary>
     public Task<byte[]> GetPersonThumbnailAsync(string personId) =>
-        GetBytesAsync($"people/{Uri.EscapeDataString(personId)}/thumbnail", "dem Bild der Person");
+        GetBytesAsync($"people/{Uri.EscapeDataString(personId)}/thumbnail", Loc.T("dem Bild der Person"));
 
     /// <summary>
     /// Gesichter auf einem Foto. Die Rahmen gelten für das richtig gedrehte (und in Immich bearbeitete) Bild,
     /// siehe <see cref="ImmichFaces"/>.
     /// </summary>
     public Task<List<ImmichFace>> GetFacesAsync(string assetId) =>
-        GetJsonAsync<List<ImmichFace>>($"faces?id={Uri.EscapeDataString(assetId)}", "den Gesichtern");
+        GetJsonAsync<List<ImmichFace>>($"faces?id={Uri.EscapeDataString(assetId)}", Loc.T("den Gesichtern"));
 
     /// <summary>
     /// Lädt ein Foto herunter: das Original (bei in Immich bearbeiteten Fotos die bearbeitete Fassung) oder die
@@ -202,14 +202,14 @@ public sealed class ImmichClient : IDisposable
             stem = "immich-" + asset.Id[..Math.Min(8, asset.Id.Length)];
         if (original)
         {
-            var data = await GetBytesAsync($"assets/{id}/original" + (edited == null ? "" : "?" + edited), "dem Original");
+            var data = await GetBytesAsync($"assets/{id}/original" + (edited == null ? "" : "?" + edited), Loc.T("dem Original"));
             if (ImageExtension(data) is { } ext)
                 return new ImmichDownload(data, stem + ext);
-            log?.Invoke($"„{asset.OriginalFileName}“ lässt sich als Original hier nicht anzeigen, es wird die große Vorschau genommen.");
+            log?.Invoke(Loc.F($"„{asset.OriginalFileName}“ lässt sich als Original hier nicht anzeigen, es wird die große Vorschau genommen."));
         }
-        var preview = await GetBytesAsync($"assets/{id}/thumbnail?size=preview" + (edited == null ? "" : "&" + edited), "der Vorschau");
+        var preview = await GetBytesAsync($"assets/{id}/thumbnail?size=preview" + (edited == null ? "" : "&" + edited), Loc.T("der Vorschau"));
         return new ImmichDownload(preview, stem + (ImageExtension(preview)
-            ?? throw new ImmichException($"Immich hat für „{asset.OriginalFileName}“ kein lesbares Bild geliefert.")));
+            ?? throw new ImmichException(Loc.F($"Immich hat für „{asset.OriginalFileName}“ kein lesbares Bild geliefert."))));
     }
 
     /// <summary>Endung zu den ersten Bytes eines Bilds (JPEG, PNG, WebP, GIF, BMP), null für andere Formate.</summary>
@@ -237,11 +237,11 @@ public sealed class ImmichClient : IDisposable
         try
         {
             return await response.Content.ReadFromJsonAsync<T>(Json)
-                   ?? throw new JsonException("leere Antwort");
+                   ?? throw new JsonException(Loc.T("leere Antwort"));
         }
         catch (Exception e) when (e is JsonException or NotSupportedException)
         {
-            throw new ImmichException($"Unter {ServerUrl} antwortet kein Immich-Server (unerwartete Antwort bei {what}). Stimmt die Adresse?", e);
+            throw new ImmichException(Loc.F($"Unter {ServerUrl} antwortet kein Immich-Server (unerwartete Antwort bei {what}). Stimmt die Adresse?"), e);
         }
     }
 
@@ -264,17 +264,17 @@ public sealed class ImmichClient : IDisposable
         }
         catch (TaskCanceledException e)
         {
-            throw new ImmichException($"Der Immich-Server unter {ServerUrl} antwortet nicht (Zeitüberschreitung bei {what}).", e);
+            throw new ImmichException(Loc.F($"Der Immich-Server unter {ServerUrl} antwortet nicht (Zeitüberschreitung bei {what})."), e);
         }
         catch (HttpRequestException e)
         {
             throw new ImmichException(_proxy != null
-                ? $"Der Nextcloud-Server ist nicht erreichbar: {e.Message}"
+                ? Loc.F($"Der Nextcloud-Server ist nicht erreichbar: {e.Message}")
                 : IsBrowser
-                ? $"Der Immich-Server unter {ServerUrl} ist nicht erreichbar. Im Browser liegt das meist daran, dass Immich keine " +
-                  "Zugriffe von anderen Seiten (CORS) erlaubt; dann geht es nur mit einer Freigabe im Webserver vor Immich " +
-                  "oder in der Desktop-Version (siehe README)."
-                : $"Der Immich-Server unter {ServerUrl} ist nicht erreichbar: {e.Message}", e);
+                ? Loc.F($"Der Immich-Server unter {ServerUrl} ist nicht erreichbar. Im Browser liegt das meist daran, dass Immich keine " +
+                  $"Zugriffe von anderen Seiten (CORS) erlaubt; dann geht es nur mit einer Freigabe im Webserver vor Immich " +
+                  $"oder in der Desktop-Version (siehe README).")
+                : Loc.F($"Der Immich-Server unter {ServerUrl} ist nicht erreichbar: {e.Message}"), e);
         }
         if (response.IsSuccessStatusCode)
             return response;
@@ -286,15 +286,15 @@ public sealed class ImmichClient : IDisposable
                 // Nextcloud selbst: abgemeldet oder CSRF-Token abgelaufen
                 HttpStatusCode.Unauthorized or HttpStatusCode.PreconditionFailed when _proxy != null && !detail.Contains("API key", StringComparison.OrdinalIgnoreCase)
                                                                                     && (response.StatusCode == HttpStatusCode.PreconditionFailed || detail.Contains("logged in", StringComparison.OrdinalIgnoreCase)) =>
-                    "Die Anmeldung bei Nextcloud ist abgelaufen. Bitte die Seite neu laden.",
-                HttpStatusCode.Unauthorized => "Immich hat den API-Key abgelehnt. Bitte den Key in den Immich-Einstellungen prüfen.",
-                HttpStatusCode.Forbidden => $"Der API-Key darf das nicht ({detail}). Er braucht in Immich die Rechte user.read, album.read, " +
-                                            "person.read, asset.read, asset.view, asset.download und face.read.",
-                HttpStatusCode.NotFound => $"Immich kennt {what} nicht (404). Stimmt die Adresse {ServerUrl}?",
+                    Loc.T("Die Anmeldung bei Nextcloud ist abgelaufen. Bitte die Seite neu laden."),
+                HttpStatusCode.Unauthorized => Loc.T("Immich hat den API-Key abgelehnt. Bitte den Key in den Immich-Einstellungen prüfen."),
+                HttpStatusCode.Forbidden => Loc.F($"Der API-Key darf das nicht ({detail}). Er braucht in Immich die Rechte user.read, album.read, " +
+                                            $"person.read, asset.read, asset.view, asset.download und face.read."),
+                HttpStatusCode.NotFound => Loc.F($"Immich kennt {what} nicht (404). Stimmt die Adresse {ServerUrl}?"),
                 // Fehler der Weiterleitung in Nextcloud (Server nicht erreichbar oder nicht eingetragen)
                 HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout when _proxy != null =>
                     $"{detail} ({ServerUrl})",
-                _ => $"Immich meldet einen Fehler bei {what}: {(int)response.StatusCode} {detail}",
+                _ => Loc.F($"Immich meldet einen Fehler bei {what}: {(int)response.StatusCode} {detail}"),
             });
         }
     }

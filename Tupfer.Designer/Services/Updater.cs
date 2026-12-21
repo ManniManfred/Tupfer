@@ -110,14 +110,14 @@ public static class Updater
                 await using var file = File.OpenRead(path);
                 var hash = Convert.ToHexStringLower(await SHA256.HashDataAsync(file, cancel));
                 if (hash != release.Sha256)
-                    throw new InvalidDataException("Die Prüfsumme der heruntergeladenen Datei stimmt nicht.");
+                    throw new InvalidDataException(Loc.T("Die Prüfsumme der heruntergeladenen Datei stimmt nicht."));
             }
             return path;
         }
         catch (UnauthorizedAccessException) when (AppImage != null)
         {
             throw new UnauthorizedAccessException(
-                $"Keine Schreibrechte im Ordner {Path.GetDirectoryName(AppImage)}. Die neue Version bitte von der Download-Seite laden.");
+                Loc.F($"Keine Schreibrechte im Ordner {Path.GetDirectoryName(AppImage)}. Die neue Version bitte von der Download-Seite laden."));
         }
         catch
         {

@@ -31,14 +31,14 @@ public static class SvgExporter
             new XAttribute("viewBox", $"0 0 {N(page.WidthMm)} {N(page.HeightMm)}"),
             new XElement(Svg + "title", page.Name));
 
-        var elements = Layer("elemente", "Bilder, Texte und Farbflächen");
+        var elements = Layer("elemente", Loc.T("Bilder, Texte und Farbflächen"));
         foreach (var e in page.Elements)
             if (Element(e, warnings) is { } x)
                 elements.Add(x);
         root.Add(elements);
 
         // Ausgeblendet: sonst würden die Flächen beim Weiterverwenden der Grafik mitgedruckt
-        var areas = Layer("oid-flaechen", "OID-Flächen");
+        var areas = Layer("oid-flaechen", Loc.T("OID-Flächen"));
         areas.Add(new XAttribute("data-tupfer", "oid-areas"), new XAttribute("style", "display:none"));
         foreach (var a in page.Areas)
             areas.Add(Area(a));
@@ -81,7 +81,7 @@ public static class SvgExporter
     {
         if (!File.Exists(e.ImagePath))
         {
-            warnings?.Add($"Bild „{e.FileName}“ nicht gefunden.");
+            warnings?.Add(Loc.F($"Bild „{e.FileName}“ nicht gefunden."));
             return null;
         }
         var mime = Path.GetExtension(e.ImagePath).ToLowerInvariant() switch

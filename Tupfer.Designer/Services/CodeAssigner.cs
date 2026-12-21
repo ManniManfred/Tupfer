@@ -20,7 +20,7 @@ public static class CodeAssigner
         if (project.Stop.HasValue) used.Add(project.Stop.Value);
 
         using var available = OidCode.CodesFor(project.ProductId).Where(c => !used.Contains(c)).GetEnumerator();
-        int Next() => available.MoveNext() ? available.Current : throw new InvalidOperationException("Keine freien OID-Codes mehr.");
+        int Next() => available.MoveNext() ? available.Current : throw new InvalidOperationException(Loc.T("Keine freien OID-Codes mehr."));
 
         // tttool reserviert immer die ersten beiden freien Codes für replay und stop
         int replay = Next();

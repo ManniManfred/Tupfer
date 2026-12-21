@@ -17,7 +17,7 @@ public static class PrinterTest
     public record Variant(string Letter, int Dpi, int PixelSize)
     {
         public string Script => $"variante_{Letter.ToLowerInvariant()}";
-        public string Description => $"{Dpi} dpi, Punktgröße {PixelSize}";
+        public string Description => Loc.F($"{Dpi} dpi, Punktgröße {PixelSize}");
     }
 
     public static IReadOnlyList<Variant> Variants { get; } = new[]
@@ -32,18 +32,19 @@ public static class PrinterTest
 
     public static ProjectFile CreateProject()
     {
+        var language = Loc.SpeechLanguage;
         var project = new ProjectFile
         {
             ProductId = ProductId,
-            Comment = "Druckertest fuer den tiptoi-Stift",
-            Language = "de",
+            Comment = Loc.In(language, "Druckertest fuer den tiptoi-Stift"),
+            Language = language,
             Welcome = "willkommen",
         };
-        project.Speak.Add(new SpeakEntry { Name = "willkommen", Text = "Druckertest bereit. Tippe auf ein Testfeld." });
+        project.Speak.Add(new SpeakEntry { Name = "willkommen", Text = Loc.In(language, "Druckertest bereit. Tippe auf ein Testfeld.") });
         foreach (var v in Variants)
         {
             project.Scripts.Add(new ScriptEntry { Name = v.Script, Lines = { $"P({v.Script})" } });
-            project.Speak.Add(new SpeakEntry { Name = v.Script, Text = $"Variante {v.Letter}. {v.Dpi} d p i, Punktgröße {v.PixelSize}." });
+            project.Speak.Add(new SpeakEntry { Name = v.Script, Text = string.Format(Loc.In(language, "Variante {0}. {1} d p i, Punktgröße {2}."), v.Letter, v.Dpi, v.PixelSize) });
         }
         CodeAssigner.Assign(project);
         return project;
@@ -52,14 +53,14 @@ public static class PrinterTest
     public static PdfPageSpec CreatePage(ProjectFile project)
     {
         var page = new PdfPageSpec();
-        page.Texts.Add(new PdfText(15, 12, 18, "Druckertest für den tiptoi-Stift"));
+        page.Texts.Add(new PdfText(15, 12, 18, Loc.T("Druckertest für den tiptoi-Stift")));
         string[] help =
         {
-            $"1. {BaseName}.gme auf den Stift kopieren.",
-            "2. Diese Seite in Originalgröße drucken: keine Skalierung („Tatsächliche Größe“ / 100 %),",
-            "    höchste Druckqualität, keine Tonersparfunktion.",
-            "3. In einer Zeile zuerst „Anmelden“, dann „Test“ antippen. Der Stift nennt die erkannte Variante.",
-            "4. Die zuverlässigste Variante im Designer unter Projekt → Druckauflösung / Punktgröße eintragen.",
+            Loc.F($"1. {BaseName}.gme auf den Stift kopieren."),
+            Loc.T("2. Diese Seite in Originalgröße drucken: keine Skalierung („Tatsächliche Größe“ / 100 %),"),
+            Loc.T("    höchste Druckqualität, keine Tonersparfunktion."),
+            Loc.T("3. In einer Zeile zuerst „Anmelden“, dann „Test“ antippen. Der Stift nennt die erkannte Variante."),
+            Loc.T("4. Die zuverlässigste Variante im Designer unter Projekt → Druckauflösung / Punktgröße eintragen."),
         };
         for (int i = 0; i < help.Length; i++)
             page.Texts.Add(new PdfText(15, 24 + i * 5.5, 10, help[i]));
@@ -71,18 +72,18 @@ public static class PrinterTest
             double y = top + i * rowHeight;
             int code = project.Scripts.First(s => s.Name == v.Script).Code!.Value;
 
-            page.Texts.Add(new PdfText(15, y + 7, 16, $"Variante {v.Letter}"));
+            page.Texts.Add(new PdfText(15, y + 7, 16, Loc.F($"Variante {v.Letter}")));
             page.Texts.Add(new PdfText(15, y + 15, 10, v.Description));
 
             page.Frames.Add((69, y - 1, field + 2, field + 2));
             page.Frames.Add((104, y - 1, 92, field + 2));
             page.Areas.Add(new OidArea(70, y, field, field, (int)ProductId, v.Dpi, v.PixelSize));
-            page.Texts.Add(new PdfText(70, y + field + 2.5, 8, "Anmelden"));
+            page.Texts.Add(new PdfText(70, y + field + 2.5, 8, Loc.T("Anmelden")));
 
             page.Areas.Add(new OidArea(105, y, 90, field, code, v.Dpi, v.PixelSize));
-            page.Texts.Add(new PdfText(105, y + field + 2.5, 8, $"Test {v.Letter} (OID {code})"));
+            page.Texts.Add(new PdfText(105, y + field + 2.5, 8, Loc.F($"Test {v.Letter} (OID {code})")));
         }
-        page.Texts.Add(new PdfText(15, 282, 8, $"Produkt-ID {ProductId} · erzeugt mit Tupfer Designer"));
+        page.Texts.Add(new PdfText(15, 282, 8, Loc.F($"Produkt-ID {ProductId} · erzeugt mit Tupfer Designer")));
         return page;
     }
 

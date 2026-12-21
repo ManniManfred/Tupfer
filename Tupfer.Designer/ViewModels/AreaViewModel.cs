@@ -1,12 +1,25 @@
+using Tupfer.Designer.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Tupfer.Designer.Model;
 
 namespace Tupfer.Designer.ViewModels;
 
 /// <summary>Auswahl für das Ziel einer Fläche. „Sprachausgabe“ ist ein Skript, das nur einen Text abspielt.</summary>
-public record TargetOption(AreaTarget Value, string Name, bool Speak = false);
+public record TargetOption(AreaTarget Value, string Key, bool Speak = false)
+{
+    public string Name => Loc.T(Key);
 
-public record ShapeOption(AreaShape Value, string Name);
+    /// <summary>Zum Binden: folgt einem Sprachwechsel.</summary>
+    public LocText Text => Loc.Text(Key);
+}
+
+public record ShapeOption(AreaShape Value, string Key)
+{
+    public string Name => Loc.T(Key);
+
+    /// <summary>Zum Binden: folgt einem Sprachwechsel.</summary>
+    public LocText Text => Loc.Text(Key);
+}
 
 /// <summary>
 /// Eine Fläche auf einer Seite, die mit einem OID-Code bedruckt wird. Maße in mm.
@@ -17,18 +30,18 @@ public partial class AreaViewModel : ObservableObject, IPolygonShape
 {
     public static IReadOnlyList<TargetOption> TargetOptions { get; } = new[]
     {
-        new TargetOption(AreaTarget.Script, "Skript"),
-        new TargetOption(AreaTarget.Script, "Sprachausgabe", Speak: true),
-        new TargetOption(AreaTarget.Product, "Produkt (Anmelden)"),
-        new TargetOption(AreaTarget.Replay, "Wiederholen"),
-        new TargetOption(AreaTarget.Stop, "Stopp"),
+        new TargetOption(AreaTarget.Script, Loc.N("Skript")),
+        new TargetOption(AreaTarget.Script, Loc.N("Sprachausgabe"), Speak: true),
+        new TargetOption(AreaTarget.Product, Loc.N("Produkt (Anmelden)")),
+        new TargetOption(AreaTarget.Replay, Loc.N("Wiederholen")),
+        new TargetOption(AreaTarget.Stop, Loc.N("Stopp")),
     };
 
     public static IReadOnlyList<ShapeOption> ShapeOptions { get; } = new[]
     {
-        new ShapeOption(AreaShape.Rectangle, "Rechteck"),
-        new ShapeOption(AreaShape.Ellipse, "Kreis / Ellipse"),
-        new ShapeOption(AreaShape.Polygon, "Polygon"),
+        new ShapeOption(AreaShape.Rectangle, Loc.N("Rechteck")),
+        new ShapeOption(AreaShape.Ellipse, Loc.N("Kreis / Ellipse")),
+        new ShapeOption(AreaShape.Polygon, Loc.N("Polygon")),
     };
 
     public AreaViewModel(ProjectViewModel project)
@@ -128,7 +141,7 @@ public partial class AreaViewModel : ObservableObject, IPolygonShape
         IsRectangle ? x >= X && x <= X + Width && y >= Y && y <= Y + Height : AreaGeometry.Contains(Outline(), x, y);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TargetOption), nameof(IsScript), nameof(Oid), nameof(Caption), nameof(SpeakEntry), nameof(HasSpeakEntry),
+    [NotifyPropertyChangedFor(nameof(TargetOption), nameof(IsScript), nameof(Oid), nameof(OidText), nameof(Caption), nameof(SpeakEntry), nameof(HasSpeakEntry),
         nameof(IsSpeakMode), nameof(IsScriptMode))]
     AreaTarget _target;
 
@@ -212,6 +225,9 @@ public partial class AreaViewModel : ObservableObject, IPolygonShape
         _ => Project.Scripts.FirstOrDefault(s => s.Name == _script)?.Code,
     };
 
+    /// <summary>Code für die Anzeige, mit Hinweis, wenn das Skript fehlt.</summary>
+    public string OidText => Oid?.ToString() ?? Loc.T("– (Skript fehlt)");
+
     public string Caption
     {
         get
@@ -219,7 +235,7 @@ public partial class AreaViewModel : ObservableObject, IPolygonShape
             var name = Target == AreaTarget.Script ? _script : TargetOption.Name;
             if (!string.IsNullOrWhiteSpace(Label))
                 name = Label;
-            return Oid is { } oid ? $"{name} ({oid})" : $"{name} (kein Code)";
+            return Oid is { } oid ? $"{name} ({oid})" : Loc.F($"{name} (kein Code)");
         }
     }
 
@@ -228,6 +244,7 @@ public partial class AreaViewModel : ObservableObject, IPolygonShape
     public void RefreshOid()
     {
         OnPropertyChanged(nameof(Oid));
+        OnPropertyChanged(nameof(OidText));
         OnPropertyChanged(nameof(Caption));
         OnPropertyChanged(nameof(SpeakEntry));
         OnPropertyChanged(nameof(HasSpeakEntry));

@@ -113,7 +113,7 @@ public static class ProjectStore
     public static void Save(ProjectFile project, string path) => File.WriteAllText(path, ToJson(project));
 
     public static ProjectFile FromJson(string json) =>
-        JsonSerializer.Deserialize<ProjectFile>(json, Options) ?? throw new InvalidDataException("Leere Projektdatei.");
+        JsonSerializer.Deserialize<ProjectFile>(json, Options) ?? throw new InvalidDataException(Loc.T("Leere Projektdatei."));
 
     public static string ToJson(ProjectFile project) => JsonSerializer.Serialize(project, Options);
 
@@ -232,7 +232,7 @@ public static class ProjectStore
                         .Where(n => n.EndsWith(LegacyExtension, StringComparison.OrdinalIgnoreCase))
                         .OrderBy(n => n.Count(c => c == '/')).ThenBy(n => n, StringComparer.Ordinal)
                         .FirstOrDefault()
-                    ?? throw new InvalidDataException("Die Datei enthält kein Tupfer-Projekt.");
+                    ?? throw new InvalidDataException(Loc.T("Die Datei enthält kein Tupfer-Projekt."));
         }
         // Schützt auch vor Einträgen, die aus dem Verzeichnis hinausführen (../)
         ZipFile.ExtractToDirectory(path, dir, overwriteFiles: true);

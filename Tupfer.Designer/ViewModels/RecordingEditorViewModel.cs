@@ -29,7 +29,7 @@ public partial class RecordingEditorViewModel : ObservableObject
 
     public double Seconds => Samples.Length / (double)Audio.SampleRate;
 
-    public string Title => $"Aufnahme „{Speak.Name}“ bearbeiten";
+    public string Title => Loc.F($"Aufnahme „{Speak.Name}“ bearbeiten");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RangeText))]
@@ -66,7 +66,7 @@ public partial class RecordingEditorViewModel : ObservableObject
     public bool HasCuts => Cuts.Count > 0;
 
     public string MarkText => HasMark
-        ? $"Markiert: {MarkStart * Seconds:0.00} s bis {MarkEnd * Seconds:0.00} s ({(MarkEnd - MarkStart) * Seconds:0.00} s)"
+        ? Loc.F($"Markiert: {MarkStart * Seconds:0.00} s bis {MarkEnd * Seconds:0.00} s ({(MarkEnd - MarkStart) * Seconds:0.00} s)")
         : "";
 
     /// <summary>Stelle, die beim Anhören gerade erklingt (Anteil der ganzen Aufnahme); negativ = keine Wiedergabe.</summary>
@@ -112,9 +112,9 @@ public partial class RecordingEditorViewModel : ObservableObject
     {
         get
         {
-            var text = $"Von {Start * Seconds:0.00} s bis {End * Seconds:0.00} s – Länge {Kept.Sum(k => k.Length) * Seconds:0.00} s von {Seconds:0.00} s";
+            var text = Loc.F($"Von {Start * Seconds:0.00} s bis {End * Seconds:0.00} s – Länge {Kept.Sum(k => k.Length) * Seconds:0.00} s von {Seconds:0.00} s");
             int removed = Kept.Count - 1;
-            return removed > 0 ? text + $", {removed} {(removed == 1 ? "Stelle" : "Stellen")} herausgeschnitten" : text;
+            return removed > 0 ? text + (removed == 1 ? Loc.F($", {removed} Stelle herausgeschnitten") : Loc.F($", {removed} Stellen herausgeschnitten")) : text;
         }
     }
 

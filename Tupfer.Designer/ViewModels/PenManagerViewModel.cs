@@ -23,7 +23,7 @@ public partial class PenItem(PenProduct product) : ObservableObject
 
     public bool IsOfficial => Product.IsOfficial;
 
-    public string Kind => Product.Error != null ? "Fehler" : IsOfficial ? "Ravensburger" : "Eigenes Projekt";
+    public string Kind => Product.Error != null ? Loc.T("Fehler") : IsOfficial ? "Ravensburger" : Loc.T("Eigenes Projekt");
 
     public string Title => Entry?.Title
                            ?? (IsOfficial || Product.Comment.Length == 0 ? Path.GetFileNameWithoutExtension(Product.RelativePath) : Product.Comment);
@@ -31,7 +31,7 @@ public partial class PenItem(PenProduct product) : ObservableObject
     public string Details => string.Join(" · ", new[]
     {
         Product.RelativePath,
-        Product.ProductId is { } id ? $"Produkt-ID {id}" : null,
+        Product.ProductId is { } id ? Loc.F($"Produkt-ID {id}") : null,
         PenManager.FormatSize(Product.Size),
         Product.Date?.ToString("dd.MM.yyyy"),
         Product.Error,
@@ -57,10 +57,10 @@ public partial class CatalogItem(CatalogEntry entry) : ObservableObject
     public string Details => string.Join(" · ", new[]
     {
         Entry.Category,
-        Entry.ArticleNumbers.Length > 0 ? $"Art.-Nr. {Entry.ArticleNumbers}" : null,
-        Entry.ProductId is { } id ? $"Produkt-ID {id}" : null,
+        Entry.ArticleNumbers.Length > 0 ? Loc.F($"Art.-Nr. {Entry.ArticleNumbers}") : null,
+        Entry.ProductId is { } id ? Loc.F($"Produkt-ID {id}") : null,
         Entry.Size is { } size ? PenManager.FormatSize(size) : null,
-        Entry.Version?.ToString("'Stand' dd.MM.yyyy"),
+        Entry.Version is { } version ? Loc.F($"Stand {version:dd.MM.yyyy}") : null,
     }.Where(s => !string.IsNullOrEmpty(s)));
 
     /// <summary>Kurzfassung für die Kachel: Produkt-ID und Größe, darunter der Stand.</summary>
@@ -68,10 +68,10 @@ public partial class CatalogItem(CatalogEntry entry) : ObservableObject
     {
         string.Join(" · ", new[]
         {
-            Entry.ProductId is { } id ? $"Produkt-ID {id}" : null,
+            Entry.ProductId is { } id ? Loc.F($"Produkt-ID {id}") : null,
             Entry.Size is { } size ? PenManager.FormatSize(size) : null,
         }.Where(s => s != null)),
-        Entry.Version?.ToString("'Stand' dd.MM.yyyy") ?? "",
+        Entry.Version is { } version ? Loc.F($"Stand {version:dd.MM.yyyy}") : "",
     });
 
     /// <summary>Alles zum Produkt (Titel ungekürzt, Rubrik, Artikelnummern) für den Tooltip der Kachel.</summary>
@@ -79,15 +79,15 @@ public partial class CatalogItem(CatalogEntry entry) : ObservableObject
 
     public string StateText => State switch
     {
-        CatalogState.Installed => "auf dem Stift",
-        CatalogState.UpdateAvailable => "Update verfügbar",
+        CatalogState.Installed => Loc.T("auf dem Stift"),
+        CatalogState.UpdateAvailable => Loc.T("Update verfügbar"),
         _ => "",
     };
 
     public bool IsInstalled => State == CatalogState.Installed;
     public bool HasUpdate => State == CatalogState.UpdateAvailable;
     public bool CanInstall => State != CatalogState.Installed;
-    public string ActionText => State == CatalogState.UpdateAvailable ? "Aktualisieren" : "Installieren";
+    public string ActionText => State == CatalogState.UpdateAvailable ? Loc.T("Aktualisieren") : Loc.T("Installieren");
 }
 
 /// <summary>
@@ -221,8 +221,8 @@ public partial class PenManagerViewModel : ObservableObject
             Status = _mountProblem;
         else if (SelectedDrive == null && !Status.Contains("Ravensburger"))
             Status = ShowBrowserPenHint
-                ? (CanPickFolder ? "Den Stift verbinden und mit „Ordner wählen …“ sein Laufwerk auswählen." : "")
-                : "Kein Stift gefunden: Er muss angeschlossen sein und sich als Laufwerk „tiptoi“ melden. Oder „Ordner wählen …“.";
+                ? (CanPickFolder ? Loc.T("Den Stift verbinden und mit „Ordner wählen …“ sein Laufwerk auswählen.") : "")
+                : Loc.T("Kein Stift gefunden: Er muss angeschlossen sein und sich als Laufwerk „tiptoi“ melden. Oder „Ordner wählen …“.");
     }
 
     /// <summary>Sucht erneut nach Stiften und liest den gewählten neu ein.</summary>
@@ -266,7 +266,7 @@ public partial class PenManagerViewModel : ObservableObject
         IPenDrive? drive = null;
         if (PenDrives.PickFolder != null)
             drive = await PenDrives.PickFolder();
-        else if (Dialogs != null && await Dialogs.PickFolderAsync("Laufwerk bzw. Ordner des Stifts wählen") is { } path)
+        else if (Dialogs != null && await Dialogs.PickFolderAsync(Loc.T("Laufwerk bzw. Ordner des Stifts wählen")) is { } path)
             drive = new FolderPenDrive(path);
         if (drive == null)
             return;
@@ -295,15 +295,15 @@ public partial class PenManagerViewModel : ObservableObject
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             _products = [];
-            Status = $"Der Stift „{drive.Name}“ lässt sich nicht lesen ({e.Message}). Ist er noch verbunden?";
+            Status = Loc.F($"Der Stift „{drive.Name}“ lässt sich nicht lesen ({e.Message}). Ist er noch verbunden?");
         }
         var space = drive.GetSpace();
         SpaceText = space is { } s
-            ? $"{PenManager.FormatSize(s.Free)} frei von {PenManager.FormatSize(s.Total)}"
-            : "Freier Speicher unbekannt (im Browser nicht ermittelbar)";
+            ? Loc.F($"{PenManager.FormatSize(s.Free)} frei von {PenManager.FormatSize(s.Total)}")
+            : Loc.T("Freier Speicher unbekannt (im Browser nicht ermittelbar)");
         UsedFraction = space is { Total: > 0 } t ? 1 - (double)t.Free / t.Total : 0;
         int official = _products.Count(p => p.IsOfficial);
-        PenSummary = $"{_products.Count} GME-Datei(en): {official} von Ravensburger, {_products.Count - official} eigene";
+        PenSummary = Loc.F($"{_products.Count} GME-Datei(en): {official} von Ravensburger, {_products.Count - official} eigene");
         Rebuild();
     }
 
@@ -325,13 +325,13 @@ public partial class PenManagerViewModel : ObservableObject
         }
 
         var warnings = duplicates
-            .Select(g => $"Doppelte Produkt-ID {g.Key}: {string.Join(", ", g.Select(p => p.RelativePath))} – der Stift nimmt dann womöglich die falsche Datei.")
+            .Select(g => Loc.F($"Doppelte Produkt-ID {g.Key}: {string.Join(", ", g.Select(p => p.RelativePath))} – der Stift nimmt dann womöglich die falsche Datei."))
             .ToList();
         if (_projectProductId is { } own && _products.Any(p => p.ProductId == own))
-            warnings.Add($"Die Produkt-ID des geöffneten Projekts ({own}) ist auf dem Stift belegt.");
+            warnings.Add(Loc.F($"Die Produkt-ID des geöffneten Projekts ({own}) ist auf dem Stift belegt."));
         int updates = PenItems.Count(i => i.UpdateAvailable);
         if (updates > 0)
-            warnings.Add($"{updates} Ravensburger-Produkt(e) mit Update – siehe Katalog.");
+            warnings.Add(Loc.F($"{updates} Ravensburger-Produkt(e) mit Update – siehe Katalog."));
         Warnings = string.Join(Environment.NewLine, warnings);
 
         foreach (var item in _allCatalogItems)
@@ -364,7 +364,7 @@ public partial class PenManagerViewModel : ObservableObject
         _catalog = snapshot.Entries;
         _allCatalogItems.Clear();
         _allCatalogItems.AddRange(_catalog.Select(e => new CatalogItem(e)));
-        CatalogInfo = $"{_catalog.Count} Produkte, Stand {snapshot.LoadedAt:dd.MM.yyyy HH:mm}";
+        CatalogInfo = Loc.F($"{_catalog.Count} Produkte, Stand {snapshot.LoadedAt:dd.MM.yyyy HH:mm}");
         Rebuild();
         _ = LoadThumbnailsAsync();
     }
@@ -383,8 +383,8 @@ public partial class PenManagerViewModel : ObservableObject
             var snapshot = new CatalogSnapshot { LoadedAt = DateTime.Now, Entries = entries };
             RavensburgerCatalog.SaveCache(snapshot);
             SetCatalog(snapshot);
-            Status = $"Katalog geladen: {entries.Count} Produkte.";
-            _log($"Ravensburger-Katalog geladen: {entries.Count} Produkte");
+            Status = Loc.F($"Katalog geladen: {entries.Count} Produkte.");
+            _log(Loc.F($"Ravensburger-Katalog geladen: {entries.Count} Produkte"));
         });
     }
 
@@ -429,18 +429,18 @@ public partial class PenManagerViewModel : ObservableObject
             return;
         if (SelectedDrive is not { } drive)
         {
-            Status = "Kein Stift gewählt: Stift anschließen und „Neu einlesen“ oder „Ordner wählen …“.";
+            Status = Loc.T("Kein Stift gewählt: Stift anschließen und „Neu einlesen“ oder „Ordner wählen …“.");
             return;
         }
         await Run(async cancel =>
         {
             using var http = RavensburgerCatalog.CreateHttpClient(Handler);
-            Status = $"Lade „{item.Title}“ …";
+            Status = Loc.F($"Lade „{item.Title}“ …");
             Progress = 0;
             await PenManager.InstallAsync(drive, new RavensburgerCatalog(http), item.Entry, item.OnPen,
                 new Progress<double>(p => Progress = p), cancel);
-            Status = $"„{item.Title}“ ist auf dem Stift. Vor dem Abziehen den Stift auswerfen.";
-            _log($"Auf den Stift installiert: {item.Entry.FileName}");
+            Status = Loc.F($"„{item.Title}“ ist auf dem Stift. Vor dem Abziehen den Stift auswerfen.");
+            _log(Loc.F($"Auf den Stift installiert: {item.Entry.FileName}"));
         });
         await RefreshPen();
     }
@@ -460,15 +460,15 @@ public partial class PenManagerViewModel : ObservableObject
     {
         if (item == null || SelectedDrive is not { } drive)
             return;
-        var question = $"„{item.Title}“ ({item.Product.RelativePath}, {PenManager.FormatSize(item.Product.Size)}) vom Stift löschen?" +
-                       (item.IsOfficial ? " Ravensburger-Produkte lassen sich später wieder installieren." : " Eigene Projekte lassen sich nur neu erstellen.");
+        var question = Loc.F($"„{item.Title}“ ({item.Product.RelativePath}, {PenManager.FormatSize(item.Product.Size)}) vom Stift löschen?") +
+                       (item.IsOfficial ? Loc.T(" Ravensburger-Produkte lassen sich später wieder installieren.") : Loc.T(" Eigene Projekte lassen sich nur neu erstellen."));
         if (Dialogs != null && !await Dialogs.ConfirmAsync(question))
             return;
         await Run(async _ =>
         {
             await drive.DeleteAsync(item.Product.RelativePath);
-            Status = $"Gelöscht: {item.Product.RelativePath}";
-            _log($"Vom Stift gelöscht: {item.Product.RelativePath}");
+            Status = Loc.F($"Gelöscht: {item.Product.RelativePath}");
+            _log(Loc.F($"Vom Stift gelöscht: {item.Product.RelativePath}"));
         });
         await RefreshPen();
     }
@@ -500,7 +500,7 @@ public partial class PenManagerViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            Status = "Abgebrochen.";
+            Status = Loc.T("Abgebrochen.");
         }
         catch (Exception e) when (e is PenException or RavensburgerException)
         {
@@ -508,7 +508,7 @@ public partial class PenManagerViewModel : ObservableObject
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Status = $"Fehler: {e.Message} – ist der Stift noch verbunden?";
+            Status = Loc.F($"Fehler: {e.Message} – ist der Stift noch verbunden?");
         }
         finally
         {

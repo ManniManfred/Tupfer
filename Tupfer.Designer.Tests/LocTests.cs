@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Net;
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -19,29 +18,13 @@ public class LocTests : IDisposable
 {
     public void Dispose() => Loc.Apply(Loc.SourceLanguage);
 
-    static readonly Regex TrPattern = new(@"\{l:Tr '((?:[^'\\]|\\.)*)'\}");
-    static readonly Regex CodePattern = new(@"\bT\(""((?:[^""\\]|\\.)*)""\)");
-
-    /// <summary>
-    /// Alle Schlüssel der Oberfläche: aus den .axaml-Dateien (deutscher Text, wie ihn die Markup-Extension erhält)
-    /// und aus <c>Loc.T("…")</c> bzw. <c>T("…")</c> im C#-Code.
-    /// </summary>
     static HashSet<string> UiKeys()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Tupfer.sln")))
             dir = dir.Parent;
         Assert.NotNull(dir);
-        var source = Path.Combine(dir.FullName, "Tupfer.Designer");
-        var keys = new HashSet<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(source, "Views"), "*.axaml"))
-            foreach (Match m in TrPattern.Matches(File.ReadAllText(file)))
-                keys.Add(WebUtility.HtmlDecode(Regex.Replace(m.Groups[1].Value, @"\\(.)", "$1")));
-        foreach (var file in Directory.GetFiles(source, "*.cs", SearchOption.AllDirectories)
-                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")))
-            foreach (Match m in CodePattern.Matches(File.ReadAllText(file)))
-                keys.Add(Regex.Unescape(m.Groups[1].Value));
-        return keys;
+        return LocKeys.Find(dir.FullName);
     }
 
     public static TheoryData<string> Translations() =>
@@ -65,9 +48,56 @@ public class LocTests : IDisposable
         foreach (var (german, text) in Loc.Load(code))
         {
             Assert.True(german.Count(c => c == '\n') == text.Count(c => c == '\n'), $"{code}: Zeilen in „{german}“");
-            Assert.True(Regex.Matches(german, @"\{\d+\}|%s").Count == Regex.Matches(text, @"\{\d+\}|%s").Count, $"{code}: Platzhalter in „{german}“");
+            Assert.True(Placeholders(german).SequenceEqual(Placeholders(text)), $"{code}: Platzhalter in „{german}“");
+            Assert.True(Edges(german) == Edges(text), $"{code}: Leerzeichen am Rand von „{german}“");
             Assert.True(german.EndsWith('…') == text.EndsWith('…'), $"{code}: „…“ in „{german}“");
         }
+    }
+
+    /// <summary>Platzhalter samt Format in beliebiger Reihenfolge, z. B. „{0}“, „{1:0.0}“, „%s“.</summary>
+    static IEnumerable<string> Placeholders(string text) =>
+        Regex.Matches(text, @"\{\d+[^}]*\}|%s").Select(m => m.Value).Order(StringComparer.Ordinal);
+
+    /// <summary>Leerzeichen am Rand zählen, weil manche Texte aneinandergehängt werden.</summary>
+    static (int, int) Edges(string text) => (text.Length - text.TrimStart(' ').Length, text.Length - text.TrimEnd(' ').Length);
+
+    [Fact]
+    public void TextMitWertenWirdUebersetzt()
+    {
+        var (path, seconds) = ("a{b}.wav", 1.25);
+        Assert.Equal($"Gespeichert: {path}", Loc.F($"Gespeichert: {path}"));
+        Assert.Equal($"{{x}} {seconds:0.0} s, {path}", Loc.F($"{{x}} {seconds:0.0} s, " + $"{path}"));
+        Loc.Apply("en");
+        Assert.Equal("Saved: a{b}.wav", Loc.F($"Gespeichert: {path}"));
+        Assert.Equal("Error – Print booklet: x", Loc.F($"Fehler bei {Loc.T("Broschüre drucken")}: {"x"}"));
+    }
+
+    [Fact]
+    public void StiftSprichtInDerSpracheDesProjekts()
+    {
+        Loc.Apply("en");
+        Assert.Equal("en", Loc.SpeechLanguage);
+        Assert.Equal("Wo ist {0}?", Loc.In("de", "Wo ist {0}?"));
+        Assert.Equal("Où est {0} ?", Loc.In("fr", "Wo ist {0}?"));
+        Assert.Equal("Wo ist {0}?", Loc.In("it", "Wo ist {0}?"));
+        Loc.Apply("pt"); // keine portugiesische Stimme vorhanden
+        Assert.Equal("de", Loc.SpeechLanguage);
+    }
+
+    [Fact]
+    public void AuswahllistenUndStimmenFolgenDemSprachwechsel()
+    {
+        var project = new ViewModels.ProjectViewModel(_ => { }) { Language = "de", Voice = "de_DE-kerstin-low" };
+        project.Speak.Add(new ViewModels.SpeakViewModel { Name = "a", Text = "A", Voice = "de_DE-ramona-low" });
+        Assert.Contains(project.VoiceOptions, v => v.Name == "Kerstin – weiblich");
+        Assert.Equal("Keine", project.NoMaster.Name);
+        Loc.Apply("en");
+        project.RefreshTexts();
+        Assert.Contains(project.VoiceOptions, v => v.Name == "Kerstin – female");
+        Assert.Equal("None", project.NoMaster.Name);
+        Assert.Equal("de_DE-kerstin-low", project.Voice);
+        Assert.Equal("de_DE-ramona-low", project.Speak[0].Voice);
+        Assert.All(ViewModels.ElementViewModel.AlignOptions, o => Assert.Equal(Loc.T(o.Key), o.Text.Value));
     }
 
     [Fact]

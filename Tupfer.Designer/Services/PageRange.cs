@@ -24,7 +24,7 @@ public static class PageRange
             if (dash < 0)
             {
                 if (!int.TryParse(part, out from))
-                    return Fail(out error, $"„{part}“ ist keine Seitenzahl.");
+                    return Fail(out error, Loc.F($"„{part}“ ist keine Seitenzahl."));
                 to = from;
             }
             else
@@ -32,25 +32,25 @@ public static class PageRange
                 var left = part[..dash];
                 var right = part[(dash + 1)..];
                 if (left.Length == 0 && right.Length == 0)
-                    return Fail(out error, "„-“ ohne Seitenzahl.");
+                    return Fail(out error, Loc.T("„-“ ohne Seitenzahl."));
                 if (left.Length == 0) from = 1;
                 else if (!int.TryParse(left, out from))
-                    return Fail(out error, $"„{part}“ ist kein Seitenbereich.");
+                    return Fail(out error, Loc.F($"„{part}“ ist kein Seitenbereich."));
                 if (right.Length == 0) to = pageCount;
                 else if (!int.TryParse(right, out to))
-                    return Fail(out error, $"„{part}“ ist kein Seitenbereich.");
+                    return Fail(out error, Loc.F($"„{part}“ ist kein Seitenbereich."));
                 if (from > to)
-                    return Fail(out error, $"„{part}“: Die erste Seite ist größer als die letzte.");
+                    return Fail(out error, Loc.F($"„{part}“: Die erste Seite ist größer als die letzte."));
             }
             if (from < 1 || to > pageCount)
                 return Fail(out error, pageCount == 1
-                    ? "Es gibt nur eine Seite."
-                    : $"„{part}“ liegt außerhalb der Seiten 1 bis {pageCount}.");
+                    ? Loc.T("Es gibt nur eine Seite.")
+                    : Loc.F($"„{part}“ liegt außerhalb der Seiten 1 bis {pageCount}."));
             for (var p = from; p <= to; p++)
                 pages.Add(p - 1);
         }
         if (pages.Count == 0)
-            return Fail(out error, "Keine Seite angegeben.");
+            return Fail(out error, Loc.T("Keine Seite angegeben."));
         return pages.ToList();
     }
 

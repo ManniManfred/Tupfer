@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.Text;
 
 namespace Tupfer.Designer.Gme;
@@ -88,7 +89,7 @@ public class GmeWriter
     void Seek(uint to)
     {
         if (Pos > to)
-            throw new InvalidOperationException($"Kopfdaten zu lang (0x{Pos:X} > 0x{to:X}). Kommentar oder Sprache kürzen.");
+            throw new InvalidOperationException(Loc.F($"Kopfdaten zu lang (0x{Pos:X} > 0x{to:X}). Kommentar oder Sprache kürzen."));
         while (Pos < to)
             U8(0);
     }
@@ -138,7 +139,7 @@ public class GmeWriter
     void PutScriptTable(SortedDictionary<ushort, List<ResLine>> scripts)
     {
         if (scripts.Count == 0)
-            throw new InvalidOperationException("Das Projekt enthält keine Skripte.");
+            throw new InvalidOperationException(Loc.T("Das Projekt enthält keine Skripte."));
         ushort first = scripts.Keys.First(), last = scripts.Keys.Last();
         U32(last);
         U32(first);

@@ -220,7 +220,7 @@ public partial class PageViewModel : ObservableObject
     {
         var element = new ElementViewModel(Project, ElementKind.Text)
         {
-            Text = "Text",
+            Text = Loc.T("Text"),
             FontFamily = ElementViewModel.DefaultFont,
             Width = 60,
             Height = 15,

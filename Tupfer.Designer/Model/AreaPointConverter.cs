@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -18,7 +19,7 @@ public class AreaPointConverter : JsonConverter<AreaPoint>
         {
             JsonTokenType.StartArray => ReadArray(ref reader),
             JsonTokenType.StartObject => ReadObject(ref reader),
-            _ => throw new JsonException("Punkt erwartet: [x,y] oder [x,y,bulge]."),
+            _ => throw new JsonException(Loc.T("Punkt erwartet: [x,y] oder [x,y,bulge].")),
         };
 
     static AreaPoint ReadArray(ref Utf8JsonReader reader)
@@ -28,11 +29,11 @@ public class AreaPointConverter : JsonConverter<AreaPoint>
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
             if (reader.TokenType != JsonTokenType.Number || count == 3)
-                throw new JsonException("Punkt erwartet: [x,y] oder [x,y,bulge].");
+                throw new JsonException(Loc.T("Punkt erwartet: [x,y] oder [x,y,bulge]."));
             values[count++] = reader.GetDouble();
         }
         if (count < 2)
-            throw new JsonException("Punkt erwartet: [x,y] oder [x,y,bulge].");
+            throw new JsonException(Loc.T("Punkt erwartet: [x,y] oder [x,y,bulge]."));
         return new AreaPoint(values[0], values[1], values[2]);
     }
 
@@ -67,7 +68,7 @@ public class AreaPointConverter : JsonConverter<AreaPoint>
     static string Number(double value) =>
         double.IsFinite(value)
             ? value.ToString("R", CultureInfo.InvariantCulture)
-            : throw new JsonException($"Ungültige Koordinate: {value}");
+            : throw new JsonException(Loc.F($"Ungültige Koordinate: {value}"));
 }
 
 /// <summary>
@@ -79,7 +80,7 @@ public class AreaPointListConverter : JsonConverter<List<AreaPoint>>
     public override List<AreaPoint> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.StartArray)
-            throw new JsonException("Punktliste erwartet.");
+            throw new JsonException(Loc.T("Punktliste erwartet."));
         var points = new List<AreaPoint>();
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
             points.Add(AreaPointConverter.ReadPoint(ref reader));

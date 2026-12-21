@@ -29,8 +29,8 @@ public partial class MainWindowViewModel
         {
             page.Select([inserted.Image, inserted.Area]);
             Log(target == AreaTarget.Product
-                ? $"Symbol „{symbol.Label}“ eingefügt: meldet das Produkt {Project.ProductId} am Stift an."
-                : $"Symbol „{symbol.Label}“ eingefügt.");
+                ? Loc.F($"Symbol „{symbol.Label}“ eingefügt: meldet das Produkt {Project.ProductId} am Stift an.")
+                : Loc.F($"Symbol „{symbol.Label}“ eingefügt."));
         }
         return result;
     }
@@ -46,7 +46,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Notice($"Das Symbol „{symbol.Label}“ ließ sich nicht anlegen: {e.Message}");
+            Notice(Loc.F($"Das Symbol „{symbol.Label}“ ließ sich nicht anlegen: {e.Message}"));
             return null;
         }
         // Bild und Fläche zusammen: ein Schritt für Rückgängig
@@ -70,7 +70,7 @@ public partial class MainWindowViewModel
         });
         if (image == null || area == null)
         {
-            Notice($"Das Symbol „{symbol.Label}“ ließ sich nicht laden.");
+            Notice(Loc.F($"Das Symbol „{symbol.Label}“ ließ sich nicht laden."));
             return null;
         }
         AreasOnly = false;

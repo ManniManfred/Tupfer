@@ -22,7 +22,7 @@ public sealed class PageExpression
         error = "";
         if (string.IsNullOrWhiteSpace(text))
         {
-            error = "Keine Bedingung angegeben.";
+            error = Loc.T("Keine Bedingung angegeben.");
             return null;
         }
         try
@@ -30,7 +30,7 @@ public sealed class PageExpression
             var parser = new Parser(Tokenize(text));
             var eval = parser.ParseOr();
             if (!parser.AtEnd)
-                throw new FormatException($"Unerwartet: „{parser.Current}“.");
+                throw new FormatException(Loc.F($"Unerwartet: „{parser.Current}“."));
             return new PageExpression(eval);
         }
         catch (FormatException ex)
@@ -89,7 +89,7 @@ public sealed class PageExpression
                 i++;
                 continue;
             }
-            throw new FormatException($"Unbekanntes Zeichen „{c}“.");
+            throw new FormatException(Loc.F($"Unbekanntes Zeichen „{c}“."));
         }
         return tokens;
     }
@@ -99,7 +99,7 @@ public sealed class PageExpression
         int _pos;
 
         public bool AtEnd => _pos >= tokens.Count;
-        public string Current => AtEnd ? "Ende" : tokens[_pos];
+        public string Current => AtEnd ? Loc.T("Ende") : tokens[_pos];
 
         bool Accept(params string[] options)
         {
@@ -208,13 +208,13 @@ public sealed class PageExpression
         Func<int, int, long> ParseAtom()
         {
             if (AtEnd)
-                throw new FormatException("Der Ausdruck endet zu früh.");
+                throw new FormatException(Loc.T("Der Ausdruck endet zu früh."));
             var token = tokens[_pos++];
             if (token == "(")
             {
                 var inner = ParseOr();
                 if (!Accept(")"))
-                    throw new FormatException("„)“ fehlt.");
+                    throw new FormatException(Loc.T("„)“ fehlt."));
                 return inner;
             }
             if (long.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
@@ -225,7 +225,7 @@ public sealed class PageExpression
                 "seiten" => (_, n) => n,
                 "wahr" => (_, _) => 1,
                 "falsch" => (_, _) => 0,
-                _ => throw new FormatException($"Unbekannt: „{token}“ (erlaubt sind seite und seiten)."),
+                _ => throw new FormatException(Loc.F($"Unbekannt: „{token}“ (erlaubt sind seite und seiten).")),
             };
         }
     }

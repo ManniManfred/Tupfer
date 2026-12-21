@@ -55,7 +55,7 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
     /// <summary>Für das Protokoll: bei Projekten der Name des Dokuments in Büro.</summary>
     public string DisplayPath(string path) =>
         IsProject(path) && Targets.TryGetValue(BrowserFileDialogs.WorkDirOf(path), out var target)
-            ? $"{target.Name} (Büro, Version {target.Version})"
+            ? Loc.F($"{target.Name} (Büro, Version {target.Version})")
             : path;
 
     /// <summary>Lädt das Dokument in ein neues Arbeitsverzeichnis. Liefert den lokalen Pfad des Projekts.</summary>
@@ -63,12 +63,12 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
     {
         var json = await BueroInterop.InfoAsync(id);
         if (json.Length == 0)
-            throw new FileNotFoundException($"Das Dokument {id} gibt es in Büro nicht (mehr).");
+            throw new FileNotFoundException(Loc.F($"Das Dokument {id} gibt es in Büro nicht (mehr)."));
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
         var name = Path.GetFileName(root.GetProperty("original_filename").GetString() ?? "");
         if (!IsProject(name))
-            throw new InvalidOperationException($"„{name}“ ist kein Tupfer-Projekt (*{ProjectStore.Extension}).");
+            throw new InvalidOperationException(Loc.F($"„{name}“ ist kein Tupfer-Projekt (*{ProjectStore.Extension})."));
         var collections = string.Join(',', root.GetProperty("collection_ids").EnumerateArray().Select(c => c.GetInt64()));
 
         var previous = Environment.CurrentDirectory;
@@ -79,7 +79,7 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
             // Version vor dem Inhalt: Wird dazwischen gespeichert, fragt das nächste Speichern lieber einmal zu oft
             var version = root.GetProperty("version").GetInt32();
             if (await BueroInterop.ReadAsync(id) is not { } base64)
-                throw new FileNotFoundException($"Das Dokument {id} gibt es in Büro nicht (mehr).");
+                throw new FileNotFoundException(Loc.F($"Das Dokument {id} gibt es in Büro nicht (mehr)."));
             await File.WriteAllBytesAsync(local, Convert.FromBase64String(base64));
             SetTarget(workDir, new Target(id, name, version, collections));
             return local;
@@ -107,7 +107,7 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         if (extension != ProjectStore.Extension)
             return await browser.SaveAsync(title, suggestedName, filterName, extension);
         // Speichern unter: neues Dokument in Büro; lokal bleibt das Projekt in seinem Verzeichnis
-        if (AskName("Name des neuen Dokuments in Büro:", ProjectStore.BaseName(suggestedName)) is not { } name)
+        if (AskName(Loc.T("Name des neuen Dokuments in Büro:"), ProjectStore.BaseName(suggestedName)) is not { } name)
             return null;
         var local = Path.Combine(Environment.CurrentDirectory, name);
         _saveAs[local] = name;
@@ -151,8 +151,8 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         if (known == null)
         {
             // Neues Projekt, Beispiel oder Datei vom eigenen Rechner: noch kein Dokument in Büro
-            var name = AskName("Projekt in Büro speichern – Name des neuen Dokuments:", ProjectStore.BaseName(path))
-                       ?? throw new OperationCanceledException("nicht in Büro gespeichert (abgebrochen).");
+            var name = AskName(Loc.T("Projekt in Büro speichern – Name des neuen Dokuments:"), ProjectStore.BaseName(path))
+                       ?? throw new OperationCanceledException(Loc.T("nicht in Büro gespeichert (abgebrochen)."));
             await CreateAsync(path, workDir, name, "");
             return;
         }
@@ -161,24 +161,24 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         var result = await BueroInterop.SaveVersionAsync(known.Id, known.Name, known.Version);
         if (result == "geaendert")
         {
-            if (!BueroInterop.Confirm($"„{known.Name}“ wurde inzwischen in Büro geändert (es gibt eine neuere Version)."
-                                      + "\n\nTrotzdem diesen Stand als neueste Version speichern? Die andere Version bleibt in Büro erhalten."))
-                throw new OperationCanceledException($"nicht gespeichert – mit „Speichern unter“ lässt sich das Projekt als eigenes Dokument sichern.");
+            if (!BueroInterop.Confirm(Loc.F($"„{known.Name}“ wurde inzwischen in Büro geändert (es gibt eine neuere Version)."
+                                      + $"\n\nTrotzdem diesen Stand als neueste Version speichern? Die andere Version bleibt in Büro erhalten.")))
+                throw new OperationCanceledException(Loc.T("nicht gespeichert – mit „Speichern unter“ lässt sich das Projekt als eigenes Dokument sichern."));
             BueroInterop.SetPending(await File.ReadAllBytesAsync(path));
             result = await BueroInterop.SaveVersionAsync(known.Id, known.Name, 0);
         }
         if (result == "fehlt")
         {
-            if (!BueroInterop.Confirm($"„{known.Name}“ gibt es in Büro nicht mehr. Als neues Dokument speichern?"))
-                throw new OperationCanceledException("nicht gespeichert (das Dokument wurde in Büro gelöscht).");
+            if (!BueroInterop.Confirm(Loc.F($"„{known.Name}“ gibt es in Büro nicht mehr. Als neues Dokument speichern?")))
+                throw new OperationCanceledException(Loc.T("nicht gespeichert (das Dokument wurde in Büro gelöscht)."));
             await CreateAsync(path, workDir, known.Name, known.Collections);
             return;
         }
         var version = int.Parse(result);
         SetTarget(workDir, known with { Version = version });
         BueroInterop.Notify(version == known.Version
-            ? $"{known.Name}: unverändert (Version {version})"
-            : $"In Büro gespeichert: {known.Name}, Version {version}", known.Id);
+            ? Loc.F($"{known.Name}: unverändert (Version {version})")
+            : Loc.F($"In Büro gespeichert: {known.Name}, Version {version}"), known.Id);
     }
 
     async Task CreateAsync(string path, string workDir, string name, string collections)
@@ -191,8 +191,8 @@ class BueroFileDialogs(BrowserFileDialogs browser) : IFileDialogs
         name = root.GetProperty("name").GetString() ?? name;
         SetTarget(workDir, new Target(id, name, root.GetProperty("version").GetInt32(), collections));
         BueroInterop.Notify(root.GetProperty("duplicate").GetBoolean()
-            ? $"Genau diesen Stand gibt es in Büro schon – weiter mit Dokument {id}"
-            : $"In Büro als neues Dokument gespeichert: {name}", id);
+            ? Loc.F($"Genau diesen Stand gibt es in Büro schon – weiter mit Dokument {id}")
+            : Loc.F($"In Büro als neues Dokument gespeichert: {name}"), id);
     }
 
     public void ProjectCreated() => browser.ProjectCreated();

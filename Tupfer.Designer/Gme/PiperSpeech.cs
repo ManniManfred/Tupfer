@@ -1,3 +1,4 @@
+using Tupfer.Designer.Services;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Formats.Tar;
@@ -87,7 +88,7 @@ public static class PiperSpeech
     {
         var parts = model.Split('-');
         if (parts.Length != 3 || parts.Any(string.IsNullOrEmpty))
-            throw new ArgumentException($"Unbekannte Stimme „{model}“.");
+            throw new ArgumentException(Loc.F($"Unbekannte Stimme „{model}“."));
         return $"{parts[0].Split('_')[0]}/{parts[0]}/{parts[1]}/{parts[2]}/{model}";
     }
 
@@ -111,7 +112,7 @@ public static class PiperSpeech
         var json = onnx + ".json";
         await DownloadAsync(VoicesUrl + path + ".onnx.json", json);
         await DownloadAsync(VoicesUrl + path + ".onnx", onnx);
-        var config = JsonNode.Parse(await File.ReadAllTextAsync(json)) ?? throw new InvalidDataException($"{json} ist leer.");
+        var config = JsonNode.Parse(await File.ReadAllTextAsync(json)) ?? throw new InvalidDataException(Loc.F($"{json} ist leer."));
         var session = await Task.Run(() => new InferenceSession(onnx));
         lock (LoadedLock)
         {
@@ -166,7 +167,7 @@ public static class PiperSpeech
         }
         catch (HttpRequestException)
         {
-            throw new InvalidOperationException($"{new Uri(url).Host} ist nicht erreichbar");
+            throw new InvalidOperationException(Loc.F($"{new Uri(url).Host} ist nicht erreichbar"));
         }
         if (!response.IsSuccessStatusCode)
         {
@@ -195,7 +196,7 @@ public static class PiperSpeech
             return arm
                 ? ("piper-phonemize_linux_aarch64.tar.gz", "f216660f6225a165155839110cd387947d69618f014f3d1c56729fdedb6557cc")
                 : ("piper-phonemize_linux_x86_64.tar.gz", "3fb3d58b4ac42bd69d38948acdbeab335eee7e599984169d28fb0082496649ad");
-        throw new PlatformNotSupportedException("Für dieses System gibt es keine natürliche Sprachausgabe.");
+        throw new PlatformNotSupportedException(Loc.T("Für dieses System gibt es keine natürliche Sprachausgabe."));
     }
 
     /// <summary>Wirft, wenn die Daten nicht die erwartete SHA-256-Prüfsumme haben (verändert oder beschädigt).</summary>
@@ -203,7 +204,7 @@ public static class PiperSpeech
     {
         var actual = Convert.ToHexString(SHA256.HashData(data));
         if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException($"{name}: Prüfsumme stimmt nicht (erwartet {expected}, erhalten {actual.ToLowerInvariant()}).");
+            throw new InvalidDataException(Loc.F($"{name}: Prüfsumme stimmt nicht (erwartet {expected}, erhalten {actual.ToLowerInvariant()})."));
     }
 
     /// <summary>Lädt und entpackt piper_phonemize (einmalig); liefert Programm und Verzeichnis mit espeak-ng-data.</summary>
@@ -257,9 +258,9 @@ public static class PiperSpeech
 
         var name = OperatingSystem.IsWindows() ? "piper_phonemize_exe.exe" : "piper_phonemize";
         var program = Directory.EnumerateFiles(dir, name, SearchOption.AllDirectories).FirstOrDefault()
-            ?? throw new FileNotFoundException($"{name} fehlt in {dir}.");
+            ?? throw new FileNotFoundException(Loc.F($"{name} fehlt in {dir}."));
         var data = Directory.EnumerateDirectories(dir, "espeak-ng-data", SearchOption.AllDirectories).FirstOrDefault()
-            ?? throw new DirectoryNotFoundException($"espeak-ng-data fehlt in {dir}.");
+            ?? throw new DirectoryNotFoundException(Loc.F($"espeak-ng-data fehlt in {dir}."));
         if (!OperatingSystem.IsWindows())
             File.SetUnixFileMode(program, File.GetUnixFileMode(program) | UnixFileMode.UserExecute);
         var root = Path.GetDirectoryName(Path.GetDirectoryName(program)!)!;
@@ -346,7 +347,7 @@ public static class PiperSpeech
             psi.Environment[variable] = string.Join(Path.PathSeparator, libraryDirs.Append(old).Where(d => !string.IsNullOrEmpty(d)));
         }
 
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException($"{program} startet nicht.");
+        using var process = Process.Start(psi) ?? throw new InvalidOperationException(Loc.F($"{program} startet nicht."));
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         // Eine Zeile je Text; Zeilenumbrüche im Text würden ihn teilen
@@ -355,10 +356,10 @@ public static class PiperSpeech
         await process.WaitForExitAsync();
         var line = (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
         if (process.ExitCode != 0 || line == null)
-            throw new InvalidOperationException("Lautschrift fehlgeschlagen: " + ((await error).Trim() is { Length: > 0 } e ? e : $"Code {process.ExitCode}"));
+            throw new InvalidOperationException(Loc.T("Lautschrift fehlgeschlagen: ") + ((await error).Trim() is { Length: > 0 } e ? e : Loc.F($"Code {process.ExitCode}")));
         var result = JsonNode.Parse(line);
         var ids = result?["phoneme_ids"]?.AsArray().Select(id => id!.GetValue<long>()).ToArray()
-            ?? throw new InvalidDataException("Lautschrift ohne phoneme_ids.");
+            ?? throw new InvalidDataException(Loc.T("Lautschrift ohne phoneme_ids."));
         var phonemes = result["phonemes"]?.AsArray().Select(p => p!.GetValue<string>()).ToArray() ?? [];
         return (ids, phonemes);
     }

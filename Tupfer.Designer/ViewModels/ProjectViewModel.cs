@@ -19,7 +19,7 @@ public partial class ProjectViewModel : ObservableObject
     {
         _log = log;
         History = new PageHistory(this);
-        NoMaster = new PageViewModel(this) { Name = "Keine", IsMaster = true };
+        NoMaster = new PageViewModel(this) { Name = Loc.T("Keine"), IsMaster = true };
         MasterChoices.Add(NoMaster);
         // Auswahlliste der Masterfolien nachziehen; gelöschte Masterfolien von den Seiten nehmen
         Masters.CollectionChanged += (_, _) =>
@@ -61,10 +61,10 @@ public partial class ProjectViewModel : ObservableObject
 
     /// <summary>Auswahl für die Projektstimme: Standard und die Stimmen der Sprache.</summary>
     public IReadOnlyList<VoiceOption> VoiceOptions =>
-        [new("", Voices.Default(Language) is { } d ? $"Standard ({d.Name})" : "Standard"), .. Voices.For(Language)];
+        [new("", Voices.Default(Language) is { } d ? Loc.F($"Standard ({d.Name})") : Loc.T("Standard")), .. Voices.For(Language)];
 
     /// <summary>Auswahl für die Stimme eines Textes: wie das Projekt oder eine Stimme der Sprache.</summary>
-    public IReadOnlyList<VoiceOption> SpeakVoiceOptions => [new("", "Projektstimme"), .. Voices.For(Language)];
+    public IReadOnlyList<VoiceOption> SpeakVoiceOptions => [new("", Loc.T("Projektstimme")), .. Voices.For(Language)];
     [ObservableProperty] string _gmeLang = "";
     [ObservableProperty] string _init = "";
     [ObservableProperty]
@@ -83,7 +83,7 @@ public partial class ProjectViewModel : ObservableObject
             }
             catch (ScriptParseException ex)
             {
-                return $"Hier stehen Namen von Texten aus dem Tab „Sprachausgabe“ (z. B. willkommen), kein Satz ({ex.Message}). Beim Bauen wird der Satz automatisch als Text angelegt.";
+                return Loc.F($"Hier stehen Namen von Texten aus dem Tab „Sprachausgabe“ (z. B. willkommen), kein Satz ({ex.Message}). Beim Bauen wird der Satz automatisch als Text angelegt.");
             }
         }
     }
@@ -142,7 +142,30 @@ public partial class ProjectViewModel : ObservableObject
 
     public bool IsMultiPageSelection => SelectedPages.Count > 1;
 
-    public string MultiPageCaption => $"{SelectedPages.Count} Seiten gewählt";
+    /// <summary>Nach einem Sprachwechsel: Texte neu lesen, die aus Übersetzung und Werten zusammengesetzt sind.</summary>
+    public void RefreshTexts()
+    {
+        NoMaster.Name = Loc.T("Keine");
+        OnPropertyChanged(nameof(MultiPageCaption));
+        OnPropertyChanged(nameof(WelcomeProblem));
+        foreach (var page in AllPages)
+        {
+            page.RefreshTexts();
+            foreach (var element in page.Elements)
+                element.RefreshTexts();
+        }
+        RefreshAreas();
+        // Neue Auswahllisten können die Auswahl leeren: danach die gewählten Stimmen wieder eintragen
+        var voice = Voice;
+        var voices = Speak.Select(s => (Speak: s, s.Voice)).ToList();
+        OnPropertyChanged(nameof(VoiceOptions));
+        OnPropertyChanged(nameof(SpeakVoiceOptions));
+        Voice = voice;
+        foreach (var (speak, old) in voices)
+            speak.Voice = old;
+    }
+
+    public string MultiPageCaption => Loc.F($"{SelectedPages.Count} Seiten gewählt");
 
     /// <summary>Übernimmt die Auswahl der Seitenliste (nur normale Seiten, in der Reihenfolge des Projekts).</summary>
     public void SetSelectedPages(IEnumerable<PageViewModel> pages)
@@ -268,7 +291,7 @@ public partial class ProjectViewModel : ObservableObject
         catch (Exception ex)
         {
             // Wird beim Zeichnen aufgerufen – das Protokoll erst danach ändern
-            var message = $"Bild '{path}' konnte nicht geladen werden: {ex.Message}";
+            var message = Loc.F($"Bild '{path}' konnte nicht geladen werden: {ex.Message}");
             Avalonia.Threading.Dispatcher.UIThread.Post(() => Log(message));
             _failedImages[path] = stamp;
             return null;

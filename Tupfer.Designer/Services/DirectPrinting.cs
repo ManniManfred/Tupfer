@@ -37,9 +37,9 @@ public static class DuplexModes
 
     public static string Label(DuplexMode mode) => mode switch
     {
-        DuplexMode.LongEdge => "Beidseitig, an der langen Kante wenden",
-        DuplexMode.ShortEdge => "Beidseitig, an der kurzen Kante wenden",
-        _ => "Einseitig",
+        DuplexMode.LongEdge => Loc.T("Beidseitig, an der langen Kante wenden"),
+        DuplexMode.ShortEdge => Loc.T("Beidseitig, an der kurzen Kante wenden"),
+        _ => Loc.T("Einseitig"),
     };
 
     /// <summary>Wert für CUPS (<c>lp -o sides=…</c>).</summary>
@@ -97,7 +97,7 @@ public static class DirectPrinting
     }).ToList();
 
     /// <summary>Hinweis für die Meldung nach dem Drucken, z. B. „3 Exemplare.“; leer bei einem.</summary>
-    public static string CopiesNote(int copies) => copies > 1 ? $" {copies} Exemplare." : "";
+    public static string CopiesNote(int copies) => copies > 1 ? Loc.F($" {copies} Exemplare.") : "";
 
     /// <summary>Wird am Desktop unter Windows gesetzt (siehe Program.cs); sonst null.</summary>
     public static IDirectPrinter? Printer { get; set; }

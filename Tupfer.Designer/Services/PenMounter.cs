@@ -112,22 +112,22 @@ public static class PenMounter
             var mount = await Runner.RunAsync("udisksctl", "mount", "-b", device, "--no-user-interaction");
             if (mount == null)
             {
-                result.Messages.Add($"Der Stift ({device}) ist angesteckt, aber nicht eingehängt, und udisksctl fehlt " +
-                                    "(Paket „udisks2“). Bitte den Stift im Dateimanager öffnen, dann wird er eingehängt.");
+                result.Messages.Add(Loc.F($"Der Stift ({device}) ist angesteckt, aber nicht eingehängt, und udisksctl fehlt " +
+                                    $"(Paket „udisks2“). Bitte den Stift im Dateimanager öffnen, dann wird er eingehängt."));
                 break;
             }
             if (mount.ExitCode != 0 || MountPoint(mount.Output) is not { } point)
             {
                 var reason = (mount.Error.Length > 0 ? mount.Error : mount.Output).Trim();
-                result.Messages.Add($"Der Stift ({device}) ließ sich nicht einhängen{(reason.Length > 0 ? $": {reason}" : "")}. " +
-                                    "Bitte den Stift im Dateimanager öffnen.");
+                result.Messages.Add(Loc.F($"Der Stift ({device}) ließ sich nicht einhängen{(reason.Length > 0 ? $": {reason}" : "")}. " +
+                                    $"Bitte den Stift im Dateimanager öffnen."));
                 continue;
             }
             result.MountPoints.Add(point);
             lock (MountedByUs)
                 if (!MountedByUs.Contains(point))
                     MountedByUs.Add(point);
-            result.Messages.Add($"Stift eingehängt: {point}");
+            result.Messages.Add(Loc.F($"Stift eingehängt: {point}"));
         }
         return result;
     }

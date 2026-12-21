@@ -28,22 +28,22 @@ public static class GmeBuilder
     {
         if (!string.IsNullOrWhiteSpace(project.ExtraYaml))
             throw new GmeBuildException(
-                "Das Projekt enthält weitere YAML-Einträge (z. B. Spiele oder Timer), die der eingebaute GME-Builder " +
-                "nicht unterstützt. Bitte unter Projekt „GME mit externem tttool bauen“ aktivieren.");
+                Loc.T("Das Projekt enthält weitere YAML-Einträge (z. B. Spiele oder Timer), die der eingebaute GME-Builder " +
+                "nicht unterstützt. Bitte unter Projekt „GME mit externem tttool bauen“ aktivieren."));
 
         var duplicate = project.Scripts.GroupBy(s => s.Name).FirstOrDefault(g => g.Count() > 1);
         if (duplicate != null)
-            throw new GmeBuildException($"Der Skriptname „{duplicate.Key}“ ist mehrfach vergeben.");
+            throw new GmeBuildException(Loc.F($"Der Skriptname „{duplicate.Key}“ ist mehrfach vergeben."));
         if (project.Scripts.Count == 0)
-            throw new GmeBuildException("Das Projekt enthält keine Skripte.");
+            throw new GmeBuildException(Loc.T("Das Projekt enthält keine Skripte."));
 
         int numeric = project.Scripts.Count(s => int.TryParse(s.Name, out _));
         if (numeric > 0 && numeric < project.Scripts.Count)
-            throw new GmeBuildException("Skriptnamen dürfen nicht teils Zahlen, teils Namen sein (wie bei tttool).");
+            throw new GmeBuildException(Loc.T("Skriptnamen dürfen nicht teils Zahlen, teils Namen sein (wie bei tttool)."));
 
         // Zahlen als Skriptnamen sind der Code selbst; außerhalb von 0 … 65535 würde er still abgeschnitten
         if (project.Scripts.FirstOrDefault(s => int.TryParse(s.Name, out var n) && n is < 0 or > ushort.MaxValue) is { } invalid)
-            throw new GmeBuildException($"Der Skriptname „{invalid.Name}“ ist als Code zu groß (erlaubt sind 0 bis {ushort.MaxValue}).");
+            throw new GmeBuildException(Loc.F($"Der Skriptname „{invalid.Name}“ ist als Code zu groß (erlaubt sind 0 bis {ushort.MaxValue})."));
 
         CodeAssigner.Assign(project);
         var codeOf = project.Scripts.ToDictionary(s => s.Name, s => (ushort)s.Code!.Value);
@@ -63,14 +63,14 @@ public static class GmeBuilder
                 }
                 catch (ScriptParseException ex)
                 {
-                    throw new GmeBuildException($"Skript „{s.Name}“, Zeile {n}: {ex.Message}");
+                    throw new GmeBuildException(Loc.F($"Skript „{s.Name}“, Zeile {n}: {ex.Message}"));
                 }
                 if (lines[^1].Commands.Count > 8)
-                    warn?.Invoke($"Skript „{s.Name}“, Zeile {n}: Der Stift führt nur die ersten 8 Befehle einer Zeile aus, " +
-                                 $"die übrigen {lines[^1].Commands.Count - 8} werden ignoriert.");
+                    warn?.Invoke(Loc.F($"Skript „{s.Name}“, Zeile {n}: Der Stift führt nur die ersten 8 Befehle einer Zeile aus, " +
+                                 $"die übrigen {lines[^1].Commands.Count - 8} werden ignoriert."));
             }
             if (!parsed.TryAdd(codeOf[s.Name], lines))
-                throw new GmeBuildException($"Der Code {codeOf[s.Name]} ist mehreren Skripten zugeordnet.");
+                throw new GmeBuildException(Loc.F($"Der Code {codeOf[s.Name]} ist mehreren Skripten zugeordnet."));
         }
 
         List<List<string>> welcome;
@@ -83,8 +83,8 @@ public static class GmeBuilder
         }
         catch (ScriptParseException ex)
         {
-            throw new GmeBuildException($"Begrüßung: {ex.Message}. Dort stehen durch Kommas getrennte Namen von Texten "
-                                        + "(Tab „Sprachausgabe“) oder Audiodateien, kein Satz – im Tab „Projekt“ lässt sich der Satz als Text anlegen.");
+            throw new GmeBuildException(Loc.F($"Begrüßung: {ex.Message}. Dort stehen durch Kommas getrennte Namen von Texten "
+                                        + $"(Tab „Sprachausgabe“) oder Audiodateien, kein Satz – im Tab „Projekt“ lässt sich der Satz als Text anlegen."));
         }
         try
         {
@@ -92,7 +92,7 @@ public static class GmeBuilder
         }
         catch (ScriptParseException ex)
         {
-            throw new GmeBuildException($"Initialisierung: {ex.Message}");
+            throw new GmeBuildException(Loc.F($"Initialisierung: {ex.Message}"));
         }
 
         // Audiodateien: sortiert und eindeutig, wie Data.Set in tttool
@@ -132,7 +132,7 @@ public static class GmeBuilder
                     if (c.JumpTarget != null)
                     {
                         if (!codeOf.TryGetValue(c.JumpTarget, out var target))
-                            throw new GmeBuildException($"Sprung zu unbekanntem Skript „{c.JumpTarget}“.");
+                            throw new GmeBuildException(Loc.F($"Sprung zu unbekanntem Skript „{c.JumpTarget}“."));
                         arg = new ResValue(false, target);
                     }
                     return new ResCommand(c.Reg != null ? Resolve(c.Reg) : (ushort)0, c.Op, arg);
@@ -151,7 +151,7 @@ public static class GmeBuilder
 
         var comment = string.IsNullOrEmpty(project.Comment) ? "created with Tupfer Designer" : project.Comment;
         if (comment.Length > MaxCommentLength)
-            throw new GmeBuildException($"Der Kommentar ist {comment.Length - MaxCommentLength} Zeichen zu lang (maximal {MaxCommentLength}).");
+            throw new GmeBuildException(Loc.F($"Der Kommentar ist {comment.Length - MaxCommentLength} Zeichen zu lang (maximal {MaxCommentLength})."));
 
         var file = new GmeFile
         {
@@ -239,7 +239,7 @@ public static class GmeBuilder
         }
         catch (InvalidDataException ex)
         {
-            throw new GmeBuildException($"„{file}“ ist nicht lesbar: {ex.Message}");
+            throw new GmeBuildException(Loc.F($"„{file}“ ist nicht lesbar: {ex.Message}"));
         }
     }
 
@@ -252,7 +252,7 @@ public static class GmeBuilder
             var file = Path.GetFullPath(recording, baseDir);
             return File.Exists(file)
                 ? ReadMedia(file)
-                : throw new GmeBuildException($"Die Aufnahme für „{name}“ fehlt: {file}");
+                : throw new GmeBuildException(Loc.F($"Die Aufnahme für „{name}“ fehlt: {file}"));
         }
         if (text != null)
             return speak(Voices.SpeechKey(project, text), text.Text);
@@ -265,9 +265,9 @@ public static class GmeBuilder
         {
             1 => ReadMedia(existing[0]),
             0 => throw new GmeBuildException(
-                $"Für „{name}“ gibt es weder einen Text in der Sprachausgabe noch eine Audiodatei. Gesucht wurde:\n  " +
+                Loc.F($"Für „{name}“ gibt es weder einen Text in der Sprachausgabe noch eine Audiodatei. Gesucht wurde:\n  ") +
                 string.Join("\n  ", candidates)),
-            _ => throw new GmeBuildException($"Für „{name}“ wurden mehrere Audiodateien gefunden:\n  " + string.Join("\n  ", existing)),
+            _ => throw new GmeBuildException(Loc.F($"Für „{name}“ wurden mehrere Audiodateien gefunden:\n  ") + string.Join("\n  ", existing)),
         };
     }
 }

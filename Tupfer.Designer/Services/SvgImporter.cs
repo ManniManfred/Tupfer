@@ -57,9 +57,9 @@ public static class SvgImporter
     public static SvgImportResult Import(string svg, string? svgDir, string imageDir)
     {
         var doc = XDocument.Parse(svg, LoadOptions.PreserveWhitespace);
-        var root = doc.Root ?? throw new FormatException("Leere SVG-Datei.");
+        var root = doc.Root ?? throw new FormatException(Loc.T("Leere SVG-Datei."));
         if (root.Name.LocalName != "svg")
-            throw new FormatException("Keine SVG-Datei.");
+            throw new FormatException(Loc.T("Keine SVG-Datei."));
         var reader = new Reader(root, svgDir, imageDir);
         reader.Run();
         return reader.Result;
@@ -471,7 +471,7 @@ public static class SvgImporter
                         }
                         catch (FormatException ex)
                         {
-                            Result.Warnings.Add($"Pfad übersprungen: {ex.Message}");
+                            Result.Warnings.Add(Loc.F($"Pfad übersprungen: {ex.Message}"));
                         }
                         break;
                     case "text" when !areas:
@@ -924,7 +924,7 @@ public static class SvgImporter
                 (vx, vy, vw, vh) = (l, t, r - l, b - t);
             }
             if (!m.NoSkew)
-                Result.Warnings.Add("Ein verzerrtes Bild wurde ohne Scherung übernommen.");
+                Result.Warnings.Add(Loc.T("Ein verzerrtes Bild wurde ohne Scherung übernommen."));
             var (cx, cy) = m.Apply(vx + vw / 2, vy + vh / 2);
             double width = vw * m.ScaleX, height = vh * Math.Abs(m.ScaleY);
             Result.Elements.Add(new ElementEntry
@@ -942,7 +942,7 @@ public static class SvgImporter
                 CropHeight = Math.Round(vh / h, 5),
             });
             if (op < 1)
-                Result.Warnings.Add("Die Deckkraft von Bildern wird nicht übernommen.");
+                Result.Warnings.Add(Loc.T("Die Deckkraft von Bildern wird nicht übernommen."));
         }
 
         /// <summary>
@@ -998,7 +998,7 @@ public static class SvgImporter
                 };
                 if (ext == null)
                 {
-                    Result.Warnings.Add($"Eingebettetes Bild im Format „{data.Groups[1].Value}“ wird nicht unterstützt.");
+                    Result.Warnings.Add(Loc.F($"Eingebettetes Bild im Format „{data.Groups[1].Value}“ wird nicht unterstützt."));
                     return null;
                 }
                 byte[] bytes;
@@ -1011,7 +1011,7 @@ public static class SvgImporter
                 }
                 catch (FormatException)
                 {
-                    Result.Warnings.Add("Ein eingebettetes Bild ist beschädigt.");
+                    Result.Warnings.Add(Loc.T("Ein eingebettetes Bild ist beschädigt."));
                     return null;
                 }
                 Directory.CreateDirectory(imageDir);
@@ -1030,17 +1030,17 @@ public static class SvgImporter
                 // Nur Bilder übernehmen; ein Verweis aus einer fremden SVG soll keine beliebigen Dateien ins Projekt holen
                 if (!ImageExtensions.Contains(Path.GetExtension(file)))
                 {
-                    Result.Warnings.Add($"„{href}“ ist kein unterstütztes Bild und wird nicht übernommen.");
+                    Result.Warnings.Add(Loc.F($"„{href}“ ist kein unterstütztes Bild und wird nicht übernommen."));
                     return null;
                 }
                 // Liegt das Bild nicht beim SVG (absoluter Pfad, ../), darauf hinweisen: Es wird Teil der Projektdatei
                 if (svgDir != null && Path.GetRelativePath(Path.GetFullPath(svgDir), file) is var relative
                     && (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar)
                         || relative.StartsWith("../")))
-                    Result.Warnings.Add($"Bild außerhalb des SVG-Ordners übernommen: {file}");
+                    Result.Warnings.Add(Loc.F($"Bild außerhalb des SVG-Ordners übernommen: {file}"));
                 return file;
             }
-            Result.Warnings.Add($"Bild „{href}“ nicht gefunden.");
+            Result.Warnings.Add(Loc.F($"Bild „{href}“ nicht gefunden."));
             return null;
         }
     }
@@ -1118,7 +1118,7 @@ public static class SvgImporter
                 if (tokens.NextIsCommand)
                     command = tokens.Command();
                 else if (command == ' ')
-                    throw new FormatException("Pfad beginnt ohne Befehl.");
+                    throw new FormatException(Loc.T("Pfad beginnt ohne Befehl."));
                 bool rel = char.IsLower(command);
                 double ox = rel ? x : 0, oy = rel ? y : 0;
                 switch (char.ToUpperInvariant(command))
@@ -1208,7 +1208,7 @@ public static class SvgImporter
                         lastCommand = 'Z';
                         continue;
                     default:
-                        throw new FormatException($"Unbekannter Pfadbefehl „{command}“.");
+                        throw new FormatException(Loc.F($"Unbekannter Pfadbefehl „{command}“."));
                 }
                 lastCommand = command;
             }
@@ -1315,7 +1315,7 @@ public static class SvgImporter
                 SkipSeparators();
                 if (_pos < s.Length && s[_pos] is '0' or '1')
                     return s[_pos++] == '1';
-                throw new FormatException("Bogen-Kennzeichen erwartet.");
+                throw new FormatException(Loc.T("Bogen-Kennzeichen erwartet."));
             }
 
             static readonly Regex NumberPattern = new(@"\G[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", RegexOptions.Compiled);
@@ -1325,7 +1325,7 @@ public static class SvgImporter
                 SkipSeparators();
                 var m = NumberPattern.Match(s, _pos);
                 if (!m.Success)
-                    throw new FormatException($"Zahl erwartet bei „{s[_pos..Math.Min(s.Length, _pos + 10)]}“.");
+                    throw new FormatException(Loc.F($"Zahl erwartet bei „{s[_pos..Math.Min(s.Length, _pos + 10)]}“."));
                 _pos += m.Length;
                 return double.Parse(m.Value, CultureInfo.InvariantCulture);
             }

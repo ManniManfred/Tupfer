@@ -52,7 +52,7 @@ public sealed class SvgImage : IImage
         if (picture == null || picture.CullRect.Width <= 0 || picture.CullRect.Height <= 0)
         {
             svg.Dispose();
-            throw new FormatException("Keine gültige SVG-Grafik (leer oder ohne Größe).");
+            throw new FormatException(Loc.T("Keine gültige SVG-Grafik (leer oder ohne Größe)."));
         }
         return new SvgImage(svg, picture);
     }

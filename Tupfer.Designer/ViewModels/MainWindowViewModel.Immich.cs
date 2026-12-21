@@ -49,7 +49,7 @@ public partial class MainWindowViewModel
             var element = page.AddImage(path, new Point(center.X + i * 5, center.Y + i * 5));
             if (element == null)
             {
-                Notice($"„{download.FileName}“ aus Immich ließ sich nicht laden.");
+                Notice(Loc.F($"„{download.FileName}“ aus Immich ließ sich nicht laden."));
                 continue;
             }
             element.ImmichAsset = assets[i].Id;
@@ -57,7 +57,7 @@ public partial class MainWindowViewModel
             if (rotation != 0)
                 element.Rotation = rotation;
             inserted.Add(element);
-            Log($"Aus Immich eingefügt: {download.FileName}");
+            Log(Loc.F($"Aus Immich eingefügt: {download.FileName}"));
         }
         if (inserted.Count > 0)
         {
@@ -81,25 +81,25 @@ public partial class MainWindowViewModel
     /// </summary>
     async Task<List<(ImmichFaceArea Area, Avalonia.Media.Imaging.Bitmap? Face)>?> ImmichFacesAsync(ElementViewModel image, string assetId)
     {
-        string fallback = CanDetectPersons ? " Die Personen werden ohne Namen aus Immich erkannt." : "";
+        string fallback = CanDetectPersons ? Loc.T(" Die Personen werden ohne Namen aus Immich erkannt.") : "";
         if (image.Image is not { } bitmap)
-            throw new InvalidOperationException($"Das Bild „{image.FileName}“ fehlt.");
+            throw new InvalidOperationException(Loc.F($"Das Bild „{image.FileName}“ fehlt."));
         List<ImmichFace> faces;
         try
         {
             var settings = Settings.Load();
             using var client = new ImmichClient(settings.ImmichUrl, settings.ImmichApiKey, ImmichBrowserViewModel.Handler);
-            Log($"Hole die Gesichter zu „{image.FileName}“ aus Immich …");
+            Log(Loc.F($"Hole die Gesichter zu „{image.FileName}“ aus Immich …"));
             faces = await client.GetFacesAsync(assetId);
         }
         catch (ImmichException e)
         {
-            Notice($"Immich: {e.Message}{fallback}");
+            Notice(Loc.F($"Immich: {e.Message}{fallback}"));
             return null;
         }
         if (faces.Count == 0)
         {
-            Notice($"Immich kennt auf diesem Foto keine Gesichter (keine Personen darauf, oder die Gesichtserkennung von Immich ist noch nicht gelaufen).{fallback}");
+            Notice(Loc.F($"Immich kennt auf diesem Foto keine Gesichter (keine Personen darauf, oder die Gesichtserkennung von Immich ist noch nicht gelaufen).{fallback}"));
             return null;
         }
 
@@ -115,14 +115,14 @@ public partial class MainWindowViewModel
         var areas = ImmichFaces.ToAreas(faces, image.ToEntry(null), orientation, bitmap.Size.Width, bitmap.Size.Height);
         if (areas.Count == 0)
         {
-            Notice($"Die Gesichter, die Immich kennt, liegen alle außerhalb des sichtbaren Ausschnitts.{fallback}");
+            Notice(Loc.F($"Die Gesichter, die Immich kennt, liegen alle außerhalb des sichtbaren Ausschnitts.{fallback}"));
             return null;
         }
         var rotation = ImmichFaces.RotationFor(orientation);
         var named = areas.Count(a => a.Name.Length > 0);
         Log(named == areas.Count
-            ? $"Immich kennt {areas.Count} Gesicht(er) mit Namen."
-            : $"Immich kennt {areas.Count} Gesicht(er), {named} davon mit Namen.");
+            ? Loc.F($"Immich kennt {areas.Count} Gesicht(er) mit Namen.")
+            : Loc.F($"Immich kennt {areas.Count} Gesicht(er), {named} davon mit Namen."));
         return areas.Select(a => (a, PersonDetector.FaceImage(bitmap, a.SourcePixels, rotation))).ToList();
     }
 
@@ -158,8 +158,8 @@ public partial class MainWindowViewModel
             }
         if (unmatched > 0)
             Log(unmatched == 1
-                ? "Zu 1 Gesicht aus Immich wurde kein Umriss gefunden; es bekommt eine rechteckige Fläche."
-                : $"Zu {unmatched} Gesichtern aus Immich wurde kein Umriss gefunden; sie bekommen rechteckige Flächen.");
+                ? Loc.T("Zu 1 Gesicht aus Immich wurde kein Umriss gefunden; es bekommt eine rechteckige Fläche.")
+                : Loc.F($"Zu {unmatched} Gesichtern aus Immich wurde kein Umriss gefunden; sie bekommen rechteckige Flächen."));
         var sorted = result.OrderBy(r => r.Order).ToList();
         names = sorted.Select(r => r.Name).ToList();
         return sorted.Select(r => r.Person).ToList();

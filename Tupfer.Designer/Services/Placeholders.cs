@@ -15,13 +15,13 @@ public static partial class Placeholders
     /// <summary>Die Platzhalter mit Erklärung (für die Hilfe in der Oberfläche).</summary>
     public static readonly IReadOnlyList<(string Name, string Description)> All =
     [
-        ("Seite", "Nummer der Seite"),
-        ("Seiten", "Anzahl der Seiten"),
-        ("Seitenname", "Name der Seite"),
-        ("Projekt", "Name der Projektdatei"),
-        ("Kommentar", "Kommentar des Projekts"),
-        ("Datum", "heutiges Datum, z. B. 01.12.2026"),
-        ("Jahr", "aktuelles Jahr"),
+        ("Seite", Loc.N("Nummer der Seite")),
+        ("Seiten", Loc.N("Anzahl der Seiten")),
+        ("Seitenname", Loc.N("Name der Seite")),
+        ("Projekt", Loc.N("Name der Projektdatei")),
+        ("Kommentar", Loc.N("Kommentar des Projekts")),
+        ("Datum", Loc.N("heutiges Datum, z. B. 01.12.2026")),
+        ("Jahr", Loc.N("aktuelles Jahr")),
     ];
 
     /// <summary>Kurze Liste für Hinweise, z. B. „{Seite}, {Seiten}, …“.</summary>
