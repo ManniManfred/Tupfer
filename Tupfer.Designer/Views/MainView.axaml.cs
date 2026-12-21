@@ -327,10 +327,14 @@ public partial class MainView : UserControl
 
         // Handy: Logo und Titel weglassen, damit die Reiter in die Kopfzeile passen
         HeaderLogo.IsVisible = !compact;
-        ToolTip.SetTip(BurgerItem, compact ? MainWindowViewModel.AppName : "Menü");
+        if (compact)
+            ToolTip.SetTip(BurgerItem, MainWindowViewModel.AppName);
+        else // gebunden, damit der Text einem Sprachwechsel folgt
+            BurgerItem.Bind(ToolTip.TipProperty, (Avalonia.Data.BindingBase)new TrExtension("Menü").ProvideValue(null!));
         HeaderFileButtons.IsVisible = !compact;
-        // Darstellung gibt es auch unter Datei → Darstellung
+        // Darstellung und Sprache gibt es auch im Menü Datei
         ThemeButton.IsVisible = !compact;
+        LanguageButton.IsVisible = !compact;
         CompactBar.IsVisible = compact;
         UpdateLogRow(compact ? 80 : 140);
 

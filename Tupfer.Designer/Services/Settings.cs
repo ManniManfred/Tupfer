@@ -22,6 +22,9 @@ public class Settings
     [JsonConverter(typeof(JsonStringEnumConverter<AppTheme>))]
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    /// <summary>Sprache der Oberfläche (z. B. „fr“, siehe <see cref="Loc.Languages"/>); leer = wie das System.</summary>
+    public string Language { get; set; } = "";
+
     /// <summary>Liest und schreibt die Einstellungen (JSON); im Browser durch localStorage ersetzt.</summary>
     public static ISettingsStore Store { get; set; } = new FileSettingsStore();
 

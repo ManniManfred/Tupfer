@@ -67,7 +67,7 @@ public static class TttoolYaml
                 System.Text.RegularExpressions.RegexOptions.Multiline).Trim();
         }
 
-        project.Pages.Add(new PageEntry { Name = "Seite 1" });
+        project.Pages.Add(new PageEntry { Name = Loc.PageName(1) });
         return project;
     }
 
