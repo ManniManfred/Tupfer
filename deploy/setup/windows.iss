@@ -70,6 +70,34 @@ begin
   Result := WizardSilent and (ExpandConstant('{param:NEUSTART|0}') = '1');
 end;
 
+const
+  { Deinstallationseintrag früherer Setups, die nur für den eigenen Benutzer installiert haben }
+  UserInstallationKey = '"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F3B1D52-8C1E-4D8A-9B57-2E0C7A4F1B93}_is1"';
+
+var
+  DesktopIconChecked: Boolean;
+
+{ Hatte die Benutzer-Installation ein Desktop-Symbol? (als ursprünglicher Benutzer, siehe RemoveUserInstallation) }
+function UserInstallationHasDesktopIcon: Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := ExecAsOriginalUser(ExpandConstant('{cmd}'), '/d /c ' + ExpandConstant('{sys}\reg.exe') + ' query ' +
+    UserInstallationKey + ' /v "Inno Setup: Selected Tasks" | ' + ExpandConstant('{sys}\find.exe') + ' "desktopicon"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+{ Desktop-Symbol der Benutzer-Installation übernehmen: Aufgabe vorab ankreuzen (auch ohne Assistent mit /SILENT) }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpSelectTasks) and not DesktopIconChecked then
+  begin
+    DesktopIconChecked := True;
+    if UserInstallationHasDesktopIcon then
+      WizardSelectTasks('desktopicon');
+  end;
+end;
+
 { Frühere Setups haben ohne Administratorrechte nur für den eigenen Benutzer installiert. Diese Installation
   entfernen, sonst gäbe es das Programm doppelt und ihre Dateiverknüpfung in HKCU hätte Vorrang. Als ursprünglicher
   Benutzer, denn nach der Anmeldung mit einem anderen Administratorkonto wäre HKCU hier dessen Registrierung. }
@@ -78,8 +106,7 @@ var
   Params: String;
   ResultCode: Integer;
 begin
-  Params := '/d /c for /f "tokens=2,*" %a in (''' + ExpandConstant('{sys}\reg.exe') + ' query ' +
-    '"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F3B1D52-8C1E-4D8A-9B57-2E0C7A4F1B93}_is1"' +
+  Params := '/d /c for /f "tokens=2,*" %a in (''' + ExpandConstant('{sys}\reg.exe') + ' query ' + UserInstallationKey +
     ' /v UninstallString ^| ' + ExpandConstant('{sys}\find.exe') + ' "REG_SZ"'') do %b /VERYSILENT /SUPPRESSMSGBOXES /NORESTART';
   if not ExecAsOriginalUser(ExpandConstant('{cmd}'), Params, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
     Log('Benutzer-Installation nicht entfernt: ' + SysErrorMessage(ResultCode))
