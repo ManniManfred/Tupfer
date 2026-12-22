@@ -118,6 +118,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     public static bool HasDownloads => OpenDownloads != null;
 
+    /// <summary>Menü „Hilfe“ nur zeigen, wenn etwas darin steht (in Nextcloud ist es leer).</summary>
+    public static bool HasHelp => HasDownloads || CanUpdate;
+
     /// <summary>
     /// Schließt den Designer in der einbettenden Anwendung (Büro); null, wenn er nicht eingebettet ist.
     /// Die Rückfrage bei ungespeicherten Änderungen stellt die einbettende Anwendung.

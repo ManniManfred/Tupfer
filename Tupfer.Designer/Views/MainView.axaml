@@ -108,7 +108,8 @@
           </StackPanel>
         </StackPanel>
 
-        <!-- Burger-Menü: Datei (Projekt, Import/Export, Druck), Bearbeiten, Einfügen, Stift und Ansicht als Untermenüs -->
+        <!-- Datei (Projekt, Import/Export, Druck), Bearbeiten, Einfügen, Stift, Ansicht und Hilfe: bei genug Platz direkt
+             in der Kopfzeile, sonst als Untermenüs im Burger-Menü (UpdateMenuBar in MainView.axaml.cs) -->
         <Menu x:Name="HeaderMenu" Grid.Column="1" VerticalAlignment="Center">
           <MenuItem x:Name="BurgerItem" ToolTip.Tip="{l:Tr 'Menü'}">
             <MenuItem.Header>
@@ -330,21 +331,21 @@
               <Separator />
               <MenuItem Header="{l:Tr 'P_rotokoll anzeigen'}" ToggleType="CheckBox" IsChecked="{Binding ShowLog, Mode=TwoWay}" />
             </MenuItem>
-            <!-- Web-Version: Desktop-Version laden; am Desktop: Aktualisierung -->
-            <Separator IsVisible="{x:Static vm:MainWindowViewModel.HasDownloads}" />
-            <MenuItem Header="{l:Tr 'Desktop-Version _herunterladen …'}" Command="{Binding ShowDownloadsCommand}"
-                      IsVisible="{x:Static vm:MainWindowViewModel.HasDownloads}" />
-            <Separator IsVisible="{x:Static vm:MainWindowViewModel.CanUpdate}" />
-            <MenuItem Header="{l:Tr 'Nach neuer _Version suchen …'}" Command="{Binding CheckForUpdateCommand}"
-                      IsVisible="{x:Static vm:MainWindowViewModel.CanUpdate}"
-                      ToolTip.Tip="{l:Tr 'Sucht auf GitHub nach einer neueren Version und installiert sie auf Wunsch'}" />
+            <MenuItem Header="{l:Tr '_Hilfe'}" IsVisible="{x:Static vm:MainWindowViewModel.HasHelp}">
+              <!-- Web-Version: Desktop-Version laden; am Desktop: Aktualisierung -->
+              <MenuItem Header="{l:Tr 'Desktop-Version _herunterladen …'}" Command="{Binding ShowDownloadsCommand}"
+                        IsVisible="{x:Static vm:MainWindowViewModel.HasDownloads}" />
+              <MenuItem Header="{l:Tr 'Nach neuer _Version suchen …'}" Command="{Binding CheckForUpdateCommand}"
+                        IsVisible="{x:Static vm:MainWindowViewModel.CanUpdate}"
+                        ToolTip.Tip="{l:Tr 'Sucht auf GitHub nach einer neueren Version und installiert sie auf Wunsch'}" />
+            </MenuItem>
           </MenuItem>
         </Menu>
 
         <!-- Hauptreiter in der Kopfzeile (spart die eigene Reiterzeile); passt es nicht, seitlich verschiebbar -->
         <ScrollViewer x:Name="HeaderTabs" Grid.Column="2" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                       VerticalAlignment="Center" HorizontalAlignment="Left" Margin="4,0,4,0">
-          <TabStrip Classes="main" SelectedIndex="{Binding SelectedTab}">
+          <TabStrip x:Name="HeaderTabStrip" Classes="main" SelectedIndex="{Binding SelectedTab}">
             <TabStripItem Content="{l:Tr 'Seiten'}" />
             <TabStripItem Content="{l:Tr 'Skripte'}" />
             <TabStripItem Content="{l:Tr 'Sprachausgabe'}" />

@@ -7,6 +7,8 @@ using Avalonia.Input;
 using Avalonia.Input.GestureRecognizers;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Tupfer.Designer.ViewModels;
@@ -72,6 +74,7 @@ public partial class MainView : UserControl
                 vm.Project.SetSelectedPages(PageList.SelectedItems?.OfType<PageViewModel>() ?? []);
         };
 
+        InitializeMenuBar();
         FitButton.Click += (_, _) => FitPage();
         // Zoomfeld: Eingabetaste übernimmt, Esc verwirft; beim Betreten alles markieren
         ZoomBox.KeyDown += (_, e) =>
@@ -181,6 +184,85 @@ public partial class MainView : UserControl
         // macOS: Ampelknöpfe links
         double left = OperatingSystem.IsMacOS() && window.WindowState != WindowState.FullScreen ? 70 : 0;
         HeaderBar.Padding = new Thickness(12 + left, 6, 12 + right, 6);
+    }
+
+    // ---------- Menüleiste ----------
+
+    /// <summary>
+    /// Menüs der ersten Ebene, je einmal im Burger-Menü und in der Kopfzeile. Die Einträge gibt es nur einmal, sie wandern
+    /// mit: Die Menüs selbst zu verschieben, geht nicht, weil Avalonia sie in Leiste und Untermenü verschieden aufbaut.
+    /// </summary>
+    readonly List<(MenuItem Burger, MenuItem Bar)> _mainMenus = [];
+
+    /// <summary>Innenabstand der Menüs in der Kopfzeile.</summary>
+    static readonly Thickness MenuPadding = new(8, 6);
+
+    /// <summary>Breite der Knöpfe für Darstellung und Sprache, auch wenn sie gerade ausgeblendet sind.</summary>
+    double _viewButtonsWidth;
+
+    void InitializeMenuBar()
+    {
+        foreach (var menu in BurgerItem.Items.OfType<MenuItem>())
+        {
+            var bar = new MenuItem { Padding = MenuPadding, IsVisible = false };
+            bar.Bind(HeaderedSelectingItemsControl.HeaderProperty, menu.GetObservable(HeaderedSelectingItemsControl.HeaderProperty));
+            bar.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == HeaderedSelectingItemsControl.HeaderProperty)
+                    Dispatcher.UIThread.Post(UpdateMenuBar);
+            };
+            HeaderMenu.Items.Add(bar);
+            _mainMenus.Add((menu, bar));
+        }
+        // Alles, was den Platz verändert: Fensterbreite, Dateiname, Knöpfe und (mit der Sprache) die Beschriftungen
+        foreach (var part in new Control[] { HeaderBar, HeaderLogo, HeaderTabStrip, HeaderButtons })
+            part.SizeChanged += (_, _) => Dispatcher.UIThread.Post(UpdateMenuBar);
+        HeaderBar.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Border.PaddingProperty)
+                Dispatcher.UIThread.Post(UpdateMenuBar);
+        };
+    }
+
+    /// <summary>
+    /// Menüs direkt in der Kopfzeile zeigen, wenn sie neben Reitern und Knöpfen Platz haben – notfalls ohne die Knöpfe für
+    /// Darstellung und Sprache (beides steht auch im Menü Ansicht) –, sonst im Burger-Menü.
+    /// </summary>
+    void UpdateMenuBar()
+    {
+        if (HeaderBar.Bounds.Width <= 0)
+            return;
+        double buttons = HeaderButtons.DesiredSize.Width;
+        if (ThemeButton.IsVisible && ThemeButton.DesiredSize.Width > 0)
+        {
+            _viewButtonsWidth = ThemeButton.DesiredSize.Width + LanguageButton.DesiredSize.Width + 2 * HeaderButtons.Spacing;
+            buttons -= _viewButtonsWidth;
+        }
+        // Breite berechnen statt messen: So müssen die Menüs dafür nicht erst sichtbar sein
+        var typeface = new Typeface(HeaderMenu.FontFamily);
+        double menus = _mainMenus.Where(m => m.Burger.IsVisible).Sum(m =>
+        {
+            using var text = new TextLayout((m.Bar.Header as string ?? "").Replace("_", ""), typeface, HeaderMenu.FontSize, null);
+            return Math.Ceiling(text.Width) + MenuPadding.Left + MenuPadding.Right;
+        });
+        double free = HeaderBar.Bounds.Width - HeaderBar.Padding.Left - HeaderBar.Padding.Right - HeaderLogo.DesiredSize.Width
+                      - HeaderTabStrip.DesiredSize.Width - HeaderTabs.Margin.Left - HeaderTabs.Margin.Right - buttons - menus;
+        bool bar = _compact != true && free >= 0;
+        ThemeButton.IsVisible = LanguageButton.IsVisible = _compact != true && (!bar || free >= _viewButtonsWidth);
+        if (bar != BurgerItem.IsVisible)
+            return;
+
+        HeaderMenu.Close();
+        foreach (var (burgerMenu, barMenu) in _mainMenus)
+        {
+            var (from, to) = bar ? (burgerMenu, barMenu) : (barMenu, burgerMenu);
+            var items = from.Items.ToList();
+            from.Items.Clear();
+            foreach (var item in items)
+                to.Items.Add(item);
+            barMenu.IsVisible = bar && burgerMenu.IsVisible;
+        }
+        BurgerItem.IsVisible = !bar;
     }
 
     // ---------- Kompaktes Layout ----------
@@ -332,10 +414,8 @@ public partial class MainView : UserControl
         else // gebunden, damit der Text einem Sprachwechsel folgt
             BurgerItem.Bind(ToolTip.TipProperty, (Avalonia.Data.BindingBase)new TrExtension("Menü").ProvideValue(null!));
         HeaderFileButtons.IsVisible = !compact;
-        // Darstellung und Sprache gibt es auch im Menü Ansicht
-        ThemeButton.IsVisible = !compact;
-        LanguageButton.IsVisible = !compact;
         CompactBar.IsVisible = compact;
+        UpdateMenuBar();
         UpdateLogRow(compact ? 80 : 140);
 
         StackColumns(ScriptsGrid, compact, "250,12,*,12,340", "180,8,*,0,0", hideLast: true);

@@ -97,7 +97,7 @@ kann im Projekt „Bilder ohne Schwarzanteil“ helfen – das funktioniert aber
 ## Herunterladen
 
 Fertige Setups gibt es auf der [Download-Seite](https://mannimanfred.github.io/Tupfer/download.html)
-(in der Web-App unter *Menü → Desktop-Version herunterladen*) und unter
+(in der Web-App unter *Hilfe → Desktop-Version herunterladen*) und unter
 [Releases](https://github.com/ManniManfred/Tupfer/releases):
 
 | System | Datei |
