@@ -114,6 +114,10 @@ wird, und veröffentlicht sie als Release unter diesem Tag. Die Versionsnummer k
 nach („Weitere Informationen → Trotzdem ausführen“), unter macOS die App beim ersten Mal per
 Rechtsklick → *Öffnen* starten.
 
+Das Windows-Setup installiert für alle Benutzer in den Programme-Ordner und braucht dafür
+Administratorrechte, auch bei der automatischen Aktualisierung. Eine frühere Installation nur für den
+eigenen Benutzer entfernt es dabei; Projekte und Einstellungen bleiben erhalten.
+
 ## Starten (Desktop)
 
 ```bash
