@@ -247,7 +247,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public void Log(string message) => LogText += message + Environment.NewLine;
 
-    /// <summary>Protokoll unten anzeigen (Menü Erstellen); Fehler und Hinweise blenden es ein.</summary>
+    /// <summary>Protokoll unten anzeigen (Menü Ansicht); Fehler und Hinweise blenden es ein.</summary>
     [ObservableProperty] bool _showLog;
 
     /// <summary>Darstellung (Wie System / Hell / Dunkel); wird in den Einstellungen gespeichert und wirkt sofort.</summary>
@@ -1070,7 +1070,7 @@ public partial class MainWindowViewModel : ObservableObject
     Task PrintPrinterTest() => Guard("Drucker-Testseite drucken", async () =>
     {
         if (await Dialogs!.PrintDirectAsync([PrinterTest.CreatePage(PrinterTest.CreateProject())], 1200, 2) is { Length: > 0 } printed)
-            Notice(printed + Loc.F($" Auf dem Stift muss {PrinterTest.BaseName}.gme liegen (Erstellen → Drucker-Testseite → PDF und GME speichern …)."));
+            Notice(printed + Loc.F($" Auf dem Stift muss {PrinterTest.BaseName}.gme liegen (Stift → Drucker-Testseite → PDF und GME speichern …)."));
     });
 
     [RelayCommand]

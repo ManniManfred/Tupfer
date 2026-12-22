@@ -90,14 +90,14 @@ Broschüre auf ein A4-Blatt passen. Vorschau: `examples/weihnachten/vorschau.png
 
 Die Zeichnungen sind SVG-Grafiken (`seite1.svg` … `seite4.svg`) und bleiben im Druck scharf; die
 Texte in Sprechblasen und Kästen sind normale Texte und lassen sich im Designer ändern. Auf dem Stift
-zuerst den Titel antippen (Produkt-Code `903`). Drucken mit *Broschüre drucken*: beidseitig, an der
+zuerst den Titel antippen (Produkt-Code `903`). Drucken mit *Datei → Drucken → Broschüre*: beidseitig, an der
 kurzen Kante wenden, ohne Skalierung. Liest der Stift die Codes auf dem dunklen Nachthimmel schlecht,
 kann im Projekt „Bilder ohne Schwarzanteil“ helfen – das funktioniert aber nicht mit jedem Drucker.
 
 ## Herunterladen
 
 Fertige Setups gibt es auf der [Download-Seite](https://mannimanfred.github.io/Tupfer/download.html)
-(in der Web-App unter *Datei → Desktop-Version herunterladen*) und unter
+(in der Web-App unter *Menü → Desktop-Version herunterladen*) und unter
 [Releases](https://github.com/ManniManfred/Tupfer/releases):
 
 | System | Datei |
@@ -142,7 +142,7 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
     wird auf dem Bildschirm, im PDF und beim Drucken in der jeweiligen Auflösung gezeichnet – in jeder
     Größe scharf, ohne sie vorher zu rastern (mit [Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia),
     auch Verläufe, Transparenz und Texte). Sie wird in ihrer eigenen Größe eingefügt. Wer die Grafik
-    dagegen in einzelne bearbeitbare Formen und Texte zerlegen will, nimmt *SVG importieren* (unten).
+    dagegen in einzelne bearbeitbare Formen und Texte zerlegen will, nimmt *Datei → Importieren → SVG-Grafik* (unten).
   (Schriftart, Größe, Farbe, Ausrichtung), farbige Flächen (Rechteck, Kreis/Ellipse oder Polygon mit Bögen, mit oder ohne Rand und Füllung, auch mit den Zeichenwerkzeugen aufgezogen) als Hintergrund. Die Zeichenreihenfolge lässt sich ändern – eine Ebene
   oder ganz nach vorne/hinten (Strg+Bild↑/↓, mit Umschalt ganz); die Liste *Bilder, Texte und Farbflächen*
   zeigt die Reihenfolge, wählt auch verdeckte Elemente aus und sortiert per Drag & Drop um (mit der Maus am Eintrag, per Finger am Griff links). OID-Flächen liegen immer über
@@ -152,12 +152,12 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
   einem Sondercode (Produkt/Anmelden, Wiederholen, Stopp) zugeordnet. Soll eine Fläche nur etwas
   sagen, wählt man als Ziel *Sprachausgabe* und dann einen Text oder legt mit **+** gleich einen
   neuen an und tippt ihn dort ein (mit Knopf zum Anhören); das Skript `P(name)` legt der Designer selbst an.
-- **Symbole für Start, Wiederholen und Stopp:** *Bearbeiten → Symbol einfügen* legt ein rundes Symbol
+- **Symbole für Start, Wiederholen und Stopp:** *Einfügen → Symbol* legt ein rundes Symbol
   (grün mit Abspielpfeil, blau mit Kreispfeil, rot mit Quadrat, je 15 mm) samt passender OID-Fläche an:
   *Start* meldet das Produkt am Stift an, *Wiederholen* spielt das Letzte noch einmal, *Stopp* beendet
   die Wiedergabe. Die Symbole landen nebeneinander am unteren Rand und sind mit ihrer Fläche zusammen
   gewählt, sodass man sie gemeinsam verschiebt. Die Grafiken liegen als SVG in `dateien/` des Projekts.
-- **Suchspiel:** *Bearbeiten → Suchspiel hinzufügen …* macht aus Flächen, deren Skript nur etwas abspielt
+- **Suchspiel:** *Einfügen → Suchspiel …* macht aus Flächen, deren Skript nur etwas abspielt
   (z. B. nach *Personen erkennen*), ein Spiel: Nach Antippen der Lupe fragt der Stift „Wo ist …?“. Richtig
   gibt Lob und die nächste Frage, falsch sagt den Namen der angetippten Fläche und fragt noch einmal; das
   Fragezeichen wiederholt die Frage. Gefragt wird zweimal, jedes Mal in anderer zufälliger Reihenfolge.
@@ -193,7 +193,7 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
 - **Aufräumen:** *Bearbeiten → Unbenutzte Skripte und Texte entfernen …* löscht nach Rückfrage Skripte,
   die keine Fläche, kein anderes benutztes Skript und weder Init noch Begrüßung oder Zusatz-YAML aufrufen,
   und Texte, die nirgends mehr abgespielt werden. Das lässt sich nicht rückgängig machen.
-- **Fotos aus Immich:** *Bearbeiten → Bild aus Immich …* (oder der Knopf *Immich*) holt Fotos vom
+- **Fotos aus Immich:** *Einfügen → Bild aus Immich …* (oder der Knopf *Immich*) holt Fotos vom
   eigenen [Immich](https://immich.app)-Server. Beim ersten Mal fragt der Designer nach der Adresse
   (z. B. `https://fotos.example.org`, mit oder ohne `/api`) und einem API-Key (in Immich unter
   *Kontoeinstellungen → API-Schlüssel*; nötige Rechte: `user.read` (für die Prüfung der Verbindung), `album.read`, `person.read`, `asset.read`,
@@ -281,7 +281,7 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
     Browser öffnet sich ein Speichern-Dialog, in dem man das Laufwerk des Stifts wählt – nur in
     Chrome und Edge am PC. Auf dem Handy: GME herunterladen und mit der App *Dateien* auf den Stift
     kopieren (Stift per OTG-Adapter anschließen).
-- **Stift-Manager (*Erstellen → Stift-Manager …*):** am Desktop ein eigenes Fenster neben dem Designer
+- **Stift-Manager (*Stift → Stift-Manager …*):** am Desktop ein eigenes Fenster neben dem Designer
   (erneutes Aufrufen holt es nach vorne), im Browser eine Ebene über der Ansicht.
   - *Auf dem Stift:* alle GME-Dateien (auch in Unterordnern) mit Produkt-ID aus dem GME-Kopf, Titel,
     Größe und Datum; eigene Projekte und Ravensburger-Produkte (Kommentar „CHOMPTECH …“) sind
@@ -309,12 +309,12 @@ dem eingebauten Encoder; die Piper-Stimmen werden als WAV eingebettet.
     Auflisten und Löschen (ohne Angabe des freien Speichers). In anderen Browsern ist der Stift-Teil
     ausgeblendet.
 - **Darstellung hell oder dunkel:** Über das Sonne/Mond-Symbol in der Kopfzeile oder unter
-  *Datei → Darstellung* „Wie System“ (Standard), „Hell“ oder „Dunkel“. „Wie System“ folgt dem Betriebssystem, im Browser der Einstellung `prefers-color-scheme`.
+  *Ansicht → Darstellung* „Wie System“ (Standard), „Hell“ oder „Dunkel“. „Wie System“ folgt dem Betriebssystem, im Browser der Einstellung `prefers-color-scheme`.
   Die Wahl wirkt sofort und wird mit den übrigen Einstellungen gespeichert (am Desktop in
   `einstellungen.json` im Benutzerprofil, im Browser im Speicher der Seite). Nur die Oberfläche wird
   dunkel – die Seiten bleiben weiß wie auf dem Papier, damit man sieht, was gedruckt wird.
 - **Sprache der Oberfläche:** Deutsch, Englisch, Französisch, Niederländisch, Spanisch und Portugiesisch –
-  über das Symbol 文A in der Kopfzeile oder unter *Datei → Sprache*. „Wie System“ (Standard) nimmt die Sprache
+  über das Symbol 文A in der Kopfzeile oder unter *Ansicht → Sprache*. „Wie System“ (Standard) nimmt die Sprache
   des Betriebssystems bzw. des Browsers, sonst Deutsch. Der Wechsel wirkt sofort und wird mit den übrigen
   Einstellungen gespeichert. Übersetzt sind Menüs, Knöpfe, Beschriftungen und Tooltips ebenso wie
   Meldungen, Rückfragen und Protokoll (siehe „Übersetzungen“). Neue Projekte beginnen mit der Sprachausgabe in der
@@ -431,7 +431,7 @@ Web-Version; einmal gespeichert, sind sie ein `*.tupfer`.
   Ein neues Projekt oder ein Beispiel fragt beim ersten Speichern nach Ordner und Namen.
 - **Speichern unter** fragt nach Ordner und Namen in Nextcloud (mit Rückfrage, wenn es die Datei
   schon gibt); danach speichert *Speichern* in die neue Datei.
-- **Einfügen:** *Bild einfügen*, *SVG importieren* und *Aufnahme laden* zeigen die Dateiauswahl
+- **Einfügen:** *Einfügen → Bild*, *Importieren → SVG-Grafik* und *Aufnahme laden* zeigen die Dateiauswahl
   von Nextcloud; die Dateien werden beim Speichern Teil des Projekts. Bilder vom eigenen Rechner
   lassen sich weiter auf die Seite ziehen.
 - **Exporte** (GME, PDF, SVG, YAML) landen neben dem Projekt in Nextcloud. Bei einem noch nicht
@@ -481,8 +481,8 @@ aus. Ohne Docker genügt es, die Web-Version in den Ordner aus `BUERO_TUPFER_DIR
 2. Unter *Seiten* Bilder und Texte einfügen und Flächen aufziehen; eine Fläche als *Produkt (Anmelden)* markieren.
 3. Unter *Skripte* und *Sprachausgabe* festlegen, was beim Antippen passiert.
 4. Mit *Testen* (F8) die Flächen antippen und das Verhalten prüfen.
-5. *Erstellen → Auf den Stift speichern* (oder *GME-Datei bauen* und die `.gme` selbst auf den Stift kopieren).
-6. *Erstellen → Seiten drucken* (oder *Seiten als PDF*) – mit 1200 dpi in Originalgröße drucken.
+5. *Stift → Auf den Stift speichern* (oder *GME-Datei bauen* und die `.gme` selbst auf den Stift kopieren).
+6. *Datei → Drucken → Seiten* (oder *Datei → Exportieren → Seiten als PDF*) – mit 1200 dpi in Originalgröße drucken.
 
 Projekte werden als `*.tupfer` gespeichert: eine ZIP-Datei mit dem Projekt (`projekt.json`) und
 allen Bildern, Aufnahmen und Audiodateien, auf die es verweist – man kann sie also einfach
@@ -517,8 +517,8 @@ Testseite in `examples/druckertest/` findest du die passende Einstellung:
 4. Die Variante, die zuverlässig erkannt wird, im Designer unter *Projekt → Druckauflösung /
    Punktgröße* eintragen.
 
-Die Testseite lässt sich im Designer jederzeit neu erzeugen: *Erstellen → Drucker-Testseite → PDF und
-GME speichern …* (baut die GME-Datei gleich mit). Unter Windows druckt *Erstellen → Drucker-Testseite →
+Die Testseite lässt sich im Designer jederzeit neu erzeugen: *Stift → Drucker-Testseite → PDF und
+GME speichern …* (baut die GME-Datei gleich mit). Unter Windows druckt *Stift → Drucker-Testseite →
 Direkt drucken …* sie ohne PDF-Programm in Originalgröße; das ist sicherer, weil manche PDF-Programme (z. B. der
 Acrobat Reader) die feinen Punkte beim Drucken so verändern, dass der Stift sie nicht erkennt. Auch *Seiten
 drucken* (Strg+P) druckt unter Windows direkt.

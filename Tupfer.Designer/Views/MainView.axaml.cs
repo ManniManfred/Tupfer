@@ -332,7 +332,7 @@ public partial class MainView : UserControl
         else // gebunden, damit der Text einem Sprachwechsel folgt
             BurgerItem.Bind(ToolTip.TipProperty, (Avalonia.Data.BindingBase)new TrExtension("Menü").ProvideValue(null!));
         HeaderFileButtons.IsVisible = !compact;
-        // Darstellung und Sprache gibt es auch im Menü Datei
+        // Darstellung und Sprache gibt es auch im Menü Ansicht
         ThemeButton.IsVisible = !compact;
         LanguageButton.IsVisible = !compact;
         CompactBar.IsVisible = compact;

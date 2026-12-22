@@ -108,74 +108,229 @@
           </StackPanel>
         </StackPanel>
 
-        <!-- Burger-Menü: Datei, Bearbeiten und Erstellen als Untermenüs -->
+        <!-- Burger-Menü: Datei (Projekt, Import/Export, Druck), Bearbeiten, Einfügen, Stift und Ansicht als Untermenüs -->
         <Menu x:Name="HeaderMenu" Grid.Column="1" VerticalAlignment="Center">
           <MenuItem x:Name="BurgerItem" ToolTip.Tip="{l:Tr 'Menü'}">
             <MenuItem.Header>
               <PathIcon Data="{StaticResource IconMenu}" Width="20" Height="20" />
             </MenuItem.Header>
-          <MenuItem Header="{l:Tr '_Datei'}">
-            <MenuItem Header="{l:Tr '_Neu'}" InputGesture="Ctrl+N" Command="{Binding NewProjectCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconNew}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Öffnen …'}" InputGesture="Ctrl+O" Command="{Binding OpenProjectCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconOpen}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Zuletzt geöffnet'}" IsVisible="{Binding HasRecentProjects}" ItemsSource="{Binding RecentProjects}">
-              <MenuItem.ItemContainerTheme>
-                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:RecentProject">
-                  <Setter Property="Header" Value="{Binding Name}" />
-                  <Setter Property="ToolTip.Tip" Value="{Binding FilePath}" />
-                  <Setter Property="Command" Value="{Binding $parent[views:MainView].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}" />
-                  <Setter Property="CommandParameter" Value="{Binding}" />
-                </ControlTheme>
-              </MenuItem.ItemContainerTheme>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Speichern'}" InputGesture="Ctrl+S" Command="{Binding SaveProjectCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Speichern _unter …'}" Command="{Binding SaveProjectAsCommand}" />
-            <MenuItem x:Name="CloseItem" Header="{l:Tr 'S_chließen'}" InputGesture="Ctrl+W" Command="{Binding CloseProjectCommand}"
-                      ToolTip.Tip="{l:Tr 'Projekt schließen (bei ungespeicherten Änderungen mit Rückfrage) und zum Startbildschirm'}" />
-            <Separator IsVisible="{x:Static vm:MainWindowViewModel.HasExamples}" />
-            <MenuItem Header="{l:Tr '_Beispiele'}" IsVisible="{x:Static vm:MainWindowViewModel.HasExamples}"
-                      ItemsSource="{x:Static vm:MainWindowViewModel.Examples}">
-              <MenuItem.ItemContainerTheme>
-                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:ExampleProject">
-                  <Setter Property="Header" Value="{Binding Text.Value}" />
-                  <Setter Property="Command" Value="{Binding $parent[views:MainView].((vm:MainWindowViewModel)DataContext).OpenExampleCommand}" />
-                  <Setter Property="CommandParameter" Value="{Binding}" />
-                </ControlTheme>
-              </MenuItem.ItemContainerTheme>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="{l:Tr 'tttool-YAML _importieren …'}" Command="{Binding ImportYamlCommand}" />
-            <MenuItem Header="{l:Tr 'tttool-YAML _exportieren …'}" Command="{Binding ExportYamlCommand}" />
-            <Separator />
-            <MenuItem Header="{l:Tr 'SVG-Grafik i_mportieren …'}" Command="{Binding ImportSvgCommand}"
-                      ToolTip.Tip="{l:Tr 'Formen, Pfade, Texte und Bilder einer SVG-Datei als Farbflächen, Texte und Bilder auf die Seite holen'}" />
-            <MenuItem Header="{l:Tr 'Seite als SVG e_xportieren …'}" Command="{Binding ExportSvgCommand}"
-                      ToolTip.Tip="{l:Tr 'Bilder, Texte und Farbflächen der Seite als SVG; die OID-Flächen liegen auf einer ausgeblendeten Ebene'}" />
-            <Separator />
-            <MenuItem Header="{l:Tr '_Darstellung'}">
-              <MenuItem Header="{l:Tr 'Wie _System'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeSystem, Mode=TwoWay}"
-                        ToolTip.Tip="{l:Tr 'Hell oder dunkel wie im Betriebssystem bzw. Browser eingestellt'}" />
-              <MenuItem Header="{l:Tr '_Hell'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeLight, Mode=TwoWay}" />
-              <MenuItem Header="{l:Tr '_Dunkel'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeDark, Mode=TwoWay}"
-                        ToolTip.Tip="{l:Tr 'Dunkle Oberfläche; die Seiten selbst bleiben weiß wie beim Druck'}" />
-            </MenuItem>
-            <!-- Sprache der Oberfläche; die Namen der Sprachen stehen immer in der eigenen Sprache -->
-            <MenuItem Header="{l:Tr '_Sprache'}">
-              <MenuItem Header="{l:Tr 'Wie _System'}" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageSystem, Mode=TwoWay}"
-                        ToolTip.Tip="{l:Tr 'Sprache des Betriebssystems bzw. Browsers (Deutsch, wenn sie nicht unterstützt wird)'}" />
+            <MenuItem Header="{l:Tr '_Datei'}">
+              <MenuItem Header="{l:Tr '_Neu'}" InputGesture="Ctrl+N" Command="{Binding NewProjectCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconNew}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Öffnen …'}" InputGesture="Ctrl+O" Command="{Binding OpenProjectCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconOpen}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Zuletzt geöffnet'}" IsVisible="{Binding HasRecentProjects}" ItemsSource="{Binding RecentProjects}">
+                <MenuItem.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:RecentProject">
+                    <Setter Property="Header" Value="{Binding Name}" />
+                    <Setter Property="ToolTip.Tip" Value="{Binding FilePath}" />
+                    <Setter Property="Command" Value="{Binding $parent[views:MainView].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}" />
+                    <Setter Property="CommandParameter" Value="{Binding}" />
+                  </ControlTheme>
+                </MenuItem.ItemContainerTheme>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Beispiele'}" IsVisible="{x:Static vm:MainWindowViewModel.HasExamples}"
+                        ItemsSource="{x:Static vm:MainWindowViewModel.Examples}">
+                <MenuItem.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:ExampleProject">
+                    <Setter Property="Header" Value="{Binding Text.Value}" />
+                    <Setter Property="Command" Value="{Binding $parent[views:MainView].((vm:MainWindowViewModel)DataContext).OpenExampleCommand}" />
+                    <Setter Property="CommandParameter" Value="{Binding}" />
+                  </ControlTheme>
+                </MenuItem.ItemContainerTheme>
+              </MenuItem>
               <Separator />
-              <MenuItem Header="Deutsch" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageDe, Mode=TwoWay}" />
-              <MenuItem Header="English" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageEn, Mode=TwoWay}" />
-              <MenuItem Header="Français" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageFr, Mode=TwoWay}" />
-              <MenuItem Header="Nederlands" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageNl, Mode=TwoWay}" />
-              <MenuItem Header="Español" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageEs, Mode=TwoWay}" />
-              <MenuItem Header="Português" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguagePt, Mode=TwoWay}" />
+              <MenuItem Header="{l:Tr '_Speichern'}" InputGesture="Ctrl+S" Command="{Binding SaveProjectCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconSave}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr 'Speichern _unter …'}" Command="{Binding SaveProjectAsCommand}" />
+              <MenuItem x:Name="CloseItem" Header="{l:Tr 'S_chließen'}" InputGesture="Ctrl+W" Command="{Binding CloseProjectCommand}"
+                        ToolTip.Tip="{l:Tr 'Projekt schließen (bei ungespeicherten Änderungen mit Rückfrage) und zum Startbildschirm'}" />
+              <Separator />
+              <MenuItem Header="{l:Tr '_Importieren'}">
+                <MenuItem Header="{l:Tr 'tttool-_YAML …'}" Command="{Binding ImportYamlCommand}" />
+                <MenuItem Header="{l:Tr '_SVG-Grafik …'}" Command="{Binding ImportSvgCommand}"
+                          ToolTip.Tip="{l:Tr 'Formen, Pfade, Texte und Bilder einer SVG-Datei als Farbflächen, Texte und Bilder auf die Seite holen'}" />
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Exportieren'}">
+                <MenuItem Header="{l:Tr 'Seiten als _PDF …'}" Command="{Binding ExportPdfCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconPdf}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Broschüre als PDF …'}" Command="{Binding ExportBookletPdfCommand}"
+                          ToolTip.Tip="{l:Tr 'Je zwei Seiten nebeneinander auf einem Bogen in Heftreihenfolge (z. B. A5-Seiten auf A4 quer), beidseitig zum Falzen und Heften'}" />
+                <MenuItem Header="{l:Tr 'Seite als S_VG …'}" Command="{Binding ExportSvgCommand}"
+                          ToolTip.Tip="{l:Tr 'Bilder, Texte und Farbflächen der Seite als SVG; die OID-Flächen liegen auf einer ausgeblendeten Ebene'}" />
+                <MenuItem Header="{l:Tr 'Gewählte Fläche als P_NG …'}" Command="{Binding ExportAreaPngCommand}" />
+                <MenuItem Header="{l:Tr 'OID-_Tabelle als PDF …'}" Command="{Binding ExportOidTableCommand}" />
+                <Separator />
+                <MenuItem Header="{l:Tr 'tttool-_YAML …'}" Command="{Binding ExportYamlCommand}" />
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Drucken'}">
+                <MenuItem Header="{l:Tr '_Seiten …'}" InputGesture="Ctrl+P" Command="{Binding PrintPagesCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconPrint}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Broschüre …'}" Command="{Binding PrintBookletCommand}"
+                          ToolTip.Tip="{l:Tr 'Je zwei Seiten nebeneinander auf einem Bogen in Heftreihenfolge (z. B. A5-Seiten auf A4 quer), beidseitig zum Falzen und Heften'}" />
+                <Separator />
+                <!-- Gilt auch für den Export als PDF -->
+                <MenuItem Header="{l:Tr 'Bilder, Texte und Farbflächen mitdrucken'}" ToggleType="CheckBox" IsChecked="{Binding PrintElements, Mode=TwoWay}" />
+              </MenuItem>
+              <Separator IsVisible="{x:Static vm:MainWindowViewModel.IsDesktop}" />
+              <MenuItem x:Name="QuitItem" Header="{l:Tr '_Beenden'}" InputGesture="Alt+F4"
+                        IsVisible="{x:Static vm:MainWindowViewModel.IsDesktop}" />
             </MenuItem>
+            <MenuItem Header="{l:Tr '_Bearbeiten'}">
+              <MenuItem Header="{l:Tr '_Rückgängig'}" InputGesture="Ctrl+Z" Command="{Binding UndoCommand}"
+                        IsEnabled="{Binding Project.History.CanUndo}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconUndo}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Wiederholen'}" InputGesture="Ctrl+Y" Command="{Binding RedoCommand}"
+                        IsEnabled="{Binding Project.History.CanRedo}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconRedo}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{l:Tr '_Ausschneiden'}" InputGesture="Ctrl+X" Command="{Binding CutCommand}"
+                        IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconCut}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Kopieren'}" InputGesture="Ctrl+C" Command="{Binding CopyCommand}"
+                        IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Einfügen'}" InputGesture="Ctrl+V" Command="{Binding PasteCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPaste}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr 'Auswahl _löschen'}" InputGesture="Delete" Command="{Binding DeleteSelectionCommand}"
+                        IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{l:Tr '_Alles auswählen'}" InputGesture="Ctrl+A" Command="{Binding SelectAllCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconSelectMultiple}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr 'A_usrichten'}" IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
+                <MenuItem Header="{l:Tr '_Links'}" Command="{Binding AlignCommand}" CommandParameter="Left">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignLeft}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Horizontal zentriert'}" Command="{Binding AlignCommand}" CommandParameter="CenterX">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignCenterX}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Rechts'}" Command="{Binding AlignCommand}" CommandParameter="Right">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignRight}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Oben'}" Command="{Binding AlignCommand}" CommandParameter="Top">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignTop}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Vertikal zentriert'}" Command="{Binding AlignCommand}" CommandParameter="CenterY">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignCenterY}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr '_Unten'}" Command="{Binding AlignCommand}" CommandParameter="Bottom">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignBottom}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{l:Tr 'Horizontal _verteilen'}" Command="{Binding DistributeCommand}" CommandParameter="Horizontal"
+                          IsEnabled="{Binding Project.SelectedPage.CanDistribute, FallbackValue=False}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDistributeX}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr 'Vertikal v_erteilen'}" Command="{Binding DistributeCommand}" CommandParameter="Vertical"
+                          IsEnabled="{Binding Project.SelectedPage.CanDistribute, FallbackValue=False}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconDistributeY}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Reihenfolge'}" IsEnabled="{Binding Project.SelectedPage.SelectedElement, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+                <MenuItem Header="{l:Tr 'Ganz nach _vorne'}" InputGesture="Ctrl+Shift+PageUp" Command="{Binding BringToFrontCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconToFront}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr 'Eine Ebene nach v_orne'}" InputGesture="Ctrl+PageUp" Command="{Binding BringForwardCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr 'Eine Ebene nach _hinten'}" InputGesture="Ctrl+PageDown" Command="{Binding SendBackwardCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconBackward}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Tr 'Ganz nach h_inten'}" InputGesture="Ctrl+Shift+PageDown" Command="{Binding SendToBackCommand}">
+                  <MenuItem.Icon><PathIcon Data="{StaticResource IconToBack}" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{l:Tr '_Unbenutzte Skripte und Texte entfernen …'}" Command="{Binding RemoveUnusedCommand}"
+                        ToolTip.Tip="{l:Tr 'Skripte und Texte, die keine OID-Fläche und kein anderes Skript mehr braucht (z. B. nach mehrmaligem „Personen erkennen“)'}" />
+            </MenuItem>
+            <MenuItem Header="{l:Tr 'E_infügen'}">
+              <MenuItem Header="{l:Tr '_Bild …'}" Command="{Binding InsertImageCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconImage}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr 'Bild aus I_mmich …'}" Command="{Binding InsertImmichImageCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconImage}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Text'}" Command="{Binding InsertTextCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconText}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Farbfläche'}" Command="{Binding InsertShapeCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconColorShape}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Symbol'}">
+                <MenuItem Header="{l:Tr '_Start (Anmelden)'}" Command="{Binding InsertSymbolCommand}" CommandParameter="Product"
+                          ToolTip.Tip="{l:Tr 'Grünes Start-Symbol mit dem Code des Produkts: Antippen meldet das Buch am Stift an'}" />
+                <MenuItem Header="{l:Tr '_Wiederholen'}" Command="{Binding InsertSymbolCommand}" CommandParameter="Replay"
+                          ToolTip.Tip="{l:Tr 'Blaues Symbol: Antippen wiederholt das zuletzt Gesagte'}" />
+                <MenuItem Header="{l:Tr 'S_topp'}" Command="{Binding InsertSymbolCommand}" CommandParameter="Stop"
+                          ToolTip.Tip="{l:Tr 'Rotes Symbol: Antippen beendet die Wiedergabe'}" />
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{l:Tr 'Suchs_piel …'}" Command="{Binding AddSearchGameCommand}"
+                        ToolTip.Tip="{l:Tr 'Der Stift fragt „Wo ist …?“ und man tippt die richtige Fläche an (z. B. Personen auf einem Foto)'}" />
+            </MenuItem>
+            <MenuItem Header="{l:Tr '_Stift'}">
+              <MenuItem Header="{l:Tr '_GME-Datei bauen'}" InputGesture="F5" Command="{Binding BuildGmeCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr 'Auf den _Stift speichern …'}" InputGesture="Shift+F5" Command="{Binding SaveToPenCommand}"
+                        IsVisible="{x:Static vm:MainWindowViewModel.CanSaveToPen}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPen}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr '_Testen (Stift simulieren)'}" InputGesture="F8" ToggleType="CheckBox"
+                        IsChecked="{Binding TestMode, Mode=TwoWay}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconTap}" Width="14" Height="14" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{l:Tr 'Stift-_Manager …'}" Command="{Binding ShowPenManagerCommand}"
+                        ToolTip.Tip="{l:Tr 'GME-Dateien auf dem Stift (Produkt-IDs, freier Speicher, löschen) und Ravensburger-Produkte installieren bzw. aktualisieren'}" />
+              <!-- Gehört nicht zum Projekt, deshalb nicht bei „Drucken“ -->
+              <MenuItem Header="{l:Tr 'Druc_ker-Testseite (eigenes Produkt 950)'}"
+                        ToolTip.Tip="{l:Tr 'Feste Testseite unabhängig vom Projekt, um die beste Druckauflösung und Punktgröße zu finden'}">
+                <MenuItem Header="{l:Tr 'PDF und GME _speichern …'}" Command="{Binding ExportPrinterTestCommand}"
+                          ToolTip.Tip="{l:Tr 'druckertest.pdf und druckertest.gme speichern; die GME gehört auf den Stift'}" />
+                <MenuItem Header="{l:Tr '_Direkt drucken …'}" Command="{Binding PrintPrinterTestCommand}"
+                          IsVisible="{x:Static vm:MainWindowViewModel.CanPrintDirectly}"
+                          ToolTip.Tip="{l:Tr 'Testseite direkt drucken, ohne PDF-Programm, in Originalgröße'}" />
+              </MenuItem>
+            </MenuItem>
+            <MenuItem Header="{l:Tr '_Ansicht'}">
+              <MenuItem Header="{l:Tr '_Darstellung'}">
+                <MenuItem Header="{l:Tr 'Wie _System'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeSystem, Mode=TwoWay}"
+                          ToolTip.Tip="{l:Tr 'Hell oder dunkel wie im Betriebssystem bzw. Browser eingestellt'}" />
+                <MenuItem Header="{l:Tr '_Hell'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeLight, Mode=TwoWay}" />
+                <MenuItem Header="{l:Tr '_Dunkel'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding ThemeDark, Mode=TwoWay}"
+                          ToolTip.Tip="{l:Tr 'Dunkle Oberfläche; die Seiten selbst bleiben weiß wie beim Druck'}" />
+              </MenuItem>
+              <!-- Sprache der Oberfläche; die Namen der Sprachen stehen immer in der eigenen Sprache -->
+              <MenuItem Header="{l:Tr '_Sprache'}">
+                <MenuItem Header="{l:Tr 'Wie _System'}" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageSystem, Mode=TwoWay}"
+                          ToolTip.Tip="{l:Tr 'Sprache des Betriebssystems bzw. Browsers (Deutsch, wenn sie nicht unterstützt wird)'}" />
+                <Separator />
+                <MenuItem Header="Deutsch" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageDe, Mode=TwoWay}" />
+                <MenuItem Header="English" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageEn, Mode=TwoWay}" />
+                <MenuItem Header="Français" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageFr, Mode=TwoWay}" />
+                <MenuItem Header="Nederlands" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageNl, Mode=TwoWay}" />
+                <MenuItem Header="Español" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguageEs, Mode=TwoWay}" />
+                <MenuItem Header="Português" ToggleType="Radio" GroupName="Language" IsChecked="{Binding LanguagePt, Mode=TwoWay}" />
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{l:Tr 'P_rotokoll anzeigen'}" ToggleType="CheckBox" IsChecked="{Binding ShowLog, Mode=TwoWay}" />
+            </MenuItem>
+            <!-- Web-Version: Desktop-Version laden; am Desktop: Aktualisierung -->
             <Separator IsVisible="{x:Static vm:MainWindowViewModel.HasDownloads}" />
             <MenuItem Header="{l:Tr 'Desktop-Version _herunterladen …'}" Command="{Binding ShowDownloadsCommand}"
                       IsVisible="{x:Static vm:MainWindowViewModel.HasDownloads}" />
@@ -183,142 +338,6 @@
             <MenuItem Header="{l:Tr 'Nach neuer _Version suchen …'}" Command="{Binding CheckForUpdateCommand}"
                       IsVisible="{x:Static vm:MainWindowViewModel.CanUpdate}"
                       ToolTip.Tip="{l:Tr 'Sucht auf GitHub nach einer neueren Version und installiert sie auf Wunsch'}" />
-            <Separator IsVisible="{x:Static vm:MainWindowViewModel.IsDesktop}" />
-            <MenuItem x:Name="QuitItem" Header="{l:Tr '_Beenden'}" InputGesture="Alt+F4"
-                      IsVisible="{x:Static vm:MainWindowViewModel.IsDesktop}" />
-          </MenuItem>
-          <MenuItem Header="{l:Tr '_Bearbeiten'}">
-            <MenuItem Header="{l:Tr '_Rückgängig'}" InputGesture="Ctrl+Z" Command="{Binding UndoCommand}"
-                      IsEnabled="{Binding Project.History.CanUndo}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconUndo}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Wiederholen'}" InputGesture="Ctrl+Y" Command="{Binding RedoCommand}"
-                      IsEnabled="{Binding Project.History.CanRedo}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconRedo}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="{l:Tr '_Ausschneiden'}" InputGesture="Ctrl+X" Command="{Binding CutCommand}"
-                      IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}" />
-            <MenuItem Header="{l:Tr '_Kopieren'}" InputGesture="Ctrl+C" Command="{Binding CopyCommand}"
-                      IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}" />
-            <MenuItem Header="{l:Tr '_Einfügen'}" InputGesture="Ctrl+V" Command="{Binding PasteCommand}" />
-            <MenuItem Header="{l:Tr 'Auswahl _löschen'}" InputGesture="Delete" Command="{Binding DeleteSelectionCommand}"
-                      IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconDelete}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Alles auswählen'}" InputGesture="Ctrl+A" Command="{Binding SelectAllCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconSelectMultiple}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'A_usrichten'}" IsEnabled="{Binding Project.SelectedPage.HasSelection, FallbackValue=False}">
-              <MenuItem Header="{l:Tr '_Links'}" Command="{Binding AlignCommand}" CommandParameter="Left">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignLeft}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr '_Horizontal zentriert'}" Command="{Binding AlignCommand}" CommandParameter="CenterX">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignCenterX}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr '_Rechts'}" Command="{Binding AlignCommand}" CommandParameter="Right">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignRight}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr '_Oben'}" Command="{Binding AlignCommand}" CommandParameter="Top">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignTop}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr '_Vertikal zentriert'}" Command="{Binding AlignCommand}" CommandParameter="CenterY">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignCenterY}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr '_Unten'}" Command="{Binding AlignCommand}" CommandParameter="Bottom">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconAlignBottom}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <Separator />
-              <MenuItem Header="{l:Tr 'Horizontal _verteilen'}" Command="{Binding DistributeCommand}" CommandParameter="Horizontal"
-                        IsEnabled="{Binding Project.SelectedPage.CanDistribute, FallbackValue=False}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconDistributeX}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr 'Vertikal v_erteilen'}" Command="{Binding DistributeCommand}" CommandParameter="Vertical"
-                        IsEnabled="{Binding Project.SelectedPage.CanDistribute, FallbackValue=False}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconDistributeY}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Reihenfolge'}" IsEnabled="{Binding Project.SelectedPage.SelectedElement, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-              <MenuItem Header="{l:Tr 'Ganz nach _vorne'}" InputGesture="Ctrl+Shift+PageUp" Command="{Binding BringToFrontCommand}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconToFront}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr 'Eine Ebene nach v_orne'}" InputGesture="Ctrl+PageUp" Command="{Binding BringForwardCommand}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconForward}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr 'Eine Ebene nach _hinten'}" InputGesture="Ctrl+PageDown" Command="{Binding SendBackwardCommand}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconBackward}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{l:Tr 'Ganz nach h_inten'}" InputGesture="Ctrl+Shift+PageDown" Command="{Binding SendToBackCommand}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource IconToBack}" Width="14" Height="14" /></MenuItem.Icon>
-              </MenuItem>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="{l:Tr '_Bild einfügen …'}" Command="{Binding InsertImageCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconImage}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Bild aus I_mmich …'}" Command="{Binding InsertImmichImageCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconImage}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Text einfügen'}" Command="{Binding InsertTextCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconText}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Farbfläche einfügen'}" Command="{Binding InsertShapeCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconColorShape}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Symbol einfügen'}">
-              <MenuItem Header="{l:Tr '_Start (Anmelden)'}" Command="{Binding InsertSymbolCommand}" CommandParameter="Product"
-                        ToolTip.Tip="{l:Tr 'Grünes Start-Symbol mit dem Code des Produkts: Antippen meldet das Buch am Stift an'}" />
-              <MenuItem Header="{l:Tr '_Wiederholen'}" Command="{Binding InsertSymbolCommand}" CommandParameter="Replay"
-                        ToolTip.Tip="{l:Tr 'Blaues Symbol: Antippen wiederholt das zuletzt Gesagte'}" />
-              <MenuItem Header="{l:Tr 'S_topp'}" Command="{Binding InsertSymbolCommand}" CommandParameter="Stop"
-                        ToolTip.Tip="{l:Tr 'Rotes Symbol: Antippen beendet die Wiedergabe'}" />
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Such_spiel hinzufügen …'}" Command="{Binding AddSearchGameCommand}"
-                      ToolTip.Tip="{l:Tr 'Der Stift fragt „Wo ist …?“ und man tippt die richtige Fläche an (z. B. Personen auf einem Foto)'}" />
-            <Separator />
-            <MenuItem Header="{l:Tr '_Unbenutzte Skripte und Texte entfernen …'}" Command="{Binding RemoveUnusedCommand}"
-                      ToolTip.Tip="{l:Tr 'Skripte und Texte, die keine OID-Fläche und kein anderes Skript mehr braucht (z. B. nach mehrmaligem „Personen erkennen“)'}" />
-          </MenuItem>
-          <MenuItem Header="{l:Tr '_Erstellen'}">
-            <MenuItem Header="{l:Tr '_GME-Datei bauen'}" InputGesture="F5" Command="{Binding BuildGmeCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Auf den _Stift speichern …'}" InputGesture="Shift+F5" Command="{Binding SaveToPenCommand}"
-                      IsVisible="{x:Static vm:MainWindowViewModel.CanSaveToPen}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconPen}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr '_Testen (Stift simulieren)'}" InputGesture="F8" ToggleType="CheckBox"
-                      IsChecked="{Binding TestMode, Mode=TwoWay}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconTap}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="{l:Tr 'Seiten _drucken …'}" InputGesture="Ctrl+P" Command="{Binding PrintPagesCommand}">
-              <MenuItem.Icon><PathIcon Data="{StaticResource IconPrint}" Width="14" Height="14" /></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Seiten als _PDF …'}" Command="{Binding ExportPdfCommand}" />
-            <MenuItem Header="{l:Tr 'Als _Broschüre'}"
-                      ToolTip.Tip="{l:Tr 'Je zwei Seiten nebeneinander auf einem Bogen in Heftreihenfolge (z. B. A5-Seiten auf A4 quer), beidseitig zum Falzen und Heften'}">
-              <MenuItem Header="{l:Tr '_Drucken …'}" Command="{Binding PrintBookletCommand}" />
-              <MenuItem Header="{l:Tr 'Als _PDF …'}" Command="{Binding ExportBookletPdfCommand}" />
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Bilder, Texte und Farbflächen mitdrucken'}" ToggleType="CheckBox" IsChecked="{Binding PrintElements, Mode=TwoWay}" />
-            <MenuItem Header="{l:Tr 'OID-_Tabelle als PDF …'}" Command="{Binding ExportOidTableCommand}" />
-            <MenuItem Header="{l:Tr 'Gewählte Fläche als P_NG …'}" Command="{Binding ExportAreaPngCommand}" />
-            <Separator />
-            <!-- Eigenes Untermenü, damit es nicht mit „Seiten drucken“ verwechselt wird: gehört nicht zum Projekt -->
-            <MenuItem Header="{l:Tr 'Druc_ker-Testseite (eigenes Produkt 950)'}"
-                      ToolTip.Tip="{l:Tr 'Feste Testseite unabhängig vom Projekt, um die beste Druckauflösung und Punktgröße zu finden'}">
-              <MenuItem Header="{l:Tr 'PDF und GME _speichern …'}" Command="{Binding ExportPrinterTestCommand}"
-                        ToolTip.Tip="{l:Tr 'druckertest.pdf und druckertest.gme speichern; die GME gehört auf den Stift'}" />
-              <MenuItem Header="{l:Tr '_Direkt drucken …'}" Command="{Binding PrintPrinterTestCommand}"
-                        IsVisible="{x:Static vm:MainWindowViewModel.CanPrintDirectly}"
-                        ToolTip.Tip="{l:Tr 'Testseite direkt drucken, ohne PDF-Programm, in Originalgröße'}" />
-            </MenuItem>
-            <MenuItem Header="{l:Tr 'Stift-_Manager …'}" Command="{Binding ShowPenManagerCommand}"
-                      ToolTip.Tip="{l:Tr 'GME-Dateien auf dem Stift (Produkt-IDs, freier Speicher, löschen) und Ravensburger-Produkte installieren bzw. aktualisieren'}" />
-            <Separator />
-            <MenuItem Header="{l:Tr 'P_rotokoll anzeigen'}" ToggleType="CheckBox" IsChecked="{Binding ShowLog, Mode=TwoWay}" />
-          </MenuItem>
           </MenuItem>
         </Menu>
 
@@ -353,7 +372,7 @@
             <PathIcon Data="{StaticResource IconPdf}" />
           </Button>
           </StackPanel>
-          <!-- Darstellung hell/dunkel, wie Datei → Darstellung -->
+          <!-- Darstellung hell/dunkel, wie Ansicht → Darstellung -->
           <Button x:Name="ThemeButton" Classes="tool" ToolTip.Tip="{l:Tr 'Darstellung: wie System, hell oder dunkel'}" Margin="6,0,0,0">
             <PathIcon Data="{StaticResource IconThemeLightDark}" />
             <Button.Flyout>
@@ -364,12 +383,13 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <!-- Sprache der Oberfläche, wie Datei → Sprache (im kompakten Layout nur im Menü) -->
+          <!-- Sprache der Oberfläche, wie Ansicht → Sprache (im kompakten Layout nur im Menü) -->
           <Button x:Name="LanguageButton" Classes="tool" ToolTip.Tip="{l:Tr 'Sprache der Oberfläche'}" Margin="6,0,0,0">
             <PathIcon Data="{StaticResource IconLanguage}" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
                 <MenuItem Header="{l:Tr 'Wie System'}" ToggleType="Radio" GroupName="LanguageHeader" IsChecked="{Binding LanguageSystem, Mode=TwoWay}" />
+                <Separator />
                 <MenuItem Header="Deutsch" ToggleType="Radio" GroupName="LanguageHeader" IsChecked="{Binding LanguageDe, Mode=TwoWay}" />
                 <MenuItem Header="English" ToggleType="Radio" GroupName="LanguageHeader" IsChecked="{Binding LanguageEn, Mode=TwoWay}" />
                 <MenuItem Header="Français" ToggleType="Radio" GroupName="LanguageHeader" IsChecked="{Binding LanguageFr, Mode=TwoWay}" />
