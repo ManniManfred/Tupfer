@@ -11,7 +11,7 @@ public sealed record UpdateRelease(Version Version, string Url, string? Sha256);
 /// <summary>
 /// Automatische Aktualisierung über die GitHub-Releases:
 /// <list type="bullet">
-/// <item>Windows (mit dem Setup installiert): Das Setup wird geladen und ohne Assistent gestartet (Windows fragt nach Administratorrechten); es startet
+/// <item>Windows (mit dem Setup installiert): Das Setup wird geladen und ohne Rückfragen gestartet; es startet
 /// den Tupfer Designer danach wieder (Parameter /NEUSTART=1, siehe deploy/setup/windows.iss).</item>
 /// <item>Linux als AppImage: Das neue AppImage ersetzt die Datei, aus der das Programm gestartet wurde, und wird
 /// gestartet, sobald dieses beendet ist.</item>
